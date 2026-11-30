@@ -57,6 +57,7 @@ bool isRejected(const std::string_view pattern, const size_t loc, const size_t n
 // every profile is accepted.
 CASE("ufo/RTTOV/emptyInput") {
   const eckit::Configuration& conf = ::test::TestEnvironment::config();
+  if (conf.has("atlas rejection test")) return;
   ioda::ObsSpace obsspace(conf.getSubConfiguration("obs space"), oops::mpi::world(),
                           util::TimeWindow(conf.getSubConfiguration("time window")),
                           oops::mpi::myself());
@@ -196,6 +197,137 @@ CASE("ufo/RTTOV/emptyInput") {
   }
 }
 
+// Verify CAMEL rejection independently of the existing invalid-input cases. Land profiles
+// are moved to an atlas no-data point near (0 N, 30 W), while the surrounding controls remain
+// inland. Check rejected/non-rejected output alignment, direct and Jacobian paths, TL/AD, and
+// the special case where RTTOV must calculate emissivity for a true-sea profile.
+CASE("ufo/RTTOV/atlasRejection") {
+  const eckit::Configuration& conf = ::test::TestEnvironment::config();
+  if (!conf.has("atlas rejection test")) return;
+  ioda::ObsSpace obsspace(conf.getSubConfiguration("obs space"), oops::mpi::world(),
+                          util::TimeWindow(conf.getSubConfiguration("time window")),
+                          oops::mpi::myself());
+  const size_t nlocs = obsspace.nlocs();
+  EXPECT(nlocs > 4);
+  const eckit::LocalConfiguration bconf;
+  ObsBias bias(obsspace, bconf);
+  ObsBiasIncrement biasInc(obsspace, bconf);
+  biasInc.zero();
+  ioda::ObsVector biasVector(obsspace);
+  biasVector.zero();
+  ioda::ObsDataVector<int> qc(obsspace, obsspace.obsvariables(), std::string());
+  qc.zero();
+  const oops::ObsVariables diagnosticVars(std::vector<std::string>{kDiagnostic});
+  auto setSurface = [&](const std::vector<float>& latitude, const std::vector<float>& longitude,
+                        const int surfaceType) {
+    obsspace.put_db("MetaData", "latitude", latitude);
+    obsspace.put_db("MetaData", "longitude", longitude);
+    obsspace.put_db("MetaData", "surfaceQualifier", std::vector<int>(nlocs, surfaceType));
+  };
+  // All reference points are inland. Rejected land points are moved to the open Atlantic.
+  for (const int batchSize : {6, 9, 10000}) {
+    eckit::LocalConfiguration opconf(conf, "obs operator");
+    eckit::LocalConfiguration options(opconf, "obs options");
+    options.set("max_channels_per_batch", batchSize);
+    opconf.set("obs options", options);
+    setSurface(std::vector<float>(nlocs, 45.0f), std::vector<float>(nlocs, 0.0f), 0);
+    ObsOperator referenceOp(obsspace, opconf);
+    GeoVaLs trajectory(eckit::LocalConfiguration(conf, "geovals"), obsspace,
+                       referenceOp.requiredVars());
+    ObsDiagnostics referenceDiags(obsspace, referenceOp.locations(), diagnosticVars);
+    ioda::ObsVector referenceHofx(obsspace);
+    referenceOp.simulateObs(trajectory, referenceHofx, bias, qc, biasVector, referenceDiags);
+    const oops::ObsVariables directDiagnosticVars;
+    ObsDiagnostics directReferenceDiags(obsspace, referenceOp.locations(), directDiagnosticVars);
+    ioda::ObsVector directReferenceHofx(obsspace);
+    referenceOp.simulateObs(trajectory, directReferenceHofx, bias, qc, biasVector,
+                            directReferenceDiags);
+    LinearObsOperator referenceLinearOp(obsspace, opconf);
+    referenceLinearOp.setTrajectory(trajectory, bias, qc);
+    GeoVaLs increment(trajectory);
+    increment.random();
+    ioda::ObsVector referenceTL(obsspace);
+    referenceLinearOp.simulateObsTL(increment, referenceTL, biasInc);
+    EXPECT(referenceTL.rms() > 0.0);
+    for (const std::string pattern : {"all", "first", "last", "odd"}) {
+      std::vector<float> latitude(nlocs, 45.0f), longitude(nlocs, 0.0f);
+      std::vector<bool> rejected(nlocs);
+      for (size_t loc = 0; loc < nlocs; ++loc) {
+        rejected[loc] = isRejected(pattern, loc, nlocs);
+        if (rejected[loc]) {
+          latitude[loc] = 0.0f;
+          longitude[loc] = -30.0f;
+        }
+      }
+      setSurface(latitude, longitude, 0);
+      ObsOperator op(obsspace, opconf);
+      ObsDiagnostics diags(obsspace, op.locations(), diagnosticVars);
+      ioda::ObsVector hofx(obsspace);
+      op.simulateObs(trajectory, hofx, bias, qc, biasVector, diags);
+      EXPECT_EQUAL(diags.nlevs(kDiagnostic), referenceDiags.nlevs(kDiagnostic));
+      if (pattern != "all") {
+        for (size_t lev = 0; lev < diags.nlevs(kDiagnostic); ++lev) {
+          std::vector<double> diagnostic(nlocs), referenceDiagnostic(nlocs);
+          diags.get(diagnostic, kDiagnostic, lev);
+          referenceDiags.get(referenceDiagnostic, kDiagnostic, lev);
+          for (size_t loc = 0; loc < nlocs; ++loc) {
+            if (rejected[loc]) {
+              EXPECT_EQUAL(diagnostic[loc], util::missingValue<double>());
+            } else {
+              EXPECT(oops::is_close_relative(diagnostic[loc], referenceDiagnostic[loc],
+                                            kRelaxedTolerance));
+            }
+          }
+        }
+      }
+      ObsDiagnostics directDiags(obsspace, op.locations(), directDiagnosticVars);
+      ioda::ObsVector directHofx(obsspace);
+      op.simulateObs(trajectory, directHofx, bias, qc, biasVector, directDiags);
+      LinearObsOperator linearOp(obsspace, opconf);
+      linearOp.setTrajectory(trajectory, bias, qc);
+      ioda::ObsVector tl(obsspace);
+      linearOp.simulateObsTL(increment, tl, biasInc);
+      ioda::ObsVector forcing(obsspace);
+      forcing.random();
+      ioda::ObsVector maskedForcing(forcing);
+      for (size_t i = 0; i < nlocs * hofx.nvars(); ++i) {
+        if (rejected[i / hofx.nvars()]) {
+          EXPECT_EQUAL(hofx[i], util::missingValue<double>());
+          EXPECT_EQUAL(directHofx[i], util::missingValue<double>());
+          EXPECT_EQUAL(tl[i], 0.0);
+          maskedForcing[i] = 0.0;
+        } else {
+          EXPECT(referenceHofx[i] != util::missingValue<double>());
+          EXPECT(oops::is_close_relative(hofx[i], referenceHofx[i], kStateTolerance));
+          EXPECT(oops::is_close_relative(directHofx[i], directReferenceHofx[i], kStateTolerance));
+          EXPECT(oops::is_close_relative(tl[i], referenceTL[i], kRelaxedTolerance));
+        }
+      }
+      GeoVaLs ad(increment), referenceAD(increment);
+      linearOp.simulateObsAD(ad, forcing, biasInc);
+      referenceLinearOp.simulateObsAD(referenceAD, maskedForcing, biasInc);
+      const double referenceRms = referenceAD.rms();
+      ad -= referenceAD;
+      EXPECT(ad.rms() <= kStateTolerance + kRelaxedTolerance * referenceRms);
+    }
+    // CAMEL no-data must not reject true sea profiles: RTTOV computes their emissivity.
+    setSurface(std::vector<float>(nlocs, 0.0f), std::vector<float>(nlocs, -30.0f), 1);
+    ObsOperator seaOp(obsspace, opconf);
+    ObsDiagnostics seaDiags(obsspace, seaOp.locations(), diagnosticVars);
+    ioda::ObsVector seaHofx(obsspace);
+    seaOp.simulateObs(trajectory, seaHofx, bias, qc, biasVector, seaDiags);
+    options.set("UseSurfaceEmissivityAtlas", false);
+    opconf.set("obs options", options);
+    ObsOperator defaultSeaOp(obsspace, opconf);
+    ObsDiagnostics defaultSeaDiags(obsspace, defaultSeaOp.locations(), diagnosticVars);
+    ioda::ObsVector defaultSeaHofx(obsspace);
+    defaultSeaOp.simulateObs(trajectory, defaultSeaHofx, bias, qc, biasVector, defaultSeaDiags);
+    for (size_t i = 0; i < nlocs * seaHofx.nvars(); ++i) {
+      EXPECT(seaHofx[i] != util::missingValue<double>());
+      EXPECT(oops::is_close_relative(seaHofx[i], defaultSeaHofx[i], kStateTolerance));
+    }
+  }
+}
 class RTTOVEmptyInput : public oops::Test {
  private:
   std::string testid() const override { return "ufo::test::RTTOVEmptyInput"; }

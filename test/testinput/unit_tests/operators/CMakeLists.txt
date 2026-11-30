@@ -2115,6 +2115,14 @@ endif(ENABLE_RTTOVCPP_TESTS)
                 LIBS    ufo
                 LABELS  rttov ${RTTOV_VERSION_LABEL} operators
                 WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+      ufo_add_test( NAME    opr_mtgirs_rttov_atlas_rejection
+                ECBUILD
+                COMMAND ${CMAKE_BINARY_DIR}/bin/test_RTTOVEmptyInput.x
+                ARGS    "${CMAKE_CURRENT_SOURCE_DIR}/mtgirs_rttov_atlas_rejection${RTTOV_VERSION_SUFFIX}.yaml"
+                MPI     1
+                LIBS    ufo
+                LABELS  rttov ${RTTOV_VERSION_LABEL} operators
+                WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
     endif()
 #
     ufo_add_test( NAME    opr_atms_rttov_ops
@@ -2216,6 +2224,17 @@ endif(ENABLE_RTTOVCPP_TESTS)
               LIBS    ufo
               LABELS  rttov ${RTTOV_VERSION_LABEL} operators ci_oneapi_disable
               WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+#
+    if( rttov_VERSION VERSION_GREATER_EQUAL "14.0" )
+      ufo_add_test( NAME    mtgirs_reconrad_multibatch_tlad_check
+                ECBUILD
+                COMMAND ${CMAKE_BINARY_DIR}/bin/test_ObsOperatorTLAD.x
+                ARGS    "${CMAKE_CURRENT_SOURCE_DIR}/mtgirs_reconrad_multibatch${RTTOV_VERSION_SUFFIX}.yaml"
+                MPI     1
+                LIBS    ufo
+                LABELS  rttov ${RTTOV_VERSION_LABEL} operators ci_oneapi_disable
+                WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+    endif()
 #
     ufo_add_test( NAME    mtgirs_reconrad_linop_tlad_2pe_check
               ECBUILD

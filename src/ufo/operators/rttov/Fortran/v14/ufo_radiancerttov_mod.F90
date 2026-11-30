@@ -344,9 +344,13 @@ contains
 
       ! allocate and initialise local chanprof structure
       allocate(chanprof(nchan_sim))
-      if (jacobian_needed) allocate(compact_chanprof(nchan_sim), compact_profiles(nprof_sim))
+      allocate(compact_chanprof(nchan_sim), compact_profiles(nprof_sim))
       chanprof(:) % prof = 0
       chanprof(:) % chan = 0
+      if (hofxdiags % nvar > 0) then
+        call hofxdiags_methods % populate(self % RTProf, chanprof(1:0), self % conf, prof_start, &
+                                          hofxdiags, nprof_init=nprof_sim)
+      end if
 
       ! index for simulated channel
       ichan_sim = 0_jpim
@@ -387,11 +391,6 @@ contains
 
           if (errorstatus /= errorstatus_success) cycle
 
-          if (jacobian_needed) then
-            nprof_valid = nprof_valid + 1
-            ! Borrow profile pointers; only the temporary outer array is deallocated.
-            compact_profiles(nprof_valid) = self % RTprof % profiles(iprof)
-          end if
           prof_list(iprof_rttov,1) = iprof_rttov ! chunk index
           prof_list(iprof_rttov,2) = iprof       ! all-obs index
           do ichan = 1, self % RTprof % nchan_inst
@@ -425,7 +424,7 @@ contains
 
       if (nchan_sim == 0) then
         deallocate(prof_list, chanprof)
-        if (jacobian_needed) deallocate(compact_chanprof, compact_profiles)
+        deallocate(compact_chanprof, compact_profiles)
         prof_start = prof_start + nprof_sim
         cycle RTTOV_loop
       end if
@@ -456,11 +455,29 @@ contains
           end do outerloop
         else if (self % conf % use_emissivity_atlas) then
           call self % RTProf % init_atlas_emissivity(self % conf, RTTOV_Atlas_Emissivity(1:nchan_sim), chanprof(1:nchan_sim), &
-                                                     prof_start, nprof_sim, prof_list)
+                                                     prof_start, nprof_sim, prof_list, nchan_sim, nchan_total)
         else
           call self % RTProf % init_default_emissivity(self % conf, prof_list)
         end if
       end if
+
+      ! Atlas rejection can empty this chunk; advance without calling RTTOV with zero channels.
+      if (nchan_sim == 0) then
+        if (present(ob_info)) ob_info % rterror = .true.
+        deallocate(prof_list, chanprof)
+        deallocate(compact_chanprof, compact_profiles)
+        prof_start = prof_start + nprof_sim
+        cycle RTTOV_loop
+      end if
+      ichan_sim = nchan_sim
+      do ichan = 1, nchan_sim, self % RTprof % nchan_inst
+        nprof_valid = nprof_valid + 1
+        iprof = prof_start + chanprof(ichan) % prof - 1
+        ! Borrow profile pointers; only the temporary outer array is deallocated.
+        compact_profiles(nprof_valid) = self % RTprof % profiles(iprof)
+        compact_chanprof(ichan:ichan+self%RTprof%nchan_inst-1) = chanprof(ichan:ichan+self%RTprof%nchan_inst-1)
+        compact_chanprof(ichan:ichan+self%RTprof%nchan_inst-1) % prof = nprof_valid
+      end do
 
       ! Write out emissivity if checking profile
       if (do_profile_diagnostics) then
@@ -504,8 +521,8 @@ contains
           call rttov_direct( errorstatus,                                                    &
                              self % conf % rttov_opts,                                       &
                              self % conf % rttov_coef_array(sensor_index),                   &
-                             chanprof(1:nchan_sim),                                          &
-                             self % RTProf % profiles(prof_start:prof_start + nprof_sim -1), &
+                             compact_chanprof(1:nchan_sim),                                  &
+                             compact_profiles(1:nprof_valid),                                &
                              self % RTProf % emissivity,                                     &
                              self % RTProf % transmission,                                   &
                              self % RTProf % radiance )
@@ -522,6 +539,7 @@ contains
         ! Put simulated brightness temperature into hofx
         if ( errorstatus == errorstatus_success ) then
           if (self % conf % read_Cmatrix) then
+            ! Keep the original profile IDs when mapping reconstructed output back to the ObsSpace.
             call self % reconradop % hofx_jac_calc(self % RTProf, self % conf, chanprof(1:nchan_sim), &
                                                    prof_start, jacobian_needed, hofx=hofx, ob_info=ob_info)
           else
@@ -561,7 +579,9 @@ contains
 
           ! Put simulated diagnostics into hofxdiags
           if(hofxdiags % nvar > 0) then
-            call hofxdiags_methods % populate(self % RTProf, chanprof, self % conf, prof_start, hofxdiags)
+            ! RTTOV-facing arrays use compact profile IDs; diagnostics use the original IDs
+            ! to write each result back to its JEDI profile.
+            call hofxdiags_methods % populate(self % RTProf, chanprof(1:nchan_sim), self % conf, prof_start, hofxdiags)
           end if
         end if
       end if ! nchan_sim > 0
@@ -572,7 +592,7 @@ contains
 
       ! deallocate local chanprof so it can be re-allocated with a different number of channels if reqd.
       deallocate(chanprof)
-      if (jacobian_needed) deallocate(compact_chanprof, compact_profiles)
+      deallocate(compact_chanprof, compact_profiles)
       if (jacobian_needed) call self % RTprof % zero_k(self % conf, reset_profiles_k=.true.)
 
     end do RTTOV_loop

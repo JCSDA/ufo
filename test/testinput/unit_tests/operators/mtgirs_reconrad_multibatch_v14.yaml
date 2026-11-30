@@ -1,0 +1,51 @@
+time window:
+  begin: 2021-06-24T09:00:00Z
+  end: 2021-06-24T15:00:00Z
+  bound to include: begin
+
+observations:
+- obs operator:
+    name: RTTOV
+    Absorbers: [Ozone]
+    linear obs operator:
+      increment variables:
+      - air_temperature
+      - water_vapor_mixing_ratio_wrt_moist_air
+      - eastward_wind_at_10m
+      - northward_wind_at_10m
+    obs options:
+      RTTOV_default_opts: UKMO_PS45
+      SatRad_compatibility: true
+      WMO_ID: [72]
+      Sat_ID: [mtg_2]
+      Instrument_Name: IRS
+      CoefficientPath: Data/
+      RTTOV_GasUnitConv: true
+      UseRHwaterForQC: true
+      RTTOV_ScaleRefOzone: true
+      RTTOV_clw_data: false
+      RTTOV_profile_checkinput: true
+      UseSurfaceEmissivityAtlas: true
+      SurfaceEmissivityAtlasName: CAMELClim
+      SurfaceEmissivityAtlasPath: Data/
+      ReconstructedRadianceCorrection: true
+      CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_cmatrix_and_bias
+      RTTOV_switchrad: false
+      # One 1,953-channel profile per RTTOV K batch, forcing five trajectory chunks.
+      max_channels_per_batch: 1953
+  obs space:
+    name: MTGIRS reconstructed radiances over multiple RTTOV batches
+    obsdatain:
+      engine:
+        type: H5File
+        obsfile: Data/ufo/testinput_tier_1/mtgirs_202106241200_5obs.nc4
+    observed variables: [radiance]
+    simulated variables: [brightnessTemperature]
+    derived variables: [brightnessTemperature]
+    channels: 1-1953
+  geovals:
+    filename: Data/ufo/testinput_tier_1/mtgirs_geovals_202106241200_5locs.nc4
+  linear obs operator test:
+    coef TL: 1.e-4
+    tolerance TL: 2.0e-2
+    tolerance AD: 1.0e-10

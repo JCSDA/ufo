@@ -140,7 +140,8 @@ contains
   end subroutine ufo_reconradop_allocate
   ! ------------------------------------------------------------------------------
 
-  subroutine ufo_reconradop_hofx_jac_calc(self, rtprof, conf, chanprof, prof_start, jacobian_needed, hofx, ob_info)
+  subroutine ufo_reconradop_hofx_jac_calc(self, rtprof, conf, chanprof, prof_start, jacobian_needed, hofx, ob_info, &
+                                        profile_k_offset)
 
     implicit none
     class(ufo_reconradop),   intent(inout) :: self
@@ -151,13 +152,16 @@ contains
     logical,                 intent(in)    :: jacobian_needed
     real(c_double),optional, intent(inout) :: hofx(:,:)
     type(ufo_rttovonedvarcheck_ob), optional, intent(inout) :: ob_info
+    integer, optional, intent(in) :: profile_k_offset
 
     character(len=max_string)                   :: message
 
-    integer                              :: ichan, nchan_sim, iprof, localchan, nlevels
+    integer                              :: ichan, nchan_sim, iprof, localchan, nlevels, koffset, kchan
 
     nlevels = size(rtprof % profiles(1) % p)
     nchan_sim = size(chanprof)
+    koffset = 0
+    if (present(profile_k_offset)) koffset = profile_k_offset
     do ichan = 1, nchan_sim, rtprof % nchan_inst
       iprof = prof_start + chanprof(ichan) % prof - 1
       self % cwn = rtprof % radiance % total(ichan:ichan+rtprof % nchan_inst-1) ! temporary array, in mW/cm-1/sr/m2
@@ -220,29 +224,30 @@ contains
       if (jacobian_needed) then
         ! Now apply the C matrix to the Jacobian
         do localchan = 1, rtprof % nchan_inst
+          kchan = koffset + ichan + localchan - 1
           ! var_ts
-          self % profile_k_rr(localchan,:,1) = rtprof % profiles_k(ichan + localchan - 1) % t(:)
+          self % profile_k_rr(localchan,:,1) = rtprof % profiles_k(kchan) % t(:)
           ! var_q
-          self % profile_k_rr(localchan,:,2) = rtprof % profiles_k(ichan + localchan - 1) % q(:)
+          self % profile_k_rr(localchan,:,2) = rtprof % profiles_k(kchan) % q(:)
           ! var_sfc_t2m
-          self % profile_k_rr_surf(localchan,1) = rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % t2m
+          self % profile_k_rr_surf(localchan,1) = rtprof % profiles_k(kchan) % near_surface(1) % t2m
           ! var_sfc_q2m
-          self % profile_k_rr_surf(localchan,2) = rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % q2m
+          self % profile_k_rr_surf(localchan,2) = rtprof % profiles_k(kchan) % near_surface(1) % q2m
           ! var_sfc_u10
-          self % profile_k_rr_surf(localchan,3) = rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % wind_u10m
-          ! var_sfc_u10
-          self % profile_k_rr_surf(localchan,4) = rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % wind_u10m
+          self % profile_k_rr_surf(localchan,3) = rtprof % profiles_k(kchan) % near_surface(1) % wind_u10m
+          ! var_sfc_v10
+          self % profile_k_rr_surf(localchan,4) = rtprof % profiles_k(kchan) % near_surface(1) % wind_v10m
           ! surf press
-          self % profile_k_rr_surf(localchan,5) = rtprof % profiles_k(ichan + localchan - 1) % &
+          self % profile_k_rr_surf(localchan,5) = rtprof % profiles_k(kchan) % &
                                                   p_half(ubound(rtprof % profiles_k(1) % p_half, dim=1))
           ! var_sfc_tskin
-          self % profile_k_rr_surf(localchan,6) = rtprof % profiles_k(ichan + localchan - 1) % skin(1) % t
+          self % profile_k_rr_surf(localchan,6) = rtprof % profiles_k(kchan) % skin(1) % t
           ! var_sfc_emiss
           self % profile_k_rr_surf(localchan,7) = rtprof % emissivity_k(1) % emis_in(ichan + localchan - 1)
           ! ctp
-          self % profile_k_rr_surf(localchan,8) = rtprof % profiles_k(ichan + localchan - 1) % ctp
+          self % profile_k_rr_surf(localchan,8) = rtprof % profiles_k(kchan) % ctp
           ! cfraction
-          self % profile_k_rr_surf(localchan,9) = rtprof % profiles_k(ichan + localchan - 1) % cfraction
+          self % profile_k_rr_surf(localchan,9) = rtprof % profiles_k(kchan) % cfraction
         end do
         self % profile_k_rr(:,:,1) = matmul(self % Cmatrix,self % profile_k_rr(:,:,1))
         self % profile_k_rr(:,:,2) = matmul(self % Cmatrix,self % profile_k_rr(:,:,2))
@@ -251,38 +256,39 @@ contains
         call rtprof % dBT_dRad(self % cwn, self % rad, self % dBT_dRad_arr)
         ! Convert the jacobians back to BT over field variable units
         do localchan = 1, rtprof % nchan_inst
+          kchan = koffset + ichan + localchan - 1
           ! var_ts
-          rtprof % profiles_k(ichan + localchan - 1) % t(:) = &
+          rtprof % profiles_k(kchan) % t(:) = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr(localchan,:,1)
           ! var_q
-          rtprof % profiles_k(ichan + localchan - 1) % q(:) = &
+          rtprof % profiles_k(kchan) % q(:) = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr(localchan,:,2)
           ! var_sfc_t2m
-          rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % t2m = &
+          rtprof % profiles_k(kchan) % near_surface(1) % t2m = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,1)
           ! var_sfc_q2m
-          rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % q2m = &
+          rtprof % profiles_k(kchan) % near_surface(1) % q2m = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,2)
           ! var_sfc_u10
-          rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % wind_u10m = &
+          rtprof % profiles_k(kchan) % near_surface(1) % wind_u10m = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,3)
-          ! var_sfc_u10
-          rtprof % profiles_k(ichan + localchan - 1) % near_surface(1) % wind_v10m = &
+          ! var_sfc_v10
+          rtprof % profiles_k(kchan) % near_surface(1) % wind_v10m = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,4)
           ! surf press
-          rtprof % profiles_k(ichan + localchan - 1) % p_half(ubound(rtprof % profiles_k(1) % p_half, dim=1)) = &
+          rtprof % profiles_k(kchan) % p_half(ubound(rtprof % profiles_k(1) % p_half, dim=1)) = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,5)
           ! var_sfc_tskin
-          rtprof % profiles_k(ichan + localchan - 1) % skin(1) % t = &
+          rtprof % profiles_k(kchan) % skin(1) % t = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,6)
           ! var_sfc_emiss
           rtprof % emissivity_k(1) % emis_in(ichan + localchan - 1) = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,7)
           ! ctp
-          rtprof % profiles_k(ichan + localchan - 1) % ctp = &
+          rtprof % profiles_k(kchan) % ctp = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,8)
           ! cfraction
-          rtprof % profiles_k(ichan + localchan - 1) % cfraction = &
+          rtprof % profiles_k(kchan) % cfraction = &
             self % dBT_dRad_arr(localchan)*1e-5*self % profile_k_rr_surf(localchan,9)
         end do
       end if

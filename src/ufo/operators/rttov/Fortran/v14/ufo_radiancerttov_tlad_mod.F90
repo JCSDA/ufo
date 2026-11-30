@@ -332,6 +332,10 @@ contains
       allocate(compact_chanprof(nchan_sim), compact_profiles(nprof_sim))
       chanprof(:) % prof = 0
       chanprof(:) % chan = 0
+      if (hofxdiags % nvar > 0) then
+        call hofxdiags_methods % populate(self % RTProf_K, chanprof(1:0), self % conf, prof_start, &
+                                          hofxdiags, nprof_init=nprof_sim)
+      end if
 
       ! index for simulated channel
       ichan_sim = 0_jpim
@@ -376,9 +380,6 @@ contains
 
           if (errorstatus /= errorstatus_success) cycle
 
-          nprof_valid = nprof_valid + 1
-          ! Borrow profile pointers; only the temporary outer array is deallocated.
-          compact_profiles(nprof_valid) = self % RTprof_K % profiles(iprof)
           prof_list(iprof_rttov,1) = iprof_rttov ! chunk index
           prof_list(iprof_rttov,2) = iprof       ! all-obs index
           do ichan = 1, self % RTprof_K % nchan_inst
@@ -429,10 +430,25 @@ contains
         end do outerloop
       else if (self % conf % use_emissivity_atlas) then
         call self % RTProf_K % init_atlas_emissivity(self % conf, RTTOV_Atlas_Emissivity(1:nchan_sim), chanprof(1:nchan_sim), &
-                                                     prof_start, nprof_sim, prof_list)
+                                                     prof_start, nprof_sim, prof_list, nchan_sim, nchan_total)
       else
         call self % RTProf_K % init_default_emissivity(self % conf, prof_list)
       end if
+
+      if (nchan_sim == 0) then
+        deallocate(prof_list, chanprof, compact_chanprof, compact_profiles)
+        prof_start = prof_start + nprof_sim
+        cycle RTTOV_loop
+      end if
+      ichan_sim = nchan_sim
+      do ichan = 1, nchan_sim, self % RTprof_K % nchan_inst
+        nprof_valid = nprof_valid + 1
+        iprof = prof_start + chanprof(ichan) % prof - 1
+        ! Borrow profile pointers; only the temporary outer array is deallocated.
+        compact_profiles(nprof_valid) = self % RTprof_K % profiles(iprof)
+        compact_chanprof(ichan:ichan+self%RTprof_K%nchan_inst-1) = chanprof(ichan:ichan+self%RTprof_K%nchan_inst-1)
+        compact_chanprof(ichan:ichan+self%RTprof_K%nchan_inst-1) % prof = nprof_valid
+      end do
 
       ! Write out emissivity if checking profile
       if(do_profile_diagnostics) then
@@ -467,7 +483,8 @@ contains
 
         if (self % conf % read_Cmatrix) then
           jacobian_needed_rr = .true.
-          call self % reconradop % hofx_jac_calc(self % RTProf_K, self % conf, chanprof(1:nchan_sim), prof_start, jacobian_needed_rr)
+          call self % reconradop % hofx_jac_calc(self % RTprof_K, self % conf, chanprof(1:nchan_sim), &
+                                                prof_start, jacobian_needed_rr, profile_k_offset=nchan_total)
         end if
 
         if(self % conf % SatRad_compatibility) then
@@ -557,7 +574,10 @@ contains
           ! Put simulated diagnostics into hofxdiags
           ! ----------------------------------------------
           if(hofxdiags % nvar > 0) then
-            call hofxdiags_methods % populate(self % RTprof_K, chanprof, self % conf, prof_start, hofxdiags)
+            ! RTTOV-facing arrays use compact profile IDs; diagnostics use the original IDs
+            ! to write each result back to its JEDI profile.
+            call hofxdiags_methods % populate(self % RTprof_K, chanprof(1:nchan_sim), self % conf, prof_start, &
+                                              hofxdiags, profile_k_offset=nchan_total)
           end if
         end if
       end if ! nchan_sim > 0

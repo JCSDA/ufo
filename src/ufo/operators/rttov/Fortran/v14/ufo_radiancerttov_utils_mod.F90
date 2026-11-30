@@ -2030,21 +2030,24 @@ contains
   end subroutine ufo_rttov_zero_k
 
   subroutine ufo_rttov_init_atlas_emissivity(self, conf, RTTOV_Atlas_Emissivity, chanprof, &
-                                             prof_start, nprof_sim, prof_list)
+                                             prof_start, nprof_sim, prof_list, nchan_sim, nchan_total)
 
     implicit none
 
     class(ufo_rttov_io),  intent(inout) :: self
     real(kind=kind_real), intent(inout) :: RTTOV_Atlas_Emissivity(:)
     type(rttov_conf),     intent(in)    :: conf
-    type(rttov_chanprof), intent(in)    :: chanprof(:)
+    type(rttov_chanprof), intent(inout) :: chanprof(:)
     integer,              intent(in)    :: prof_start
     integer,              intent(in)    :: nprof_sim
 
-    integer,              intent(in)    :: prof_list(:,:)
+    integer,              intent(inout) :: prof_list(:,:)
+    integer,              intent(inout) :: nchan_sim
+    integer,              intent(in)    :: nchan_total
 
-    integer                             :: start_chan, end_chan, iprof, all_prof_index
+    integer                             :: start_chan, end_chan, iprof, all_prof_index, valid_start, valid_end
     integer                             :: errorstatus
+    character(len=max_string)           :: message
 
     include 'rttov_get_emis.interface'
 
@@ -2057,8 +2060,14 @@ contains
     conf % rttov_emissivity_atlas,                         & ! in
     RTTOV_Atlas_Emissivity(:))                               ! out
 
+    if (errorstatus /= errorstatus_success) then
+      write(message, "(A,I0)") "RTTOV emissivity atlas lookup failed with status ", errorstatus
+      call oops_log%warning(message)
+    end if
+
     start_chan = 0
     end_chan = 0
+    valid_end = 0
 
     !Emissivity and calcemis are only set for used channels.
     !emissivity is already initialised to zero (so RTTOV doesn't complain)
@@ -2073,20 +2082,39 @@ contains
         cycle
       end if
 
+      valid_start = valid_end + 1
+      if (self % profiles(all_prof_index) % skin(1) % surftype /= surftype_sea) then
+        if (errorstatus /= errorstatus_success .or. &
+            any(RTTOV_Atlas_Emissivity(start_chan:end_chan) <= zero) .or. &
+            any(RTTOV_Atlas_Emissivity(start_chan:end_chan) > one)) then
+          write(message, "(A,I0,A,F10.4,A,F10.4)") &
+            "RTTOV: missing or invalid atlas emissivity; skipping profile ", all_prof_index, &
+            ", latitude ", self % profiles(all_prof_index) % latitude, &
+            ", longitude ", self % profiles(all_prof_index) % longitude
+          call oops_log%warning(message)
+          prof_list(iprof,:) = -1
+          cycle
+        end if
+      end if
+
+      valid_end = valid_end + self % nchan_inst
+      if (valid_start /= start_chan) then
+        chanprof(valid_start:valid_end) = chanprof(start_chan:end_chan)
+        self % chanprof(nchan_total+valid_start:nchan_total+valid_end) = chanprof(valid_start:valid_end)
+        self % chanprof(nchan_total+valid_start:nchan_total+valid_end) % prof = all_prof_index
+      end if
+
       if (self % profiles(all_prof_index) % skin(1) % surftype == surftype_sea) then
-
         ! Calculate by RTTOV
-        self % emissivity(1) % emis_in(start_chan:end_chan) = zero
-        self % emissivity(1) % calc_emis(start_chan:end_chan) = .true.
-
+        self % emissivity(1) % emis_in(valid_start:valid_end) = zero
+        self % emissivity(1) % calc_emis(valid_start:valid_end) = .true.
       else
-
         ! Use atlas emissivity
-        self % emissivity(1) % emis_in(start_chan:end_chan) = RTTOV_Atlas_Emissivity(start_chan:end_chan)
-        self % emissivity(1) % calc_emis(start_chan:end_chan) = .false.
-
+        self % emissivity(1) % emis_in(valid_start:valid_end) = RTTOV_Atlas_Emissivity(start_chan:end_chan)
+        self % emissivity(1) % calc_emis(valid_start:valid_end) = .false.
       end if
     end do
+    nchan_sim = valid_end
 
   end subroutine ufo_rttov_init_atlas_emissivity
 
@@ -2244,7 +2272,8 @@ contains
 
   end subroutine ufo_rttov_set_defaults
 
-  subroutine ufo_rttov_populate_hofxdiags(self, RTProf, chanprof, conf, prof_start, hofxdiags)
+  subroutine ufo_rttov_populate_hofxdiags(self, RTProf, chanprof, conf, prof_start, hofxdiags, &
+                                          profile_k_offset, nprof_init)
 
     class(rttov_hofxdiags), intent(inout) :: self
     type(ufo_rttov_io),   intent(in)    :: RTProf
@@ -2252,10 +2281,12 @@ contains
     type(rttov_conf),     intent(in)    :: conf
     integer,              intent(in)    :: prof_start
     type(ufo_geovals),    intent(inout) :: hofxdiags    !non-h(x) diagnostics
+    integer, optional,    intent(in)    :: profile_k_offset
+    integer, optional,    intent(in)    :: nprof_init
 
     integer                       :: jvar, prof, ichan
     integer                       :: nlhs, nrhs, nmin
-    integer                       :: coefindex, chan
+    integer                       :: coefindex, chan, koffset, kchan, init_prof_end
     integer                       :: nchanprof, nlevels, nprofiles
     integer                       :: rttov_errorstatus
     real(kind_real), allocatable  :: od_level(:), wfunc(:), tstore(:), bt_overcast(:)
@@ -2271,6 +2302,8 @@ contains
     allocate(tstore(size(RTProf % radiance % overcast(:,1))))
 
     missing = missing_value(missing)
+    koffset = 0
+    if (present(profile_k_offset)) koffset = profile_k_offset
 
     nchanprof = size(chanprof)
     nlevels = size(RTProf % profiles(1) % p)
@@ -2442,29 +2475,30 @@ contains
             prof = prof_start + chanprof(ichan)%prof - 1
 
             if(chan == self % ch_diags(jvar)) then
+              kchan = koffset + ichan
               if(self % xstr_diags(jvar) == var_ts) then
                 hofxdiags%geovals(jvar)%vals(:,prof) = &
-                  RTProf % profiles_k(ichan) % t(:)
+                  RTProf % profiles_k(kchan) % t(:)
               else if(self % xstr_diags(jvar) == var_mixr) then
                 hofxdiags%geovals(jvar)%vals(:,prof) = &
-                  RTProf % profiles_k(ichan) % q(:) * conf%scale_fac(gas_id_watervapour) / g_to_kg
+                  RTProf % profiles_k(kchan) % q(:) * conf%scale_fac(gas_id_watervapour) / g_to_kg
               else if(self % xstr_diags(jvar) == var_q) then
                 hofxdiags%geovals(jvar)%vals(:,prof) = &
-                  RTProf % profiles_k(ichan) % q(:) * conf%scale_fac(gas_id_watervapour)
+                  RTProf % profiles_k(kchan) % q(:) * conf%scale_fac(gas_id_watervapour)
               else if(self % xstr_diags(jvar) == var_clw) then !clw
                 if (conf % do_mw_scatt) then
                   hofxdiags%geovals(jvar)%vals(:,prof) = &
-                    RTProf % profiles_k(ichan) % hydro(conf % rttov_hydro_index_clw, :)
+                    RTProf % profiles_k(kchan) % hydro(conf % rttov_hydro_index_clw, :)
                 else if (conf % rttov_opts % clw_absorption % clw_data) then
-                  if (associated(RTProf % profiles_k(ichan) % clw)) then
+                  if (associated(RTProf % profiles_k(kchan) % clw)) then
                     hofxdiags%geovals(jvar)%vals(:,prof) = &
-                      RTProf % profiles_k(ichan) % clw(:)
+                      RTProf % profiles_k(kchan) % clw(:)
                   end if
                 end if
               else if(self % xstr_diags(jvar) == var_cli) then
                 if (conf % do_mw_scatt) then
                     hofxdiags%geovals(jvar)%vals(:,prof) = &
-                      RTProf % profiles_k(ichan) % hydro(conf % rttov_hydro_index_ciw, :)
+                      RTProf % profiles_k(kchan) % hydro(conf % rttov_hydro_index_ciw, :)
                 else
                   hofxdiags%geovals(jvar)%vals(:,prof) = zero
                   if (conf % debug) then
@@ -2494,30 +2528,31 @@ contains
             prof = prof_start + chanprof(ichan)%prof - 1
 
             if(chan == self % ch_diags(jvar)) then
+              kchan = koffset + ichan
               if(self % xstr_diags(jvar) == var_sfc_tskin) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % skin(1) % t
+                  RTProf % profiles_k(kchan) % skin(1) % t
               else if (self % xstr_diags(jvar) == var_sfc_t2m) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % near_surface(1) % t2m
+                  RTProf % profiles_k(kchan) % near_surface(1) % t2m
               else if (self % xstr_diags(jvar) == var_ps) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % p(nlevels)
+                  RTProf % profiles_k(kchan) % p(nlevels)
               else if (self % xstr_diags(jvar) == var_sfc_q2m) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % near_surface(1) % q2m * conf%scale_fac(gas_id_watervapour)
+                  RTProf % profiles_k(kchan) % near_surface(1) % q2m * conf%scale_fac(gas_id_watervapour)
               else if (self % xstr_diags(jvar) == var_sfc_u10) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % near_surface(1) % wind_u10m
+                  RTProf % profiles_k(kchan) % near_surface(1) % wind_u10m
               else if (self % xstr_diags(jvar) == var_sfc_v10) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % near_surface(1) % wind_v10m
+                  RTProf % profiles_k(kchan) % near_surface(1) % wind_v10m
               else if (self % xstr_diags(jvar) == "cloud_top_pressure") then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % ctp
+                  RTProf % profiles_k(kchan) % ctp
               else if (self % xstr_diags(jvar) == "cloud_fraction") then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
-                  RTProf % profiles_k(ichan) % cfraction
+                  RTProf % profiles_k(kchan) % cfraction
               else if (self % xstr_diags(jvar) == var_sfc_emiss) then
                 hofxdiags%geovals(jvar)%vals(1,prof) = &
                   RTProf % emissivity_k(1) % emis_in(ichan)
@@ -2538,6 +2573,10 @@ contains
         end if
       end if
 
+      if (present(nprof_init) .and. allocated(hofxdiags % geovals(jvar) % vals)) then
+        init_prof_end = min(prof_start + nprof_init - 1, nprofiles)
+        hofxdiags % geovals(jvar) % vals(:,prof_start:init_prof_end) = missing
+      end if
     end do
 
     deallocate(od_level, wfunc, tstore, bt_overcast)
