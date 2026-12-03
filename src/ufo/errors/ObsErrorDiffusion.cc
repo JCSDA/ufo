@@ -405,7 +405,7 @@ void ObsErrorDiffusion::update(const ioda::ObsVector & obserr) {
       std::vector<size_t>{levels}, std::vector<std::string>{"rand"});
 
     // ---- Apply sqrt diffusion ----
-    diffusion_->multiplySqrtTL(randSet, oops::Diffusion::Mode::HorizontalOnly);
+    diffusion_->multiplySqrt(randSet, oops::Diffusion::Mode::HorizontalOnly);
 
     // ---- Update Welford running variance ----
     auto v_rand = atlas::array::make_view<double, 2>(randSet["rand"]);
@@ -448,12 +448,12 @@ void ObsErrorDiffusion::multiply(ioda::ObsVector & dy) const {
   //       C - correlations
 
   // C is estimated using diffusion operator
-  // C = Γ * V * W^{-1} * V^{T} * Γ
+  // C = Γ * W^{1/2} * L * W^{-1/2} * Γ
   // where Γ - normalization operator
-  //       V - diffusion operator
-  //       W - diagonal matrix with sqrt of row sums of V
-  //       V^{T} - adjoint of diffusion operator
-  //       W is intrinsically estimated as part of the diffusion operator
+  //       L - the diffusion operator
+  //       W - diagonal matrix of mesh node areas
+  //       W^{1/2} L W^{-1/2} = multiplySqrt(multiplySqrtAD()), the correlation L W^{-1}
+  //       of Weaver & Courtier (2001) rebalanced by W^{1/2}
   // This is similar to equation (4) in Weaver et al. 2020, QJRMS
 
   oops::Log::trace() << "ObsErrorDiffusion Multiply: start " << std::endl;
@@ -496,9 +496,8 @@ void ObsErrorDiffusion::multiply(ioda::ObsVector & dy) const {
   // ============================================================
   // STEP 3: Apply normalization-diffusion-normalization
   //       3.1: Apply normalization Γ (computed in constructor)
-  //       3.2: Apply the diffusion operator V and its adjoint V^{T}
+  //       3.2: Apply multiplySqrtAD then multiplySqrt (W^{1/2} L W^{-1/2})
   //       3.3: Apply the normalization Γ again
-  // Note: W is estimated as part of the diffusion operator
   // ============================================================
 
   // define helper lambda to apply normalization sqrt
@@ -511,12 +510,12 @@ void ObsErrorDiffusion::multiply(ioda::ObsVector & dy) const {
     }
   };
 
-  // do diffusion i.e. estimate C = Γ * V * W^{-1} * V^{T} * Γ for each field in subset
+  // do diffusion i.e. estimate C = Γ * W^{1/2} * L * W^{-1/2} * Γ for each field in subset
   for (auto & field : fset) {
     // do diffusion
     applyNormSqrt(field);
     diffusion_->multiplySqrtAD(fset,  oops::Diffusion::Mode::HorizontalOnly);
-    diffusion_->multiplySqrtTL(fset,  oops::Diffusion::Mode::HorizontalOnly);
+    diffusion_->multiplySqrt(fset,  oops::Diffusion::Mode::HorizontalOnly);
     applyNormSqrt(field);
   }
   // STEP 4: copy data back into dy
@@ -590,16 +589,20 @@ void ObsErrorDiffusion::randomize(ioda::ObsVector & dy) const {
 
   ASSERT(static_cast<std::size_t>(dy.nlocs()) == localObs2node_.size());
 
-  diffusion_->multiplySqrtTL(rand);
+  diffusion_->multiplySqrt(rand);
+  const auto v_norm = atlas::array::make_view<double, 2>(hzNorm_);
 
   // NOTE:: double check this works for list of more than one var in yaml
   for (std::string var : vars) {
     auto randView = atlas::array::make_view<double, 2>(rand[var]);
     // Gather each obs from its mesh node; -1 entries left untouched.
     for (atlas::idx_t i = 0; i < dy.nlocs(); ++i) {
-      if (localObs2node_[i] >= 0) dy[i] = randView(localObs2node_[i], 0);
+      const atlas::idx_t node = localObs2node_[i];
+      if (node >= 0) dy[i] = randView(node, 0) * v_norm(node, 0);
     }
   }
+
+  dy *= stddev_;
 }
 
 // -----------------------------------------------------------------------------
