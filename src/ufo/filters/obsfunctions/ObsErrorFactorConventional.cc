@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2021 UCAR
+ * (C) Copyright 2021-2026 UCAR
  *
  * This software is licensed under the terms of the Apache Licence Version 2.0
  * which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
@@ -7,7 +7,7 @@
 
 #include "ufo/filters/obsfunctions/ObsErrorFactorConventional.h"
 
-#include <float.h>
+#include <cfloat>
 
 #include <algorithm>
 #include <cmath>
@@ -29,35 +29,44 @@ namespace ufo {
 
 static ObsFunctionMaker<ObsErrorFactorConventional> makerSteps_("ObsErrorFactorConventional");
 
+namespace {
+
+/// Great-circle distance [m] between two points given in radians
+float greatCircleDistance(float lat1, float lon1, float lat2, float lon2) {
+  const float dx = std::cos(lat1)*std::cos(lon1) - std::cos(lat2)*std::cos(lon2);
+  const float dy = std::cos(lat1)*std::sin(lon1) - std::cos(lat2)*std::sin(lon2);
+  const float dz = std::sin(lat1) - std::sin(lat2);
+  const float chord = std::min(1.0f, std::sqrt(dx*dx + dy*dy + dz*dz));
+  const float centralAngle = 2.0f*std::asin(chord/2.0f);
+  return Constants::semi_major_axis*centralAngle;
+}
+
+}  // namespace
+
 // -----------------------------------------------------------------------------
 
 ObsErrorFactorConventional::ObsErrorFactorConventional(const eckit::Configuration &config)
   : invars_() {
-  oops::Log::debug() << "ObsErrorFactorConventional: config = " << config << std::endl;
   oops::Log::trace() << "ObsErrorFactorConventional constructor" << std::endl;
-  // Initialize options
-  options_.reset(new ObsErrorFactorConventionalParameters());
-  options_->deserialize(config);
 
-  // Variable to be inflated
-  const std::vector<std::string> inflatevars = options_->inflatevars.value();
+  options_.deserialize(config);
+
+  const std::vector<std::string> inflatevars = options_.inflatevars.value();
 
   // QC flags come from files or by default from filters
-  const std::string qcgrp = options_->testQCflag.value();
+  const std::string qcGroup = options_.testQCflag.value();
 
-  // Include list of required qc flags for test variable
   for (size_t ivar = 0; ivar < inflatevars.size(); ++ivar) {
-    invars_ += Variable(qcgrp+"/"+inflatevars[ivar]);
+    invars_ += Variable(qcGroup+"/"+inflatevars[ivar]);
   }
 
-  // Include list of required data from MetaData
-  invars_ += Variable(options_->pressureFullName);   // observed obs pressure
-  invars_ += Variable("MetaData/stationIdentification");     // obs station ID
-  invars_ += Variable("MetaData/dateTime");       // obs date and time
+  invars_ += Variable(options_.pressureFullName);
+  if (options_.distthreshold.value() > 0.0f) {
+    invars_ += Variable("MetaData/latitude");
+    invars_ += Variable("MetaData/longitude");
+  }
 
-  // Include list of required data from GeoVaLs
-  invars_ += Variable("GeoVaLs/air_pressure");  // need model pressure at half
-                                                // sigma levels (dimension=nsig in GSI)
+  invars_ += Variable("GeoVaLs/air_pressure");  // model layer pressure (prsl, nsig levels in GSI)
 }
 
 // -----------------------------------------------------------------------------
@@ -71,199 +80,169 @@ ObsErrorFactorConventional::~ObsErrorFactorConventional() {
 void ObsErrorFactorConventional::compute(const ObsFilterData & data,
                                      ioda::ObsDataVector<float> & obserr) const {
   oops::Log::trace() << "ObsErrorFactorConventional compute start" << std::endl;
-  const int missing = util::missingValue<int>();
-  static constexpr float con_g_rd = 500.0f*Constants::grav/(273.0f*Constants::rd);
-  const float tiny_float = FLT_MIN;
-  // TODO(HuiShao): replace the earth radius at equator after matching GSI
-  // with the mean Earth radius in Constants.
-  static constexpr double rearth_equator = 6.37813662e+06;  // equatorial earth radius (m)
+  const int missingInt = util::missingValue<int>();
+  const float missingFloat = util::missingValue<float>();
+  const float heightIntervalOverScaleHeight = options_.heightInterval.value()*
+                              Constants::grav/(options_.refTemp.value()*Constants::rd);
+  // Minimum total spacing, to avoid dividing by zero
+  const float minSpacing = 5.0f * FLT_MIN;
 
-  // Get dimensions
   const size_t nlocs = data.nlocs();
   const size_t nlevs = data.nlevs(Variable("GeoVaLs/air_pressure"));
 
-  // Get obs space
-  auto & obsdb = data.obsspace();
-
-  // Get output variable size
-  int varsize = obserr.nvars();
-
-  // Get yaml options
-  const std::vector<std::string> inflatevars = options_->inflatevars.value();
-  const std::string qcgrp = options_->testQCflag.value();
-
-  // QC flags can be either from PreQC or filter flags
-  // qcthres is 0 if using flter flags
-  // qcthres is 3 (default) or defined through yaml if using PreQC
-  int qcthres = 0;
-  if (qcgrp == "PreQC") qcthres = options_->qcthreshold.value().value_or(3);
-
-  // threshold value for horizontal distance check (m)
-  float distthres = options_->distthreshold.value().value_or(0.0f);
-
-  // Get MetaData of obs
-  std::vector<float> ob_pressure(nlocs);
-  data.get(Variable(options_->pressureFullName), ob_pressure);
-  std::vector<std::string> ob_stationID(nlocs);
-  data.get(Variable("MetaData/stationIdentification"), ob_stationID);
-  std::vector<util::DateTime> ob_datetime(nlocs);
-  data.get(Variable("MetaData/dateTime"), ob_datetime);
-
-  std::vector<float> ob_lat(nlocs);
-  std::vector<float> ob_lon(nlocs);
-  if (distthres > 0.) {
-    data.get(Variable("MetaData/latitude"), ob_lat);
-    data.get(Variable("MetaData/longitude"), ob_lon);
+  if (nlocs == 0) {
+    oops::Log::debug() << "ObsErrorFactorConventional: no observations on this process"
+      << std::endl;
+    return;
   }
 
-  // Due to splitting across CPUs, it is possible we have zero obs, so just return nothing.
-  if (ob_datetime.empty()) {
-    return;
+  auto & obsdb = data.obsspace();
+
+  const std::vector<std::string> &inflatevars = options_.inflatevars.value();
+  if (inflatevars.size() != obserr.nvars()) {
+    throw eckit::UserError("ObsErrorFactorConventional: 'inflate variables' has " +
+                           std::to_string(inflatevars.size()) + " entries but " +
+                           std::to_string(obserr.nvars()) + " output variables are "
+                           "requested; they must match.", Here());
+  }
+  const std::string qcGroup = options_.testQCflag.value();
+
+  const int qcThreshold = qcGroup == "PreQC" ? options_.qcthreshold.value() : 0;
+  const float distThreshold = options_.distthreshold.value();
+
+  std::vector<float> obsPressure(nlocs);
+  data.get(Variable(options_.pressureFullName), obsPressure);
+
+  // Latitude/longitude [rad], only needed for the horizontal distance check
+  std::vector<float> obsLat(nlocs);
+  std::vector<float> obsLon(nlocs);
+  if (distThreshold > 0.) {
+    data.get(Variable("MetaData/latitude"), obsLat);
+    data.get(Variable("MetaData/longitude"), obsLon);
+    for (size_t iloc = 0; iloc < nlocs; ++iloc) {
+      obsLat[iloc] *= Constants::deg2rad;
+      obsLon[iloc] *= Constants::deg2rad;
+    }
   }
 
   // Get GeoVaLs of air pressure [Pa] in vertical column
   // JEDI convention is top down (model top is index 0)
   // reverse for this function so the level nearest the surface is 0
-  // dprsl[thislev] below is then the model layer containing
-  // the observation
-  std::vector<std::vector<float>> prsl(nlevs, std::vector<float>(nlocs));
+  // the layer between levels thisLev and thisLev+1 below is then the
+  // model layer containing the observation
+  std::vector<std::vector<float>> modelPressure(nlevs, std::vector<float>(nlocs));
   for (size_t ilev = 0; ilev < nlevs; ++ilev) {
     const size_t level = nlevs - ilev - 1;
-    data.get(Variable("GeoVaLs/air_pressure"), level, prsl[ilev]);
+    data.get(Variable("GeoVaLs/air_pressure"), level, modelPressure[ilev]);
   }
 
-  for (size_t ivar = 0; ivar < varsize; ++ivar) {   // Variable loop
-    // Get QC flags of test variable
-    std::vector<int> ob_variable_QCflag(nlocs);
-    std::vector<int> ob_QCflag(nlocs);
-    data.get(Variable(qcgrp+"/"+inflatevars[ivar]), ob_variable_QCflag);
+  // Profiles (records) from the obs grouping, each sorted by descending pressure
+  std::vector<std::vector<size_t>> profiles;
+  size_t nProfileLocs = 0;
+  for (auto irec = obsdb.recidx_begin(); irec != obsdb.recidx_end(); ++irec) {
+    profiles.push_back(obsdb.recidx_vector(irec));
+    nProfileLocs += profiles.back().size();
+  }
+  if (nProfileLocs != nlocs) {
+    std::string errString = "The data should be sorted or total number of observations "
+                            "after sorting is not consistent with nlocs: ";
+    oops::Log::error() << errString << nProfileLocs << ", "<< nlocs << std::endl;
+    throw eckit::BadValue(errString);
+  }
 
-    // Only obs with QCflag <= qcthres will be checked in this obsFunc
+  // Inflation window [Pa] for each ob: neighbours closer than this in pressure cause inflation.
+  // (Dp = pressure difference [Pa])
+  //   halfModelLayerDp     = half the thickness of the model layer containing the ob
+  //                          (thisLev <= nlevs-2, so thisLev+1 is a valid level)
+  //   fractionOfPressureDp = "pressure fraction" * model pressure
+  //   heightIntervalDp     = pressure thickness of a "height interval" deep layer at the
+  //                          ob, isothermal at "reference temperature": dp = p*dz/H
+  //   window = min(max(halfModelLayerDp, fractionOfPressureDp), heightIntervalDp)
+  // The window is missing if the ob pressure or a model pressure it needs is missing.
+  std::vector<float> window(nlocs, missingFloat);
+  for (size_t iloc = 0; iloc < nlocs; ++iloc) {
+    if (obsPressure[iloc] == missingFloat) continue;
+    // Find the model level just below the ob: the level (1..nlevs-2) with the lowest pressure
+    // that is still higher than the ob pressure;
+    // Fallback value is the level with the highest pressure
+    size_t thisLev = 0;
+    size_t maxLev = 0;
+    bool found = false;
+    for (size_t jlev = 1; jlev < nlevs-1; ++jlev) {
+      if (obsPressure[iloc] < modelPressure[jlev][iloc] &&
+          (!found || modelPressure[jlev][iloc] < modelPressure[thisLev][iloc])) {
+        thisLev = jlev;
+        found = true;
+      }
+      if (modelPressure[jlev][iloc] > modelPressure[maxLev][iloc]) {
+        maxLev = jlev;
+      }
+    }
+    if (!found) thisLev = maxLev;
+    if (modelPressure[thisLev][iloc] == missingFloat ||
+        modelPressure[thisLev+1][iloc] == missingFloat) continue;
+    const float thisLevPress = modelPressure[thisLev][iloc];
+
+    const float halfModelLayerDp =
+        0.5f*std::abs(modelPressure[thisLev][iloc] - modelPressure[thisLev+1][iloc]);
+    const float fractionOfPressureDp = options_.pressureFrac.value()*thisLevPress;
+    const float maxDp = std::max(halfModelLayerDp, fractionOfPressureDp);
+    const float heightIntervalDp = heightIntervalOverScaleHeight*obsPressure[iloc];
+    window[iloc] = std::min(maxDp, heightIntervalDp);
+  }
+
+  for (size_t ivar = 0; ivar < inflatevars.size(); ++ivar) {
+    std::vector<int> qcFlagData(nlocs);
+    std::vector<bool> isValid(nlocs);
+    data.get(Variable(qcGroup+"/"+inflatevars[ivar]), qcFlagData);
+
+    // Only obs with QCflag <= qcThreshold and a valid window are inflated and used as neighbours
     for (size_t iloc = 0; iloc < nlocs; ++iloc) {
-      (ob_variable_QCflag[iloc] <= qcthres && ob_variable_QCflag[iloc] != missing) ?
-          ob_QCflag[iloc] = 0 : ob_QCflag[iloc] = 100;
+      isValid[iloc] = qcFlagData[iloc] != missingInt && qcFlagData[iloc] <= qcThreshold &&
+                      window[iloc] != missingFloat;
     }
 
-    // Define variables to be used
-    std::vector<float> dprsl(nlevs-1);
-    float error_factor;
-    float pre1, pre2, maxpre, conpre, vmag, pdiffu, pdiffd, pdifftotal, tmp;
-    float dist_x, dist_y, dist_z, dist, dist_chord, central_angle;
-    float rlat_this, rlon_this, rlat_next, rlon_next;
-    int nextPoint;
-    int passCount = 0;
-    int pointCount = 0;
-    int profCount = 0;
-
-    ioda::ObsSpace::RecIdxIter irec;   // Using obs grouping/sorting indices
-    // record (profile) loop
-    for ( irec = obsdb.recidx_begin(); irec != obsdb.recidx_end(); ++irec ) {
-      std::vector<std::size_t> rSort = obsdb.recidx_vector(irec);
-
-      profCount++;
-
-      // loop over the vertical obs profile
-      for (size_t thisPoint = 0; thisPoint < rSort.size(); ++thisPoint) {
-        float thislevpress = 100000000.0f;
-        float maxlev = 0.0f;
-        int thislev = 0;
-        pointCount++;
-
-        for (size_t geolev = 0; geolev < nlevs-1; ++geolev) {
-          // Background pressure level intervals [cb]
-          dprsl[geolev] = \
-             std::abs((prsl[geolev][rSort[thisPoint]]-prsl[geolev+1][rSort[thisPoint]]))*0.001f;
+    for (const std::vector<size_t> &profileLocs : profiles) {
+      const int nPoints = profileLocs.size();
+      for (int thisPoint = 0; thisPoint < nPoints; ++thisPoint) {
+        const size_t iloc = profileLocs[thisPoint];  // location index of this ob in the obs space
+        // Missing pressure: spacing can't be computed, so no inflation
+        if (window[iloc] == missingFloat) {
+          obserr[ivar][iloc] = 1.0f;
+          continue;
         }
+        float dpAbove = window[iloc];
+        float dpBelow = window[iloc];
 
-        for (size_t geolev = 1; geolev < nlevs-1; ++geolev) {
-          if (ob_pressure[rSort[thisPoint]] < prsl[geolev][rSort[thisPoint]] &&
-            prsl[geolev][rSort[thisPoint]] < thislevpress) {
-            thislev = geolev;
-            thislevpress = prsl[thislev][rSort[thisPoint]];
-          }
-          if (prsl[geolev][rSort[thisPoint]] > prsl[maxlev][rSort[thisPoint]]) {
-            maxlev = geolev;
-          }
-        }
-
-        if (thislevpress > prsl[maxlev][rSort[thisPoint]]) {
-          thislevpress = prsl[maxlev][rSort[thisPoint]];
-          thislev = maxlev;
-        }
-
-        if (distthres > 0.) {
-          rlat_this = ob_lat[rSort[thisPoint]]*Constants::deg2rad;
-          rlon_this = ob_lon[rSort[thisPoint]]*Constants::deg2rad;
-        }
-
-        // pre1: half of the vertical pressure inverval
-        // pre2: 2% of the value of pressure
-        // conpre: the pressure interval (delt_p) for a height inverval (delt_h)=500m
-        //         delt_p=rho*g*h=(p/rT)*g*delt_h where delt_h=500m, T=273.K
-        // vmag: observations within a pressure interval <= vmag will be inflated.
-        //       = pre1 or pre2, whichever is bigger, if not go beyond 500m in terms
-        //         of layer depth in meter, or
-        //       = the pressure interval with 500m in depth assuming T=273K
-        // The pressures for this algorithm are assumed to be in centibars,
-        // hence the factor of 0.001.
-        // dprsl is already converted from Pa to centibar.
-        pre1 = 0.5f*dprsl[thislev];
-        pre2 = 0.02f*0.001f*thislevpress;
-        maxpre = std::max(pre1, pre2);
-        conpre = con_g_rd*0.001f*ob_pressure[rSort[thisPoint]];
-        vmag = std::min(maxpre, conpre);
-
-        pdiffu = vmag;
-        pdiffd = vmag;
-
-        if (ob_QCflag[rSort[thisPoint]] == 0) {
-          passCount++;
-          // Search obs from upper levels. If there are multiple observations
-          // inside the same model interval, use the topmost one to compute
-          // the pressure interval, pdiffu
-          nextPoint = thisPoint+1;
-          while (nextPoint < rSort.size()) {
-            tmp = std::abs(ob_pressure[rSort[thisPoint]]-ob_pressure[rSort[nextPoint]])*0.001f;
-            if (ob_QCflag[rSort[nextPoint]] == 0 && tmp < vmag) {
-              pdiffu = tmp;
-              if (distthres > 0.0f) {
-                rlat_next = ob_lat[rSort[nextPoint]]*Constants::deg2rad;
-                rlon_next = ob_lon[rSort[nextPoint]]*Constants::deg2rad;
-                dist_x = std::cos(rlat_this)*std::cos(rlon_this) -
-                         std::cos(rlat_next)*std::cos(rlon_next);
-                dist_y = std::cos(rlat_this)*std::sin(rlon_this) -
-                         std::cos(rlat_next)*std::sin(rlon_next);
-                dist_z = std::sin(rlat_this)-std::sin(rlat_next);
-                dist = std::min(1.0f, std::sqrt(dist_x*dist_x+dist_y*dist_y+dist_z*dist_z));
-                central_angle = 2.0f*std::asin(dist/2.0f);
-                dist_chord = rearth_equator*central_angle;
-                if (dist_chord > distthres) pdiffu = vmag;
+        if (isValid[iloc]) {
+          // Spacing to the nearest valid ob above (lower pressure) within the window
+          int nextPoint = thisPoint+1;
+          while (nextPoint < nPoints) {
+            const size_t jloc = profileLocs[nextPoint];
+            const float dp = std::abs(obsPressure[iloc]-obsPressure[jloc]);
+            if (isValid[jloc] && dp < window[iloc]) {
+              dpAbove = dp;
+              if (distThreshold > 0.0f &&
+                  greatCircleDistance(obsLat[iloc], obsLon[iloc], obsLat[jloc], obsLon[jloc])
+                    > distThreshold) {
+                dpAbove = window[iloc];
               }
               break;
             }
             nextPoint++;
           }
 
-          // Search obs from lower levels. If there are multiple observations
-          // inside the same model interval, use the lowest one to compute
-          // the pressure interval, pdiffd
+          // Spacing to the nearest valid ob below (higher pressure) within the window
           nextPoint = thisPoint-1;
           while (nextPoint >= 0) {
-            tmp = std::abs(ob_pressure[rSort[nextPoint]]-ob_pressure[rSort[thisPoint]])*0.001f;
-            if (ob_QCflag[rSort[nextPoint]] == 0 && tmp < vmag) {
-              pdiffd = tmp;
-              if (distthres > 0.0f) {
-                rlat_next = ob_lat[rSort[nextPoint]]*Constants::deg2rad;
-                rlon_next = ob_lon[rSort[nextPoint]]*Constants::deg2rad;
-                dist_x = std::cos(rlat_this)*std::cos(rlon_this) -
-                         std::cos(rlat_next)*std::cos(rlon_next);
-                dist_y = std::cos(rlat_this)*std::sin(rlon_this) -
-                         std::cos(rlat_next)*std::sin(rlon_next);
-                dist_z = std::sin(rlat_this)-std::sin(rlat_next);
-                dist = std::min(1.0f, std::sqrt(dist_x*dist_x+dist_y*dist_y+dist_z*dist_z));
-                central_angle = 2.0f*std::asin(dist/2.0f);
-                dist_chord = rearth_equator*central_angle;
-                if (dist_chord > distthres) pdiffd = vmag;
+            const size_t jloc = profileLocs[nextPoint];
+            const float dp = std::abs(obsPressure[jloc]-obsPressure[iloc]);
+            if (isValid[jloc] && dp < window[iloc]) {
+              dpBelow = dp;
+              if (distThreshold > 0.0f &&
+                  greatCircleDistance(obsLat[iloc], obsLon[iloc], obsLat[jloc], obsLon[jloc])
+                    > distThreshold) {
+                dpBelow = window[iloc];
               }
               break;
             }
@@ -271,25 +250,12 @@ void ObsErrorFactorConventional::compute(const ObsFilterData & data,
           }
         }
 
-        // When there are multiple observations inside the same model interval, the error_factor
-        // will be bigger than 1 based on the spacing of the these observations
-        pdifftotal = std::max(pdiffd+pdiffu, 5.0f * tiny_float);
-        error_factor = std::sqrt(2.0f*vmag/pdifftotal);
-
-       // Output
-       obserr[ivar][rSort[thisPoint]] = error_factor;
-      }
-    }  // thisPoint (observations for single profile) loop
-    if (pointCount != nlocs) {
-      std::string errString = "The data should be sorted or total number of observations "
-                              "after sorting is not consistent with nlocs: ";
-      oops::Log::error() << errString << pointCount << ", "<< nlocs << std::endl;
-      throw eckit::BadValue(errString);
-    }  // irec (profile) loop
-    oops::Log::debug() << "ObsErrorFactorCon: inflate var, # of profiles, total obs, "
-            "filtered obs = " << inflatevars[ivar] << " " << profCount << " "<< nlocs
-            << " " << passCount << std::endl;
-  }  // ivar (variable) loop
+        // Isolated obs get 1; obs with close neighbours get > 1
+        const float dpTotal = std::max(dpBelow+dpAbove, minSpacing);
+        obserr[ivar][iloc] = std::sqrt(2.0f*window[iloc]/dpTotal);
+      }   // Ob loop
+    }   // Profile loop
+  }   // Variable loop
   oops::Log::trace() << "ObsErrorFactorConventional compute complete" << std::endl;
 }
 

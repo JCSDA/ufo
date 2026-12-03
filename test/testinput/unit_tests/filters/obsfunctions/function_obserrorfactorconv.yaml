@@ -36,3 +36,59 @@ observations:
       test QCthreshold: 2 # Optonal only when using PreQC flags 
                           # Default value = 3 for PreQC
       pressure: "MetaData/pressure"
+# Missing ob pressure (locations 2 and 6 of the first profile): those obs get factor 1 and
+# are not used as neighbours, so location 5 (whose only close neighbour is 6) also gets 1
+- obs operator:
+    name: VertInterp
+    vertical coordinate: air_pressure
+    observation vertical coordinate: pressure
+    interpolation method: log-linear
+  obs space:
+    name: test_obserrorfactorconv_missing_pressure
+    obsdatain:
+      engine:
+        type: H5File
+        obsfile: Data/ufo/testinput_tier_1/converr_vadwind_obs_2020120112_s_missing_pressure.nc4
+      obsgrouping:
+        group variables: ["stationIdentification", "dateTime"]
+        sort variable: "pressure"
+        sort order: "descending"
+    simulated variables: [windEastward]
+  geovals:
+    filename: Data/ufo/testinput_tier_1/converr_vadwind_geoval_2020120112_s.nc4
+  obs function:
+    name: ObsFunction/ObsErrorFactorConventional
+    variables: [windEastward]
+    tolerance: 1.e-6
+    options:
+      inflate variables: [windEastward]
+      test QCflag: PreQC
+      test QCthreshold: 2
+      pressure: "MetaData/pressure"
+# "inflate variables" must have one entry per output variable
+- obs operator:
+    name: VertInterp
+    vertical coordinate: air_pressure
+    observation vertical coordinate: pressure
+    interpolation method: log-linear
+  obs space:
+    name: test_obserrorfactorconv_variable_mismatch
+    obsdatain:
+      engine:
+        type: H5File
+        obsfile: Data/ufo/testinput_tier_1/converr_vadwind_obs_2020120112_s.nc4
+      obsgrouping:
+        group variables: ["stationIdentification", "dateTime"]
+        sort variable: "pressure"
+        sort order: "descending"
+    simulated variables: [windEastward, windNorthward]
+  geovals:
+    filename: Data/ufo/testinput_tier_1/converr_vadwind_geoval_2020120112_s.nc4
+  obs function:
+    name: ObsFunction/ObsErrorFactorConventional
+    variables: [windEastward, windNorthward]
+    options:
+      inflate variables: [windEastward]
+      test QCflag: PreQC
+      pressure: "MetaData/pressure"
+  expect compute to throw exception with message: "'inflate variables' has 1 entries but 2"

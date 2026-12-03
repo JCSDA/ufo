@@ -8,11 +8,9 @@
 #ifndef UFO_FILTERS_OBSFUNCTIONS_OBSERRORFACTORCONVENTIONAL_H_
 #define UFO_FILTERS_OBSFUNCTIONS_OBSERRORFACTORCONVENTIONAL_H_
 
-#include <memory>
 #include <string>
 #include <vector>
 
-#include "oops/util/parameters/OptionalParameter.h"
 #include "oops/util/parameters/Parameter.h"
 #include "oops/util/parameters/Parameters.h"
 #include "oops/util/parameters/RequiredParameter.h"
@@ -27,18 +25,23 @@ class ObsErrorFactorConventionalParameters : public oops::Parameters {
   OOPS_CONCRETE_PARAMETERS(ObsErrorFactorConventionalParameters, Parameters)
 
  public:
-  /// Inflate variables
+  /// Variables whose errors are inflated; in a filter, must match "filter variables"
   oops::RequiredParameter<std::vector<std::string>> inflatevars{"inflate variables", this};
-  /// Name of the data group to which the QC flag is applied  (default is QCflagsData)
+  /// Group holding the QC flags used to select obs (e.g. PreQC); default: filter QC flags
   oops::Parameter<std::string> testQCflag{"test QCflag", "QCflagsData", this};
-  /// Data with QC <= threshold values will be used in this obsFunction.
-  /// Only used when "test QCflag" is "PreQC" (include pre-defined QC flags)
-  oops::OptionalParameter<int> qcthreshold{"test QCthreshold", this};
-  /// Threshold for horizontal distance or chord distance. While the horizontal(chord)
-  /// distance between the two vertical points is bigger than the threshold,
-  /// these observations will not be considered for the obs inflation
-  oops::OptionalParameter<float> distthreshold{"distance threshold", this};
-  /// Name of air pressure
+  /// Obs with QC flag <= threshold are used; only applies to "test QCflag: PreQC"
+  /// (with filter QC flags, only passed obs are used)
+  oops::Parameter<int> qcthreshold{"test QCthreshold", 3, this};
+  /// Neighbouring obs farther apart than this horizontal distance [m] are not used;
+  /// <= 0 disables the check
+  oops::Parameter<float> distthreshold{"distance threshold", 0.0f, this};
+  /// Layer depth [m] that caps the inflation window
+  oops::Parameter<float> heightInterval{"height interval", 500.0f, this};
+  /// Isothermal temperature [K] used to convert "height interval" to pressure
+  oops::Parameter<float> refTemp{"reference temperature", 273.0f, this};
+  /// Fraction of the model pressure used as a lower bound on the inflation window
+  oops::Parameter<float> pressureFrac{"pressure fraction", 0.02f, this};
+  /// Variable holding the observed pressure [Pa]
   oops::Parameter<std::string> pressureFullName{"pressure",
                                                 "Full name of air pressure",
                                                 "ObsValue/pressure",
@@ -47,64 +50,14 @@ class ObsErrorFactorConventionalParameters : public oops::Parameters {
 
 // -----------------------------------------------------------------------------
 
-/// \brief Inflate the observation error for conventional as done by GSI-Observer.
+/// \brief Observation error inflation factor for vertically dense conventional profiles,
+/// following GSI subroutine errormod (qcmod.f90).
 ///
-/// This routine was designed to mimic the GSI observer code (i.e., subroutine errormod in
-/// qcmod.f90) to inflate the observation error for conventional/satwinds using the
-/// qc flags generated from a filter or from the input files with a group name
-/// (test QCflag) defined in the yaml. The inflation factor is determined by the obseravtion
-/// vertical spacing (in pressure) relative to the corresponding model pressure interval.
-/// This error inflation obsFuction is used in GSI for temperature, moiture, and winds from
-/// conventional obs as well as some of satellite retrievels, e.g., radiosonde/other conventional
-/// temperature, moisture, and wind, SCAT winds, VAD winds, and potentially aircraft ascent
-/// and descent profiles.
+/// Each ob gets factor = sqrt(2 * window / (dpAbove + dpBelow)), where dpAbove/dpBelow is the
+/// pressure spacing to the nearest usable ob above/below in the same profile (capped at the
+/// inflation window), so isolated obs get 1 and closely spaced obs get > 1.
 ///
-/// Notes:
-/// (1) If using this obs function in a filter, please
-/// make sure the "filter variables" and "inflate variables" prescribed
-/// with the same variable name.
-/// (2) This obs funciton requires each of the obs profiles are sorted by pressure
-/// in descending order
-///
-/// ### example configurations for testing this obs function: ###
-///
-///  obs function:
-///    name: ObsFunction/ObsErrorFactorConventional
-///    variables: [windEastward]   # Variable name for output
-///    tolerance: 1.e-6
-///    options:
-///      inflate variables: [windEastward]  # Ok to be multiple dimensions for running
-///                                         # this obsFunction only (not within a filter)
-///      test QCflag: PreQC  # Optional. If not defined, use QCflags from prior filters
-///      test QCthreshold: 2 # Optonal, only when PreQC is used
-///                          # Data with PreQC flags <= 2 will be used in this ObsFunction
-///                          # Default is 3 for PreQC
-///                          # In GSI(PreQC): if noiqc (no oiqc)=true, QCthreshold=7;
-///                                           if noiqc=false, QCthreshold=3
-///
-/// ### example configurations for using this obs function in a filter: ###
-///   - filter: BlackList
-///     filter variables:
-///     - name: virtualTemperature # Have to be consistent with "inflate
-///                                 # variables". Therefore, only one variable allowed
-///                                 # while running with this obsFunc
-///     action:
-///       name: inflate error
-///       inflation variable:
-///         name: ObsFunction/ObsErrorFactorConventional
-///         options:
-///           inflate variables: [virtualTemperature]  # Have to be consistent with "filter
-///                                                     # variables". Therefore, only one
-///                                                     # variable allowed
-///
-/// ### example configurations for using obsgrouping: ###
-///
-///      obsgrouping:
-///        group variables: ["stationIdentification", "dateTime"] # Choose parameteres to identify
-///                                                    # each of the obs profiles
-///        sort variable: "pressure"
-///        sort order: "descending"
-///
+/// Obs must be grouped into profiles and sorted by descending pressure (obsgrouping).
 class ObsErrorFactorConventional : public ObsFunctionBase<float> {
  public:
   static const std::string classname() {return "ObsErrorFactorConventional";}
@@ -116,7 +69,7 @@ class ObsErrorFactorConventional : public ObsFunctionBase<float> {
   const ufo::Variables & requiredVariables() const;
  private:
   ufo::Variables invars_;
-  std::unique_ptr<ObsErrorFactorConventionalParameters> options_;
+  ObsErrorFactorConventionalParameters options_;
 };
 
 // -----------------------------------------------------------------------------

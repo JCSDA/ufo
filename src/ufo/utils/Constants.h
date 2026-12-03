@@ -109,7 +109,7 @@ struct Constants {
   static constexpr double semi_major_axis   = 6378.1370e3;     // [m]
   static constexpr double semi_minor_axis   = 6356.7523142e3;  // [m]
   static constexpr double mean_earth_rad_m  = ( (2 * semi_major_axis) + semi_minor_axis) / 3;
-                                              // Mean radius of the Earth [m]
+                                              // Mean radius of the Earth [m] ~6371008.8
   static constexpr double grav_polar        = 9.8321849378;    // [m/s2]
   static constexpr double grav_equator      = 9.7803253359;    // [m/s2]
   static constexpr double earth_omega       = 7.292115e-5;     // [rad/s]
