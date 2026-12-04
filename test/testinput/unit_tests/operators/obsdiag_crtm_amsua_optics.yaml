@@ -21,6 +21,7 @@ obs operator:
   Cloud_Fraction: 1.0
   SurfaceWindGeoVars: uv
   obs options:
+    ProfilesPerBatch: 3  # several CRTM calls, to test profile batching
     Sensor_ID: amsua_n19
     EndianType: little_endian
     CoefficientPath: Data/

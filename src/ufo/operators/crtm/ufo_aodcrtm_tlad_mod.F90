@@ -1,4 +1,4 @@
-! (C) Copyright 2017-2018 UCAR
+! (C) Copyright 2017-2026 UCAR
 !
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
@@ -129,6 +129,11 @@ type(CRTM_RTSolution_type), allocatable :: rts(:,:)
 type(CRTM_Atmosphere_type), allocatable :: atm_K(:,:)
 type(CRTM_RTSolution_type), allocatable :: rts_K(:,:)
 
+! Profile batches: CRTM is called on n_batch profiles at a time
+integer :: n_batch                    ! batch size (atm, rts, atm_K, rts_K are this size)
+integer :: batch_start, batch_end     ! this batch's profiles
+integer :: n_Profiles_batch           ! profiles in this batch
+integer :: profile_offset             ! start of this batch
 
  ! Get number of profile and layers from geovals
  ! ---------------------------------------------
@@ -152,14 +157,24 @@ type(CRTM_RTSolution_type), allocatable :: rts_K(:,:)
    self%n_Channels = CRTM_ChannelInfo_n_Channels(chinfo(n))
 
 
+   ! Batch size. atm is batched too: with few channels it is as large as rts.
+   n_batch = ufo_crtm_profile_batch_size(self%n_Profiles, self%n_Channels, self%n_Layers, &
+                                         self%conf%n_Absorbers, self%conf%n_Clouds, &
+                                         self%conf%n_Aerosols, k_matrix=.true., &
+                                         profiles_per_batch=self%conf%profiles_per_batch, &
+                                         batched_atm=.true.)
+
    ! Allocate the ARRAYS
+   ! atm, rts, atm_K, rts_K: one batch; scaling_factor, Options, K_aero: all profiles
    ! -------------------
-   allocate(atm(self%n_Profiles))
-   allocate(rts(self%n_Channels, self%n_Profiles))
-   allocate(atm_K(self%n_Channels, self%n_Profiles))
+   allocate(atm(n_batch))
+   allocate(rts(self%n_Channels, n_batch))
+   allocate(atm_K(self%n_Channels, n_batch))
    allocate(self%scaling_factor(self%n_Layers, self%n_Profiles))
    allocate(self%Options(self%n_Profiles))
-   allocate(rts_K(self%n_Channels, self%n_Profiles))
+   allocate(rts_K(self%n_Channels, n_batch))
+   if (allocated(self%K_aero)) deallocate(self%K_aero)
+   allocate(self%K_aero(self%n_Layers, size(self%channels), self%n_Profiles, self%conf%n_Aerosols))
 
 
    ! Create the input FORWARD structure (atm)
@@ -180,53 +195,69 @@ type(CRTM_RTSolution_type), allocatable :: rts_K(:,:)
       call ufo_crtm_comm_stat_check(FAILURE, PROGRAM_NAME, message, f_comm)
    end if
 
-   !Assign the data from the GeoVaLs
-   !--------------------------------
-   call ufo_crtm_load_atm_data(self%n_Profiles,self%n_Layers,geovals,atm,self%conf)
+   call CRTM_RTSolution_Create(rts, self%n_layers)
+   call CRTM_RTSolution_Create(rts_k, self%n_layers)
 
-   do m = 1, self%n_Profiles
-     self%Options(m)%Skip_Profile = .not. ufo_crtm_pressure_is_monotonic(atm(m))
-   end do
+   ! Loop over the batches: load atm, CRTM_AOD_K, then the batch's aerosol Jacobians.
+   ! No hofxdiags here, so with no profiles there is nothing to do (no empty batch).
+   ! ----------------------------------------------------------------------------
+   Batch_Loop: do batch_start = 1, self%n_Profiles, n_batch
+      batch_end = min(batch_start + n_batch - 1, self%n_Profiles)
+      n_Profiles_batch = batch_end - batch_start + 1
+      profile_offset = batch_start - 1
 
-   if (self%conf%aerosol_option /= "") then
-     call ufo_crtm_load_aerosol_data(self%n_profiles, self%n_layers, geovals, &
-                                     self%conf, self%conf%Aerosols, trim(def_aero_mod), atm)
-   end if
+      ! Reset the reused structures before loading this batch: the aerosol adjoint
+      ! of CRTM_AOD_K accumulates into atm_K
+      call CRTM_Atmosphere_Zero( atm )
+      call CRTM_Atmosphere_Zero( atm_K )
+      call CRTM_RTSolution_Zero( rts )
 
-   call CRTM_RTSolution_Create(rts, self%n_layers )
-   call CRTM_RTSolution_Create(rts_k, self%n_layers )
+      !Assign the data from the GeoVaLs (this profiles batch)
+      !--------------------------------
+      call ufo_crtm_load_atm_data(n_Profiles_batch, self%n_Layers, geovals, &
+                                  atm(1:n_Profiles_batch), self%conf, &
+                                  row_indices=[(m, m = batch_start, batch_end)])
 
-   ! (atm_K, the K-matrix OUTPUT, is already zeroed by CRTM_Atmosphere_Create)
-   call ufo_crtm_calculate_aero_layer_factor(atm,self%scaling_factor)
+      do m = 1, n_Profiles_batch
+        self%Options(profile_offset+m)%Skip_Profile = .not. ufo_crtm_pressure_is_monotonic(atm(m))
+      end do
 
-   ! Initialize the K-matrix INPUT so that the results are daero/dx
-   ! -------------------------------------------------------------
+      if (self%conf%aerosol_option /= "") then
+        call ufo_crtm_load_aerosol_data(n_Profiles_batch, self%n_layers, geovals, &
+                                        self%conf, self%conf%Aerosols, trim(def_aero_mod), &
+                                        atm(1:n_Profiles_batch), [(m, m = batch_start, batch_end)])
+      end if
 
-   forall (l=1:self%n_channels,m=1:self%n_profiles) rts_k(l,m)%layer_optical_depth = one
+      call ufo_crtm_calculate_aero_layer_factor(atm(1:n_Profiles_batch), &
+                                                self%scaling_factor(:,batch_start:batch_end))
 
-   ! Call the K-matrix model
-   ! -----------------------
-   err_stat = CRTM_AOD_K( atm         , &  ! FORWARD  Input
-                             rts_K       , &  ! K-MATRIX Input
-                             chinfo(n:n) , &  ! Input
-                             rts         , &  ! FORWARD  Output
-                             atm_K       , &  ! K-MATRIX Output
-                             self%Options  )  ! Input
-   message = "Error calling CRTM (setTraj) K-Matrix Model for "//self%conf%SENSOR_ID(n)
-   call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
+      ! Initialize the K-matrix INPUT so that the results are daero/dx
+      ! -------------------------------------------------------------
 
-   ! Keep only the aerosol Jacobians of the requested channels, in a contiguous array
-   ! ---------------------------------------------------------------------------------
-   if (allocated(self%K_aero)) deallocate(self%K_aero)
-   allocate(self%K_aero(self%n_Layers, size(self%channels), self%n_Profiles, self%conf%n_Aerosols))
-   do jaero = 1, self%conf%n_Aerosols
-     do m = 1, self%n_Profiles
-       do jchannel = 1, size(self%channels)
-         self%K_aero(:,jchannel,m,jaero) = &
-             atm_K(self%channels(jchannel),m)%Aerosol(jaero)%Concentration(1:self%n_Layers)
-       end do
-     end do
-   end do
+      forall (l=1:self%n_channels,m=1:n_Profiles_batch) rts_k(l,m)%layer_optical_depth = one
+
+      ! Call the K-matrix model
+      ! -----------------------
+      err_stat = CRTM_AOD_K( atm(1:n_Profiles_batch)            , &  ! FORWARD  Input
+                             rts_K(:,1:n_Profiles_batch)        , &  ! K-MATRIX Input
+                             chinfo(n:n)                        , &  ! Input
+                             rts(:,1:n_Profiles_batch)          , &  ! FORWARD  Output
+                             atm_K(:,1:n_Profiles_batch)        , &  ! K-MATRIX Output
+                             self%Options(batch_start:batch_end) )   ! Input
+      message = "Error calling CRTM (setTraj) K-Matrix Model for "//self%conf%SENSOR_ID(n)
+      call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
+
+      ! Keep only the aerosol Jacobians of the requested channels, in a contiguous array
+      ! ---------------------------------------------------------------------------------
+      do jaero = 1, self%conf%n_Aerosols
+        do m = 1, n_Profiles_batch
+          do jchannel = 1, size(self%channels)
+            self%K_aero(:,jchannel,profile_offset+m,jaero) = &
+                atm_K(self%channels(jchannel),m)%Aerosol(jaero)%Concentration(1:self%n_Layers)
+          end do
+        end do
+      end do
+   end do Batch_Loop
 
    ! Deallocate the structures
    ! -------------------------

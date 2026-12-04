@@ -8,6 +8,7 @@ observations:
     name: AodCRTM
     Absorbers: [H2O,O3]
     obs options:
+      ProfilesPerBatch: 3  # several CRTM calls, to test profile batching
       Sensor_ID: v.viirs-m_npp
       EndianType: little_endian
       CoefficientPath: Data/
@@ -39,6 +40,7 @@ observations:
     name: AodCRTM
     Absorbers: [H2O,O3]
     obs options:
+      ProfilesPerBatch: 3  # several CRTM calls, to test profile batching
       Sensor_ID: v.viirs-m_npp
       EndianType: little_endian
       CoefficientPath: Data/

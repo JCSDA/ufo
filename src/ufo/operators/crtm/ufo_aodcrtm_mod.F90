@@ -1,4 +1,4 @@
-! (C) Copyright 2017-2018 UCAR
+! (C) Copyright 2017-2026 UCAR
 !
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
@@ -116,6 +116,12 @@ type(CRTM_ChannelInfo_type)             :: chinfo(self%conf%n_Sensors)
 type(CRTM_Atmosphere_type), allocatable :: atm(:)
 type(CRTM_RTSolution_type), allocatable :: rts(:,:)
 
+! Profile batches: CRTM is called on n_batch profiles at a time
+integer :: n_batch                    ! batch size (atm, rts are this size)
+integer :: batch_start, batch_end     ! this batch's profiles
+integer :: n_Profiles_batch           ! profiles in this batch
+integer :: profile_offset             ! start of this batch
+
  ! Get number of profile and layers from geovals
  ! ---------------------------------------------
  n_Profiles = geovals%nlocs
@@ -143,10 +149,19 @@ type(CRTM_RTSolution_type), allocatable :: rts(:,:)
    n_Channels = CRTM_ChannelInfo_n_Channels(chinfo(n))
 
 
+   ! Batch size. atm is batched too: with few channels it is as large as rts.
+   n_batch = ufo_crtm_profile_batch_size(n_Profiles, n_Channels, n_Layers, &
+                                         self%conf%n_Absorbers, self%conf%n_Clouds, &
+                                         self%conf%n_Aerosols, k_matrix=.false., &
+                                         profiles_per_batch=self%conf%profiles_per_batch, &
+                                         batched_atm=.true.)
+
    ! Allocate the ARRAYS
+   ! atm, rts: one batch; Options: all profiles
    ! -------------------
-   allocate(atm(n_Profiles))
-   allocate(rts(n_Channels, n_Profiles))
+   allocate(atm(n_batch))
+   allocate(rts(n_Channels, n_batch))
+   allocate(Options(n_Profiles))
 
 
    ! Create the input FORWARD structure (atm)
@@ -158,49 +173,62 @@ type(CRTM_RTSolution_type), allocatable :: rts(:,:)
       call ufo_crtm_comm_stat_check(FAILURE, PROGRAM_NAME, message, f_comm)
    end if
 
-   call CRTM_RTSolution_Create(rts, n_Layers )
+   call CRTM_RTSolution_Create(rts, n_Layers)
 
+   ! Loop over the batches: load atm, CRTM_AOD, then h(x) of the batch.
+   ! No hofxdiags here, so with no profiles there is nothing to do (no empty batch).
+   ! ----------------------------------------------------------------------------
+   Batch_Loop: do batch_start = 1, n_Profiles, n_batch
+      batch_end = min(batch_start + n_batch - 1, n_Profiles)
+      n_Profiles_batch = batch_end - batch_start + 1
+      profile_offset = batch_start - 1
 
-   !Assign the data from the GeoVaLs
-   !--------------------------------
-   call ufo_crtm_load_atm_data(n_Profiles,n_Layers,geovals,atm,self%conf)
+      ! Reset the reused structures before loading this batch
+      call CRTM_Atmosphere_Zero( atm )
+      call CRTM_RTSolution_Zero( rts )
 
-   allocate(Options(n_Profiles))
-   do m = 1, n_Profiles
-     Options(m)%Skip_Profile = .not. ufo_crtm_pressure_is_monotonic(atm(m))
-   end do
+      !Assign the data from the GeoVaLs (this profiles batch)
+      !--------------------------------
+      call ufo_crtm_load_atm_data(n_Profiles_batch, n_Layers, geovals, atm(1:n_Profiles_batch), &
+                                  self%conf, row_indices=[(m, m = batch_start, batch_end)])
 
-   if (self%conf%aerosol_option /= "") then
-     call ufo_crtm_load_aerosol_data(n_profiles, n_layers, geovals, &
-                                     self%conf, self%conf%Aerosols, trim(def_aero_mod), atm)
-   end if
-
-   ! Call THE CRTM inspection
-   ! ------------------------
-   if (self%conf%inspect > 0) then
-     call CRTM_Atmosphere_Inspect(atm(self%conf%inspect))
-     call CRTM_ChannelInfo_Inspect(chinfo(n))
-   end if
-
-   ! The Forward Operator y = H(x) for AOD
-   ! (the AOD K-matrix, CRTM_AOD_K, is only needed by the TL/AD operator)
-   ! ------------------------------------------
-   err_stat = CRTM_AOD( atm          , &  ! FORWARD  Input
-                        chinfo(n:n)  , &  ! Input
-                        rts          , &  ! FORWARD  Output
-                        Options      )    ! Input
-   message = "Error calling CRTM Forward Model for "//self%conf%SENSOR_ID(n)
-   call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
-
-
-   ! Put simulated aerosol optical depth into hofx
-   ! ----------------------------------------------
-   do m = 1, n_profiles
-       if (Options(m)%Skip_Profile) cycle
-       do l = 1, size(self%channels)
-         hofx(l,m) = sum(rts(self%channels(l),m)%Layer_Optical_Depth)
+      do m = 1, n_Profiles_batch
+        Options(profile_offset+m)%Skip_Profile = .not. ufo_crtm_pressure_is_monotonic(atm(m))
       end do
-   end do
+
+      if (self%conf%aerosol_option /= "") then
+        call ufo_crtm_load_aerosol_data(n_Profiles_batch, n_layers, geovals, &
+                                        self%conf, self%conf%Aerosols, trim(def_aero_mod), &
+                                        atm(1:n_Profiles_batch), [(m, m = batch_start, batch_end)])
+      end if
+
+      ! Call the CRTM inspection (in the batch holding the inspected profile)
+      ! ------------------------
+      if (self%conf%inspect >= batch_start .and. self%conf%inspect <= batch_end) then
+        call CRTM_Atmosphere_Inspect(atm(self%conf%inspect - profile_offset))
+        call CRTM_ChannelInfo_Inspect(chinfo(n))
+      end if
+
+      ! The Forward Operator y = H(x) for AOD
+      ! (the AOD K-matrix, CRTM_AOD_K, is only needed by the TL/AD operator)
+      ! ------------------------------------------
+      err_stat = CRTM_AOD( atm(1:n_Profiles_batch)       , &  ! FORWARD  Input
+                           chinfo(n:n)                   , &  ! Input
+                           rts(:,1:n_Profiles_batch)     , &  ! FORWARD  Output
+                           Options(batch_start:batch_end) )   ! Input
+      message = "Error calling CRTM Forward Model for "//self%conf%SENSOR_ID(n)
+      call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
+
+
+      ! Put simulated aerosol optical depth into hofx
+      ! ----------------------------------------------
+      do m = 1, n_Profiles_batch
+          if (Options(profile_offset+m)%Skip_Profile) cycle
+          do l = 1, size(self%channels)
+            hofx(l,profile_offset+m) = sum(rts(self%channels(l),m)%Layer_Optical_Depth)
+         end do
+      end do
+   end do Batch_Loop
 
    ! Deallocate the structures
    ! -------------------------

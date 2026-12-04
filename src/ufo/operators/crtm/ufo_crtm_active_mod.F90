@@ -1,9 +1,11 @@
-! (C) Copyright 2017-2023 UCAR
+! (C) Copyright 2017-2026 UCAR
 !
 ! This software is licensed under the terms of the Apache Licence Version 2.0
 ! which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
 
 !> Fortran module to handle radiancecrtm active observations
+!>
+!> The routines here handle one batch of profiles, not all n_Profiles.
 
 module ufo_crtm_active_mod
 
@@ -28,25 +30,41 @@ module ufo_crtm_active_mod
 
  public ufo_crtm_active_sim
  public ufo_crtm_active_diag
+ public ufo_crtm_read_model_layer
 
 contains
 
-subroutine ufo_crtm_active_sim(rts, Options, nvars, nlocs, n_Profiles, n_Channels, hofx, obss)
+!> Model layer (1-based) of every location, from MetaData/modelLayer (0-based).
+!> Read once per operator call, and the batch routines take the batch slice.
+subroutine ufo_crtm_read_model_layer(obss, nlocs, modelLayer)
+implicit none
+type(c_ptr), value,   intent(in)  :: obss          !ObsSpace
+integer,              intent(in)  :: nlocs
+integer, allocatable, intent(out) :: modelLayer(:) ! (nlocs)
+
+allocate(modelLayer(nlocs))
+call obsspace_get_db(obss, "MetaData", "modelLayer", modelLayer)
+modelLayer = modelLayer + 1 ! convert from 0 index to 1
+end subroutine ufo_crtm_read_model_layer
+
+
+!> Reflectivity h(x) of one batch of profiles. Batch profile m is hofx column
+!> profile_offset+m.
+subroutine ufo_crtm_active_sim(rts, Options, nvars, nlocs, n_Profiles_batch, n_Channels, hofx, &
+                               modelLayer, profile_offset)
 implicit none
 integer(c_size_t),        intent(in) :: nvars
-integer(c_size_t),        intent(in) :: nlocs
-integer, intent(in) :: n_Profiles, n_Channels
+integer(c_size_t),        intent(in) :: nlocs             ! all locations (columns of hofx)
+integer, intent(in) :: n_Profiles_batch                   ! profiles in this batch
+integer, intent(in) :: n_Channels
 real(c_double),        intent(inout) :: hofx(nvars, nlocs) !h(x) to return
-type(CRTM_RTSolution_type), intent(in) :: rts(:,:)  ! n_channels, n_profiles
-type(CRTM_Options_type),  intent(in) :: Options(:)
-type(c_ptr), value,       intent(in) :: obss        !ObsSpace
+type(CRTM_RTSolution_type), intent(in) :: rts(:,:)  ! (n_Channels, n_Profiles_batch)
+type(CRTM_Options_type),  intent(in) :: Options(:)  ! (n_Profiles_batch)
+integer,                  intent(in) :: modelLayer(:) ! (n_Profiles_batch), 1-based
+integer,                  intent(in) :: profile_offset ! start of this batch
 
 real(c_double) :: missing
 integer        :: l, m, jlayer
-integer, allocatable   :: modelLayer(:)
-
-! allocate observation elevation for reflectivity profiles
-allocate( modelLayer( n_Profiles ) )
 
 ! Put simulated reflectivity into hofx
 ! ----------------------------------------------
@@ -54,19 +72,15 @@ allocate( modelLayer( n_Profiles ) )
 ! Set missing value
 missing = missing_value(missing)
 
-!Set to missing, then retrieve non-missing profiles
-hofx = missing
+!Set this batch's columns to missing, then retrieve non-missing profiles
+hofx(:, profile_offset+1:profile_offset+n_Profiles_batch) = missing
 
-! Get the level number for reflectivity profiles
-call obsspace_get_db(obss, "MetaData", "modelLayer", modelLayer)
-modelLayer = modelLayer + 1 ! convert from 0 index to 1
-
-do m = 1, n_Profiles
+do m = 1, n_Profiles_batch
    if (Options(m)%Skip_Profile) cycle
    jlayer = modelLayer(m)
    do l = 1, n_Channels
       if (abs(rts(l,m)%Reflectivity_Attenuated(jlayer)) < threshold_reflectivity) then
-         hofx(l,m) = rts(l,m)%Reflectivity_Attenuated(jlayer)
+         hofx(l,profile_offset+m) = rts(l,m)%Reflectivity_Attenuated(jlayer)
       end if
    end do
 end do
@@ -74,9 +88,14 @@ end do
 end subroutine ufo_crtm_active_sim
 
 
-subroutine ufo_crtm_active_diag(rts, rts_K, atm, atm_K, sfc_K, conf, isensor, Options,&
-             channels, geovals, obss, nvars, nlocs, n_Profiles, n_Layers, xstr_diags, ystr_diags,&
-             ch_diags, hofxdiags, err_stat)
+!> hofxdiags of one batch of profiles. Batch profile k is hofxdiags column
+!> profile_offset+k. The first batch (profile_offset == 0) allocates the diagnostics
+!> for all nlocs locations.
+subroutine ufo_crtm_active_diag(rts, rts_K, atm, atm_K, sfc_K, conf, isensor, Options, &
+                                channels, geovals, modelLayer, zenith, zenith_hf, nvars, &
+                                nlocs, n_Profiles_batch, &
+                                n_Layers, xstr_diags, ystr_diags, ch_diags, hofxdiags, &
+                                err_stat, profile_offset)
 use fckit_mpi_module,   only: fckit_mpi_comm
 use fckit_log_module,   only: fckit_log
 
@@ -89,39 +108,35 @@ type(CRTM_Surface_type),   intent(in) :: sfc_K(:,:)
 type(crtm_conf), intent(in) :: conf
 integer, intent(in):: channels(:)
 type(ufo_geovals),        intent(in) :: geovals      !Inputs from the model
-integer(c_size_t),        intent(in) :: nvars, nlocs
-integer, intent(in) ::  n_Profiles, n_Layers
+integer(c_size_t),        intent(in) :: nvars
+integer(c_size_t),        intent(in) :: nlocs        ! all locations (columns of hofxdiags)
+integer, intent(in) ::  n_Profiles_batch             ! profiles in this batch
+integer, intent(in) ::  n_Layers
 type(ufo_geovals),     intent(inout) :: hofxdiags    !non-h(x) diagnostics
-type(c_ptr), value,       intent(in) :: obss         !ObsSpace
+integer,                  intent(in) :: modelLayer(:) ! (n_Profiles_batch)
+real(kind_real),          intent(in) :: zenith(:), zenith_hf(:) ! (n_Profiles_batch)
 type(CRTM_Options_type),   intent(in) :: Options(:)
 character(len=MAXVARLEN), dimension(:), intent(in) :: &
                           ystr_diags, xstr_diags
 integer, intent(in) :: ch_diags(:)
 integer, intent(in) :: isensor
 integer, intent(out)  :: err_stat
+integer, intent(in)   :: profile_offset              ! start of this batch
 
 ! Local Variables
 character(max_string) :: err_msg
 integer :: jvar, jprofile, jchannel, jspec, jlayer
 real(c_double) :: missing
-integer, allocatable   :: modelLayer(:)
-
-! allocate observation elevation for reflectivity profiles
-allocate( modelLayer( n_Profiles ))
 
 ! Set missing value
 missing = missing_value(missing)
-
-! Get the level number for reflectivity profiles
-call obsspace_get_db(obss, "MetaData", "modelLayer", modelLayer)
-modelLayer = modelLayer + 1 ! convert from 0 index to 1
 
 ! Put simulated diagnostics into hofxdiags
 ! We need to call the routines for passive instrument as well when dealing with active obs
 call ufo_crtm_passive_diag( &
     rts, rts_K, atm, atm_K, sfc_K, conf, isensor, Options, channels, geovals, &
-    obss, nvars, nlocs, n_Profiles, n_Layers, xstr_diags, ystr_diags, ch_diags, &
-    hofxdiags, err_stat, is_active_sensor=.true.)
+    zenith, zenith_hf, nvars, nlocs, n_Profiles_batch, n_Layers, xstr_diags, ystr_diags, ch_diags, &
+    hofxdiags, err_stat, profile_offset, is_active_sensor=.true.)
 
 ! ----------------------------------------------
 do jvar = 1, hofxdiags%nvar
@@ -139,7 +154,7 @@ do jvar = 1, hofxdiags%nvar
    jchannel = findloc(channels, ch_diags(jvar), 1)
    if (jchannel == 0) jchannel = -1
 
-   if (allocated(hofxdiags%geovals(jvar)%vals)) then
+   if (profile_offset == 0 .and. allocated(hofxdiags%geovals(jvar)%vals)) then
      deallocate(hofxdiags%geovals(jvar)%vals)
    end if
 
@@ -154,12 +169,12 @@ do jvar = 1, hofxdiags%nvar
          ! variable: reflectivity_CH Non attenuated
          case (var_rad_refl)
             call alloc_diag(1)
-            do jprofile = 1, n_Profiles
+            do jprofile = 1, n_Profiles_batch
                if (Options(jprofile)%Skip_Profile) cycle
                jlayer = modelLayer(jprofile)
                if (abs(rts(jchannel,jprofile)%Reflectivity(jlayer)) < &
                    threshold_reflectivity) then
-                  hofxdiags%geovals(jvar)%vals(1,jprofile) = &
+                  hofxdiags%geovals(jvar)%vals(1,profile_offset+jprofile) = &
                      rts(jchannel,jprofile) % Reflectivity(jlayer)
                end if
             end do
@@ -167,12 +182,12 @@ do jvar = 1, hofxdiags%nvar
          ! variable: attenuated_reflectivity_CH
          case (var_rad_refl_att)
             call alloc_diag(1)
-            do jprofile = 1, n_Profiles
+            do jprofile = 1, n_Profiles_batch
                if (Options(jprofile)%Skip_Profile) cycle
                jlayer = modelLayer(jprofile)
                if (abs(rts(jchannel,jprofile)%Reflectivity_Attenuated(jlayer)) < &
                    threshold_reflectivity) then
-                  hofxdiags%geovals(jvar)%vals(1,jprofile) = &
+                  hofxdiags%geovals(jvar)%vals(1,profile_offset+jprofile) = &
                      rts(jchannel,jprofile) % Reflectivity_Attenuated(jlayer)
                end if
             end do
@@ -189,9 +204,9 @@ do jvar = 1, hofxdiags%nvar
          case (var_clw_wp, var_cli_wp, var_clr_wp, var_cls_wp, var_clg_wp, var_clh_wp)
             call alloc_diag(n_Layers)
             jspec = ufo_vars_getindex(conf%Clouds(:,1), xstr_diags(jvar))
-            do jprofile = 1, n_Profiles
+            do jprofile = 1, n_Profiles_batch
                if (Options(jprofile)%Skip_Profile) cycle
-               hofxdiags%geovals(jvar)%vals(:,jprofile) = &
+               hofxdiags%geovals(jvar)%vals(:,profile_offset+jprofile) = &
                   atm_K(jchannel,jprofile) % Cloud(jspec) % Water_Content(1:n_Layers)
             end do
 
@@ -211,12 +226,18 @@ end do
 
 contains
 
-  !> Allocate hofxdiags variable jvar with nval levels, filled with missing.
+  !> First batch: allocate hofxdiags variable jvar with nval levels for all
+  !> locations, filled with missing.
+  !> Later batches: set this batch's columns to missing.
   subroutine alloc_diag(nval)
     integer, intent(in) :: nval
     hofxdiags%geovals(jvar)%nval = nval
-    allocate(hofxdiags%geovals(jvar)%vals(nval, n_Profiles))
-    hofxdiags%geovals(jvar)%vals = missing
+    if (profile_offset == 0) then
+      allocate(hofxdiags%geovals(jvar)%vals(nval, nlocs))
+      hofxdiags%geovals(jvar)%vals = missing
+    else
+      hofxdiags%geovals(jvar)%vals(:, profile_offset+1:profile_offset+n_Profiles_batch) = missing
+    end if
   end subroutine alloc_diag
 
 end subroutine ufo_crtm_active_diag

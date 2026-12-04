@@ -14,6 +14,7 @@ observations:
       Absorbers: [H2O,O3,CO2]
       Clouds: [Water, Ice]
     obs options:
+      ProfilesPerBatch: 3  # several CRTM calls, to test profile batching
       Sensor_ID: amsua_n19
       EndianType: little_endian
       CoefficientPath: Data/

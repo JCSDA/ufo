@@ -57,6 +57,7 @@ public ufo_crtm_load_aerosol_data
 public ufo_crtm_assign_aerosol_names
 public ufo_crtm_define_aerosol_model
 public ufo_crtm_calculate_aero_layer_factor
+public ufo_crtm_profile_batch_size
 
 integer, parameter, public :: max_string=800
 integer, parameter, public :: sensor_id_len=255   ! length of CRTM sensor IDs
@@ -146,6 +147,7 @@ type crtm_conf
  logical :: read_Cmatrix = .false.
  character(len=max_string) :: Cmatrix_path
  logical :: share_coefficients = .true.  ! register for the shared CRTM load
+ integer :: profiles_per_batch = 0       ! profiles per CRTM call
 end type crtm_conf
 
 
@@ -280,6 +282,76 @@ end interface
 
 
 contains
+
+! ------------------------------------------------------------------------------
+
+!> Returns the batch size: the number of profiles CRTM is called at a time.
+!>
+!> The batch size is chosen so the CRTM structures allocated per batch use about
+!> batch_bytes_target (a fixed 256 MB set below). This limits only those structures,
+!> not the operator's total memory. Per profile, the structures counted are:
+!>   rts    CRTM RTSolution (output), one per channel; always counted
+!>   atm_K  CRTM Atmosphere Jacobian (K-matrix), one per channel; counted when
+!>          k_matrix is true (setTrajectory, or simulateObs with Jacobian hofxdiags)
+!>   atm    CRTM Atmosphere (input), one per profile; counted when batched_atm is
+!>          true (the AOD operators batch atm; the radiance operators do not)
+!> The sizes are estimates from the array dimensions; smaller per-channel structures
+!> (rts_K, sfc_K) are not counted, so a batch uses somewhat more than this.
+!>
+!> The batch size is n_Profiles (one batch) if all profiles fit in batch_bytes_target,
+!> or n_Profiles = 1.
+!> The batch size is 1 if n_Profiles = 0.
+!>
+!> Otherwise the profiles are split into equal batches:
+!>   n_batches  number of batches = n_Profiles / (number of profiles whose structures
+!>                (listed above) fit in batch_bytes_target), rounded down
+!>   n_batch    batch size (the result) = n_Profiles / n_batches, rounded up
+!> Because n_batches is rounded down, a batch can use up to twice batch_bytes_target.
+!> E.g. if batch_bytes_target holds the structures of 1000 profiles, 2500 profiles
+!> give n_batches = 2 and n_batch = 1250 (not 1000 + 1000 + 500).
+!>
+!> If profiles_per_batch > 0 (obs options: ProfilesPerBatch), the batch size is
+!> min(profiles_per_batch, n_Profiles) instead, with no estimate; the last batch
+!> holds the remainder.
+integer function ufo_crtm_profile_batch_size(n_Profiles, n_Channels, n_Layers, n_Absorbers, &
+                                             n_Clouds, n_Aerosols, k_matrix, &
+                                             profiles_per_batch, batched_atm) &
+                                             result(n_batch)
+  use, intrinsic :: iso_fortran_env, only: int64
+  integer, intent(in) :: n_Profiles, n_Channels, n_Layers, n_Absorbers, n_Clouds, n_Aerosols
+  logical, intent(in) :: k_matrix
+  integer, intent(in) :: profiles_per_batch   ! from crtm_conf
+  logical, intent(in), optional :: batched_atm
+  integer(int64), parameter :: batch_bytes_target = 256_int64 * 1024_int64 * 1024_int64
+  integer(int64) :: bytes_rts, bytes_atm, bytes_profile
+  integer :: n_batches
+
+  n_batch = max(n_Profiles, 1)   ! >= 1 so a batch loop over zero profiles has a valid stride
+  if (n_Profiles <= 1) return
+  if (profiles_per_batch > 0) then
+    n_batch = min(profiles_per_batch, n_Profiles)
+    return
+  end if
+
+  ! RTSolution: 8 real arrays of n_Layers per channel, plus the structure itself.
+  ! Atmosphere: Level_Pressure, Height, Pressure, Temperature, Relative_Humidity,
+  ! Cloud_Fraction, Absorber(:, n_Absorbers), 4 arrays per cloud, 3 per aerosol.
+  bytes_rts = 8_int64 * 8_int64 * n_Layers + 512_int64
+  bytes_atm = 8_int64 * n_Layers * (6 + n_Absorbers + 4*n_Clouds + 3*n_Aerosols) + 1024_int64
+  bytes_profile = n_Channels * bytes_rts
+  if (k_matrix) bytes_profile = bytes_profile + n_Channels * bytes_atm
+  if (present(batched_atm)) then
+    if (batched_atm) bytes_profile = bytes_profile + bytes_atm
+  end if
+
+  n_batch = int(max(1_int64, batch_bytes_target / max(1_int64, bytes_profile)))
+  if (n_batch >= n_Profiles) then
+    n_batch = n_Profiles
+    return
+  end if
+  n_batches = max(1, n_Profiles / n_batch)          ! round down: batches never below n_batch
+  n_batch = (n_Profiles + n_batches - 1) / n_batches
+end function ufo_crtm_profile_batch_size
 
 ! ------------------------------------------------------------------------------
 
@@ -617,6 +689,14 @@ logical, save :: message_flag = .true.
 
  if (f_confOpts%has("ShareCoefficients")) then
    call f_confOpts%get_or_die("ShareCoefficients",conf%share_coefficients)
+ end if
+
+ conf%profiles_per_batch = 0
+ if (f_confOpts%has("ProfilesPerBatch")) then
+   call f_confOpts%get_or_die("ProfilesPerBatch", conf%profiles_per_batch)
+   if (conf%profiles_per_batch < 1) then
+     call abor1_ftn("ufo_crtm_conf_setup error: ProfilesPerBatch must be at least 1")
+   end if
  end if
 
  ! reconstruction operator cmatrix path

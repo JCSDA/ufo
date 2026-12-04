@@ -14,6 +14,7 @@ observations:
     Cloud_Fraction: 1.0
     SurfaceWindGeoVars: uv
     obs options:
+      ProfilesPerBatch: 4  # several CRTM calls, to test profile batching (147 locations: last batch of 3)
       Sensor_ID: cpr_cloudsat
       EndianType: little_endian
       CoefficientPath:  Data/

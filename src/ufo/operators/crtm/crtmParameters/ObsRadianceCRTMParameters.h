@@ -82,6 +82,10 @@ namespace ufo
     /// C matrix path
     oops::OptionalParameter<std::string> CMatrixPath{"CMatrixPath", this};
 
+    /// Number of profiles per CRTM call. If not set, it comes from a memory estimate.
+    /// See "Profile batches" in the CRTM section of the UFO obs operator documentation.
+    oops::OptionalParameter<int> ProfilesPerBatch{"ProfilesPerBatch", this};
+
     oops::Parameter <double> modelUnitsCoeff{"model units coeff",
           "Conversion between model units", 1.0, this};
   };  // end class ObsOptionsParameters

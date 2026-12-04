@@ -200,6 +200,15 @@ logical :: Is_Vis_or_UV
 
 integer, allocatable :: zeroCloudInCRTM0(:)
 
+! Profile batches: CRTM is called on n_batch profiles at a time
+integer :: n_batch                    ! batch size (rts, atm_K, sfc_K, rts_K are this size)
+integer :: batch_start, batch_end     ! this batch's profiles, slices of geo/atm/sfc/Options
+integer :: n_Profiles_batch           ! profiles in this batch
+integer :: profile_offset             ! start of this batch
+! MetaData for all profiles, read once before the batch loop, and pass profiles batch
+integer, allocatable         :: modelLayer(:)          ! active sensors only
+real(kind_real), allocatable :: zenith(:), zenith_hf(:)
+
  call obsspace_get_comm(obss, f_comm)
 
  ! Get number of profile and layers from geovals
@@ -225,16 +234,24 @@ integer, allocatable :: zeroCloudInCRTM0(:)
    self%n_Channels = CRTM_ChannelInfo_n_Channels(chinfo(n))
    isc = chinfo(n)%Sensor_Index
 
+   ! Batch size. The reconstructed radiance (C-matrix) operator uses n_Profiles instead,
+   ! because reconradop_crtm%apply reads the C-matrix file on every call.
+   n_batch = ufo_crtm_profile_batch_size(self%n_Profiles, self%n_Channels, self%n_Layers, &
+                                         self%conf_traj%n_Absorbers, self%conf_traj%n_Clouds, &
+                                         self%conf_traj%n_Aerosols, .true., &
+                                         self%conf_traj%profiles_per_batch)
+   if (self%conf%read_Cmatrix) n_batch = max(self%n_Profiles, 1)
 
    ! Allocate the ARRAYS
+   ! geo, atm, sfc, Options: all profiles; rts, atm_K, sfc_K, rts_K: one batch
    ! -------------------
    allocate(geo(self%n_Profiles))
    allocate(atm(self%n_Profiles))
    allocate(sfc(self%n_Profiles))
-   allocate(rts(self%n_Channels, self%n_Profiles))
-   allocate(atm_K(self%n_Channels, self%n_Profiles))
-   allocate(sfc_K(self%n_Channels, self%n_Profiles))
-   allocate(rts_K(self%n_Channels, self%n_Profiles))
+   allocate(rts(self%n_Channels, n_batch))
+   allocate(atm_K(self%n_Channels, n_batch))
+   allocate(sfc_K(self%n_Channels, n_batch))
+   allocate(rts_K(self%n_Channels, n_batch))
    allocate(self%Options(self%n_Profiles))
 
    ! Create the input FORWARD structure (atm)
@@ -300,32 +317,12 @@ integer, allocatable :: zeroCloudInCRTM0(:)
       call ufo_crtm_load_geom_data(obss,geo)
    end if
 
-   ! Zero the K-matrix OUTPUT structures
-   ! (atm_K is already zeroed by CRTM_Atmosphere_Create)
-   ! -----------------------------------
-   call CRTM_Surface_Zero( sfc_K )
-
-   ! Initialize the K-matrix INPUT so that the results are dTb/dx or dR/dx
-   ! -------------------------------------------------------------
+   ! MetaData used by the hofxdiags routines, for all profiles
+   call ufo_crtm_read_zenith(obss, self%n_Profiles, self%conf%SENSOR_ID(n), zenith, zenith_hf)
    if (SC(isc)%Is_Active_Sensor) then
-       do jchannel = 1, self%n_Channels
-          do jprofile = 1, self%n_Profiles
-             do jlevel = 1, self%n_Layers
-                rts_K(jchannel,jprofile)%Reflectivity(jlevel)            = ZERO
-                rts_K(jchannel,jprofile)%Reflectivity_Attenuated(jlevel) = ONE
-             end do
-          end do
-       end do
-
-       rts_K%Radiance                = ZERO
-       rts_K%Brightness_Temperature  = ZERO
-   else if (Is_Vis_or_UV .or. self % conf % read_Cmatrix ) then
-       rts_K%Radiance                = ONE
-       rts_K%Brightness_Temperature  = ZERO
-   else
-       rts_K%Radiance                = ZERO
-       rts_K%Brightness_Temperature  = ONE
+      call ufo_crtm_read_model_layer(obss, self%n_Profiles, modelLayer)
    end if
+
 
 
    call ufo_crtm_skip_profiles(self%n_Profiles,self%n_Channels,self%channels,obss,atm,sfc, &
@@ -337,155 +334,216 @@ integer, allocatable :: zeroCloudInCRTM0(:)
                                     self%Options(1:self%n_Profiles), "DEBUG (TLAD)")
    end if
 
-   ! Call the K-matrix model
-   ! -----------------------
-   if (self%conf%SENSOR_ID(n) == "gmi_gpm") then
-      ! channels 1-9 with geo, channels 10-13 with geo_hf: one call per block
-      call ufo_crtm_gmi_split_chinfo(chinfo(n), self%channels, chinfo_gmi, n_lo, &
-                                     PROGRAM_NAME, f_comm)
-      if (n_lo > 0) then
-         err_stat = CRTM_K_Matrix( atm, sfc, rts_K(1:n_lo,:), geo, chinfo_gmi(1:1), &
-                                   atm_K(1:n_lo,:), sfc_K(1:n_lo,:), rts(1:n_lo,:), &
-                                   self%Options )
-         message = "Error calling CRTM (setTraj) K-Matrix Model for gmi_gpm channels 1-9"
-         call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
-      end if
-      if (n_lo < self%n_Channels) then
-         ! K-matrix input so that the results are dTb/dx
-         rts_K(n_lo+1:,:)%Radiance               = ZERO
-         rts_K(n_lo+1:,:)%Brightness_Temperature = ONE
-         err_stat = CRTM_K_Matrix( atm, sfc, rts_K(n_lo+1:,:), geo_hf, chinfo_gmi(2:2), &
-                                   atm_K(n_lo+1:,:), sfc_K(n_lo+1:,:), rts(n_lo+1:,:), &
-                                   self%Options )
-         message = "Error calling CRTM (setTraj, geo_hf) K-Matrix Model for gmi_gpm channels 10-13"
-         call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
-      end if
-      call CRTM_ChannelInfo_Destroy(chinfo_gmi)
-   else
-      err_stat = CRTM_K_Matrix( atm         , &  ! FORWARD  Input
-                                sfc         , &  ! FORWARD  Input
-                                rts_K       , &  ! K-MATRIX Input
-                                geo         , &  ! Input
-                                chinfo(n:n) , &  ! Input
-                                atm_K       , &  ! K-MATRIX Output
-                                sfc_K       , &  ! K-MATRIX Output
-                                rts         , &  ! FORWARD  Output
-                                self%Options  )  ! Input
-      message = "Error calling CRTM (setTraj) K-Matrix Model for "//self%conf_traj%SENSOR_ID(n)
-      call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
-   end if
-
-   ! check for NaN values in atm_k: skip the profile at its first NaN
-   numNaN = 0
-   NaN_Profile_Loop: do jprofile = 1, self%n_Profiles
-      if (self%Options(jprofile)%Skip_Profile) cycle NaN_Profile_Loop
-      do jchannel = 1, size(self%channels)
-         if (any(ieee_is_nan(atm_K(jchannel,jprofile)% &
-                             Temperature(1:atm_K(jchannel,jprofile)%n_layers)))) then
-            self%Options(jprofile)%Skip_Profile = .true.
-            numNaN = numNaN + 1
-            write(message,"(i0,a)") numNaN, "th NaN in Jacobian Profiles"
-            call fckit_log%info(message)
-            cycle NaN_Profile_Loop
-         end if
-      end do
-   end do NaN_Profile_Loop
-
    ! Split hofxdiags%variables into dependent/independent variable and channel
    call ufo_parse_hofxdiags(hofxdiags, ystr_diags, xstr_diags, ch_diags, jacobian_needed, &
                             "ufo_radiancecrtm_tlad_settraj")
 
    nvars = hofxdiags%nvar
    nlocs = geovals%nlocs
-   ! put CRTM output into hofxdiags
-   if (SC(isc)%Is_Active_Sensor) then
-      call ufo_crtm_active_diag(rts, &
-                                rts_K, &
-                                atm, &
-                                atm_K, &
-                                sfc_K, &
-                                self%conf, &
-                                n, &
-                                self%Options, &
-                                self%channels, &
-                                geovals, &
-                                obss, &
-                                nvars, &
-                                nlocs, &
-                                self%n_Profiles, &
-                                self%n_Layers, &
-                                xstr_diags, &
-                                ystr_diags, &
-                                ch_diags, &
-                                hofxdiags,&
-                                err_stat)
-   else
-      if (self % conf % read_Cmatrix) then
-         call self%reconradop_crtm%apply(self%conf % Cmatrix_path,&
-                                         rts, &
-                                         isc, &
-                                         self%n_Profiles, &
-                                         self%n_Channels, &
-                                         self%conf%n_Absorbers,&
-                                         self%n_Layers,&
-                                         self%channels, &
-                                         rts_K, &
-                                         atm_K, &
-                                         sfc_K, .true. )
+
+   ! gmi_gpm: channels 1-9 with geo, channels 10-13 with geo_hf, one CRTM call each
+   if (self%conf%SENSOR_ID(n) == "gmi_gpm") then
+      call ufo_crtm_gmi_split_chinfo(chinfo(n), self%channels, chinfo_gmi, n_lo, &
+                                     PROGRAM_NAME, f_comm)
+   end if
+
+   ! Packed Jacobians for all profiles, filled batch by batch
+   call alloc_packed_jacobians(self)
+
+   ! Loop over the batches: K-matrix, NaN check, hofxdiags and packed Jacobians.
+   ! max(n_Profiles, 1): with no profiles, one empty batch still allocates hofxdiags.
+   ! ----------------------------------------------------------------------------
+   numNaN = 0
+   Batch_Loop: do batch_start = 1, max(self%n_Profiles, 1), n_batch
+      batch_end = min(batch_start + n_batch - 1, self%n_Profiles)
+      n_Profiles_batch = batch_end - batch_start + 1
+      profile_offset = batch_start - 1
+
+      ! Reset the reused structures: CRTM does not write skipped profiles,
+      ! and the K-matrix output accumulates
+      call CRTM_RTSolution_Zero( rts )
+      call CRTM_Atmosphere_Zero( atm_K )
+      call CRTM_Surface_Zero( sfc_K )
+      call CRTM_RTSolution_Zero( rts_K )
+
+      ! Initialize the K-matrix INPUT so that the results are dTb/dx or dR/dx
+      ! -------------------------------------------------------------
+      if (SC(isc)%Is_Active_Sensor) then
+          do jchannel = 1, self%n_Channels
+             do jprofile = 1, n_Profiles_batch
+                do jlevel = 1, self%n_Layers
+                   rts_K(jchannel,jprofile)%Reflectivity(jlevel)            = ZERO
+                   rts_K(jchannel,jprofile)%Reflectivity_Attenuated(jlevel) = ONE
+                end do
+             end do
+          end do
+
+          rts_K%Radiance                = ZERO
+          rts_K%Brightness_Temperature  = ZERO
+      else if (Is_Vis_or_UV .or. self % conf % read_Cmatrix ) then
+          rts_K%Radiance                = ONE
+          rts_K%Brightness_Temperature  = ZERO
+      else
+          rts_K%Radiance                = ZERO
+          rts_K%Brightness_Temperature  = ONE
       end if
 
-      call ufo_crtm_passive_diag(rts, &
-                                 rts_K, &
-                                 atm, &
-                                 atm_K, &
-                                 sfc_K, &
-                                 self%conf, &
-                                 n, &
-                                 self%Options, &
-                                 self%channels, &
-                                 geovals, &
-                                 obss, &
-                                 nvars, &
-                                 nlocs, &
-                                 self%n_Profiles, &
-                                 self%n_Layers, &
-                                 xstr_diags, &
-                                 ystr_diags, &
-                                 ch_diags, &
-                                 hofxdiags,&
-                                 err_stat)
-   end if
+      ! Call the K-matrix model
+      ! -----------------------
+      if (self%conf%SENSOR_ID(n) == "gmi_gpm") then
+         if (n_lo > 0) then
+            err_stat = CRTM_K_Matrix( atm(batch_start:batch_end), sfc(batch_start:batch_end), &
+                                      rts_K(1:n_lo,1:n_Profiles_batch), &
+                                      geo(batch_start:batch_end), chinfo_gmi(1:1), &
+                                      atm_K(1:n_lo,1:n_Profiles_batch), &
+                                      sfc_K(1:n_lo,1:n_Profiles_batch), &
+                                      rts(1:n_lo,1:n_Profiles_batch), &
+                                      self%Options(batch_start:batch_end) )
+            message = "Error calling CRTM (setTraj) K-Matrix Model for gmi_gpm channels 1-9"
+            call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
+         end if
+         if (n_lo < self%n_Channels) then
+            ! K-matrix input so that the results are dTb/dx
+            rts_K(n_lo+1:,:)%Radiance               = ZERO
+            rts_K(n_lo+1:,:)%Brightness_Temperature = ONE
+            err_stat = CRTM_K_Matrix( atm(batch_start:batch_end), sfc(batch_start:batch_end), &
+                                      rts_K(n_lo+1:,1:n_Profiles_batch), &
+                                      geo_hf(batch_start:batch_end), chinfo_gmi(2:2), &
+                                      atm_K(n_lo+1:,1:n_Profiles_batch), &
+                                      sfc_K(n_lo+1:,1:n_Profiles_batch), &
+                                      rts(n_lo+1:,1:n_Profiles_batch), &
+                                      self%Options(batch_start:batch_end) )
+            message = "Error calling CRTM (setTraj, geo_hf) K-Matrix Model for gmi_gpm channels 10-13"
+            call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
+         end if
+      else
+         err_stat = CRTM_K_Matrix( atm(batch_start:batch_end)          , &  ! FORWARD  Input
+                                   sfc(batch_start:batch_end)          , &  ! FORWARD  Input
+                                   rts_K(:,1:n_Profiles_batch)         , &  ! K-MATRIX Input
+                                   geo(batch_start:batch_end)          , &  ! Input
+                                   chinfo(n:n)                         , &  ! Input
+                                   atm_K(:,1:n_Profiles_batch)         , &  ! K-MATRIX Output
+                                   sfc_K(:,1:n_Profiles_batch)         , &  ! K-MATRIX Output
+                                   rts(:,1:n_Profiles_batch)           , &  ! FORWARD  Output
+                                   self%Options(batch_start:batch_end)   )  ! Input
+         message = "Error calling CRTM (setTraj) K-Matrix Model for "//self%conf_traj%SENSOR_ID(n)
+         call ufo_crtm_comm_stat_check(err_stat, PROGRAM_NAME, message, f_comm)
+      end if
 
-   ! check for error from either passive or active
-   if (err_stat > 0) then
-       err_msg = "ufo_radiancecrtm_tlad_settraj error: " // &
-                 "failed to put simulated diagnostics into hofxdiags"
-       call abor1_ftn(err_msg)
-    end if
-
-   ! If desired, nullify out Jacobian for a user-defined per-variable channel list
-   ! ---------------------------------------------------------------------------------------
-   if (size(self%conf%nullifyJacVars) > 0) then
-     do jspec = 1, self%conf%n_Absorbers
-       ivar = ufo_vars_getindex(self%conf%nullifyJacVars, self%conf%Absorbers(jspec))
-       if (ivar > 0) then
-          ispec = ufo_vars_getindex(self%conf_traj%Absorbers, self%conf%Absorbers(jspec))
-          do jprofile = 1, self%n_Profiles
-            if (.not.self%Options(jprofile)%Skip_Profile) then
-               do lch = 1, size(self%channels)
-                  if (any(self%conf%nullifyJacChannels(ivar)%channels == self%channels(lch))) then
-                     atm_K(lch,jprofile)%Absorber(:,ispec) = ZERO
-                  end if
-               end do
+      ! check for NaN values in atm_k: skip the profile at its first NaN
+      NaN_Profile_Loop: do jprofile = 1, n_Profiles_batch
+         if (self%Options(profile_offset+jprofile)%Skip_Profile) cycle NaN_Profile_Loop
+         do jchannel = 1, size(self%channels)
+            if (any(ieee_is_nan(atm_K(jchannel,jprofile)% &
+                                Temperature(1:atm_K(jchannel,jprofile)%n_layers)))) then
+               self%Options(profile_offset+jprofile)%Skip_Profile = .true.
+               numNaN = numNaN + 1
+               write(message,"(i0,a)") numNaN, "th NaN in Jacobian Profiles"
+               call fckit_log%info(message)
+               cycle NaN_Profile_Loop
             end if
-          end do
-       end if
-     end do
-   end if
+         end do
+      end do NaN_Profile_Loop
 
-   ! Keep only the Jacobians simobs_tl/ad need, in contiguous arrays
-   ! ---------------------------------------------------------------
-   call pack_jacobians(self, atm_K, sfc_K)
+      ! put this batch's CRTM output into hofxdiags
+      if (SC(isc)%Is_Active_Sensor) then
+         call ufo_crtm_active_diag(rts(:,1:n_Profiles_batch), &
+                                   rts_K(:,1:n_Profiles_batch), &
+                                   atm(batch_start:batch_end), &
+                                   atm_K(:,1:n_Profiles_batch), &
+                                   sfc_K(:,1:n_Profiles_batch), &
+                                   self%conf, &
+                                   n, &
+                                   self%Options(batch_start:batch_end), &
+                                   self%channels, &
+                                   geovals, &
+                                   modelLayer(batch_start:batch_end), &
+                                   zenith(batch_start:batch_end), &
+                                   zenith_hf(batch_start:batch_end), &
+                                   nvars, &
+                                   nlocs, &
+                                   n_Profiles_batch, &
+                                   self%n_Layers, &
+                                   xstr_diags, &
+                                   ystr_diags, &
+                                   ch_diags, &
+                                   hofxdiags,&
+                                   err_stat, &
+                                   profile_offset)
+      else
+         if (self % conf % read_Cmatrix) then
+            ! single batch (n_batch = n_Profiles), so the whole arrays are this batch
+            call self%reconradop_crtm%apply(self%conf % Cmatrix_path,&
+                                            rts, &
+                                            isc, &
+                                            self%n_Profiles, &
+                                            self%n_Channels, &
+                                            self%conf%n_Absorbers,&
+                                            self%n_Layers,&
+                                            self%channels, &
+                                            rts_K, &
+                                            atm_K, &
+                                            sfc_K, .true. )
+         end if
+
+         call ufo_crtm_passive_diag(rts(:,1:n_Profiles_batch), &
+                                    rts_K(:,1:n_Profiles_batch), &
+                                    atm(batch_start:batch_end), &
+                                    atm_K(:,1:n_Profiles_batch), &
+                                    sfc_K(:,1:n_Profiles_batch), &
+                                    self%conf, &
+                                    n, &
+                                    self%Options(batch_start:batch_end), &
+                                    self%channels, &
+                                    geovals, &
+                                    zenith(batch_start:batch_end), &
+                                    zenith_hf(batch_start:batch_end), &
+                                    nvars, &
+                                    nlocs, &
+                                    n_Profiles_batch, &
+                                    self%n_Layers, &
+                                    xstr_diags, &
+                                    ystr_diags, &
+                                    ch_diags, &
+                                    hofxdiags,&
+                                    err_stat, &
+                                    profile_offset)
+      end if
+
+      ! check for error from either passive or active
+      if (err_stat > 0) then
+          err_msg = "ufo_radiancecrtm_tlad_settraj error: " // &
+                    "failed to put simulated diagnostics into hofxdiags"
+          call abor1_ftn(err_msg)
+       end if
+
+      ! If desired, nullify out Jacobian for a user-defined per-variable channel list
+      ! ---------------------------------------------------------------------------------------
+      if (size(self%conf%nullifyJacVars) > 0) then
+        do jspec = 1, self%conf%n_Absorbers
+          ivar = ufo_vars_getindex(self%conf%nullifyJacVars, self%conf%Absorbers(jspec))
+          if (ivar > 0) then
+             ispec = ufo_vars_getindex(self%conf_traj%Absorbers, self%conf%Absorbers(jspec))
+             do jprofile = 1, n_Profiles_batch
+               if (.not.self%Options(profile_offset+jprofile)%Skip_Profile) then
+                  do lch = 1, size(self%channels)
+                     if (any(self%conf%nullifyJacChannels(ivar)%channels == self%channels(lch))) then
+                        atm_K(lch,jprofile)%Absorber(:,ispec) = ZERO
+                     end if
+                  end do
+               end if
+             end do
+          end if
+        end do
+      end if
+
+      ! Keep only the Jacobians simobs_tl/ad need, in contiguous arrays
+      ! ---------------------------------------------------------------
+      call pack_jacobians(self, atm_K(:,1:n_Profiles_batch), sfc_K(:,1:n_Profiles_batch), &
+                          profile_offset, n_Profiles_batch)
+   end do Batch_Loop
+
+   if (self%conf%SENSOR_ID(n) == "gmi_gpm") call CRTM_ChannelInfo_Destroy(chinfo_gmi)
 
    ! Deallocate the structures
    ! -------------------------
@@ -508,6 +566,8 @@ integer, allocatable :: zeroCloudInCRTM0(:)
    deallocate(atm_K)
    deallocate(sfc_K)
    if(allocated(geo_hf)) deallocate(geo_hf)
+   deallocate(zenith, zenith_hf)
+   if(allocated(modelLayer)) deallocate(modelLayer)
 
  end do Sensor_Loop
 
@@ -733,51 +793,64 @@ end subroutine ufo_radiancecrtm_simobs_ad
 !> Surfaces are validated against UFO_Surfaces in ufo_crtm_conf_setup.
 !> Copy the Jacobians simobs_tl/ad use out of the CRTM K-matrix structures into
 !> contiguous arrays (levels first), in the order of the linear operator's conf.
-subroutine pack_jacobians(self, atm_K, sfc_K)
+subroutine alloc_packed_jacobians(self)
   type(ufo_radiancecrtm_tlad), intent(inout) :: self
-  type(CRTM_Atmosphere_type),  intent(in)    :: atm_K(:,:)   !< (n_Channels, n_Profiles)
-  type(CRTM_Surface_type),     intent(in)    :: sfc_K(:,:)   !< (n_Channels, n_Profiles)
 
-  integer :: jprofile, jchannel, jspec, ispec, nlay, nch, nprof
+  call free_packed_jacobians(self)
+  allocate(self%K_temp(self%n_Layers, self%n_Channels, self%n_Profiles),                        &
+           self%K_abs (self%n_Layers, self%n_Channels, self%n_Profiles, self%conf%n_Absorbers), &
+           self%K_cld (self%n_Layers, self%n_Channels, self%n_Profiles, self%conf%n_Clouds),    &
+           self%K_sfc (self%n_Channels, self%n_Profiles, self%conf%n_Surfaces))
+end subroutine alloc_packed_jacobians
+
+! ------------------------------------------------------------------------------
+
+!> Copy the Jacobians of one batch (batch profile k = 1..n_Profiles_batch) into the
+!> packed arrays at profile profile_offset+k.
+subroutine pack_jacobians(self, atm_K, sfc_K, profile_offset, n_Profiles_batch)
+  type(ufo_radiancecrtm_tlad), intent(inout) :: self
+  type(CRTM_Atmosphere_type),  intent(in)    :: atm_K(:,:)   !< (n_Channels, n_Profiles_batch)
+  type(CRTM_Surface_type),     intent(in)    :: sfc_K(:,:)   !< (n_Channels, n_Profiles_batch)
+  integer,                     intent(in)    :: profile_offset   !< start of this batch
+  integer,                     intent(in)    :: n_Profiles_batch !< profiles in this batch
+
+  integer :: jprofile, jchannel, jspec, ispec, nlay, nch, kk
 
   nlay  = self%n_Layers
   nch   = self%n_Channels
-  nprof = self%n_Profiles
 
-  call free_packed_jacobians(self)
-  allocate(self%K_temp(nlay, nch, nprof),                        &
-           self%K_abs (nlay, nch, nprof, self%conf%n_Absorbers), &
-           self%K_cld (nlay, nch, nprof, self%conf%n_Clouds),    &
-           self%K_sfc (nch, nprof, self%conf%n_Surfaces))
-
-  do jprofile = 1, nprof
+  do jprofile = 1, n_Profiles_batch
+    kk = profile_offset + jprofile
     do jchannel = 1, nch
-      self%K_temp(:,jchannel,jprofile) = atm_K(jchannel,jprofile)%Temperature(1:nlay)
+      self%K_temp(:,jchannel,kk) = atm_K(jchannel,jprofile)%Temperature(1:nlay)
     end do
   end do
 
   do jspec = 1, self%conf%n_Absorbers
     ispec = ufo_vars_getindex(self%conf_traj%Absorbers, self%conf%Absorbers(jspec))
-    do jprofile = 1, nprof
+    do jprofile = 1, n_Profiles_batch
+      kk = profile_offset + jprofile
       do jchannel = 1, nch
-        self%K_abs(:,jchannel,jprofile,jspec) = atm_K(jchannel,jprofile)%Absorber(1:nlay,ispec)
+        self%K_abs(:,jchannel,kk,jspec) = atm_K(jchannel,jprofile)%Absorber(1:nlay,ispec)
       end do
     end do
   end do
 
   do jspec = 1, self%conf%n_Clouds
     ispec = ufo_vars_getindex(self%conf_traj%Clouds(:,1), self%conf%Clouds(jspec,1))
-    do jprofile = 1, nprof
+    do jprofile = 1, n_Profiles_batch
+      kk = profile_offset + jprofile
       do jchannel = 1, nch
-        self%K_cld(:,jchannel,jprofile,jspec) = &
+        self%K_cld(:,jchannel,kk,jspec) = &
             atm_K(jchannel,jprofile)%Cloud(ispec)%Water_Content(1:nlay)
       end do
     end do
   end do
 
   do jspec = 1, self%conf%n_Surfaces
-    do jprofile = 1, nprof
-      self%K_sfc(:,jprofile,jspec) = sfc_jacobian(sfc_K(1:nch,jprofile), self%conf%Surfaces(jspec))
+    do jprofile = 1, n_Profiles_batch
+      kk = profile_offset + jprofile
+      self%K_sfc(:,kk,jspec) = sfc_jacobian(sfc_K(1:nch,jprofile), self%conf%Surfaces(jspec))
     end do
   end do
 
