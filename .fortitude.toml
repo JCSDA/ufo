@@ -18,3 +18,19 @@ target-std="f2008"
 "src/ufo/operators/rttov/Fortran/*/ufo_radiancerttov_tlad_mod.F90" = [
     "C011", # missing-default-case
 ]
+"src/ufo/operators/gnssro/BndROPP2D/ufo_gnssro_ropp2d_utils_mod.F90" = [
+    "E001", # Syntax error
+    "S061", # End statement should be named.
+    "S081", # Unnecessary semicolon
+    "C092", # Subroutine not contained within (sub)module or program
+    "C001", # Program uses implicit typing
+    "C131", # Module missing default accessibility statement
+]
+"src/ufo/operators/gnssro/BndROPP1D/ufo_gnssro_ropp1d_utils_mod.F90" = [
+    "E001", # Syntax error
+    "S061", # End statement should be named.
+    "S081", # Unnecessary semicolon
+    "C092", # Subroutine not contained within (sub)module or program
+    "C001", # Program uses implicit typing
+    "C131", # Module missing default accessibility statement
+]

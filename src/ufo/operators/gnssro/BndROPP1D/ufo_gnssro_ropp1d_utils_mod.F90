@@ -9,8 +9,8 @@
 module ufo_gnssro_ropp1d_utils_mod
 
 !use iso_c_binding
-use fckit_log_module, only: fckit_log
 use kinds,            only: kind_real
+use logger_mod,       only: oops_log
 
 ! ROPP data type and library subroutines
 use typesizes,     only: wp => EightByteReal
@@ -33,8 +33,13 @@ contains
 ! ------------------------------------------------------------------------------------
 ! ------------------------------------------------------------------------------------
 
+#ifdef ropp_pro
+subroutine init_ropp_1d_statevec(step_time,rlon,rlat, temp,shum,pres,phi,lm,phi_sfc,x, &
+                                 iflip, non_ideal, spline_int, ispline)
+#else
 subroutine init_ropp_1d_statevec(step_time,rlon,rlat, temp,shum,pres,phi,lm,phi_sfc,x, &
                                  iflip, non_ideal)
+#endif
 !  Description:
 !     subroutine to fill a ROPP state vector structure with
 !     model background fields: Temperature, pressure, specific
@@ -61,10 +66,15 @@ subroutine init_ropp_1d_statevec(step_time,rlon,rlat, temp,shum,pres,phi,lm,phi_
   real(kind=kind_real), dimension(lm), intent(in)  :: temp,shum,pres,phi
   integer, optional,                   intent(in)  :: iflip
   integer,                             intent(in)  :: non_ideal
+#ifdef ropp_pro
+  logical,                             intent(in)  :: spline_int
+  integer,                             intent(in)  :: ispline
+#endif
 
 ! Local variables
   character(len=250)                 :: record
   real(kind=kind_real)               :: rlon_local
+  character(len=200)                 :: err_msg
   integer :: n,i,j,k
   logical :: flip_mode
 
@@ -87,6 +97,24 @@ subroutine init_ropp_1d_statevec(step_time,rlon,rlat, temp,shum,pres,phi,lm,phi_
 
 ! Number of levels in background profile.  What about (lm+1) field ?
   x%n_lev = lm
+
+#ifdef ropp_pro
+! Number of interpolation sub-intervals per model layer
+! Reset to one if spline interpolation is not being used, or if the given
+! value is less than one.
+  x%spline_int = spline_int
+  if (spline_int) then
+    if (ispline < 1) then
+      write(err_msg,*) "init_ropp_1d_statevec: Error: i_spline must be >= 1, resetting to 1"
+      call oops_log % warning(err_msg)
+      x%ispline = 1
+    else
+      x%ispline = ispline
+    end if
+  else
+    x%ispline = 1
+  end if
+#endif
 
 !--------------------------------------------------------------
 ! allocate arrays for temperature, specific humidity, pressure
@@ -129,7 +157,7 @@ end if
 
 ! sufrace geopotential height value
   x%geop_sfc = real(phi_sfc,kind=wp)
-  write(record,'("geop_sfc",f15.2)') x%geop_sfc
+  write(record, '("geop_sfc",f15.2)') x%geop_sfc
 !------------------------------------------------
 ! make sure to deallocate all in memory
   if (associated(x%cov%d)) deallocate(x%cov%d)
@@ -245,22 +273,20 @@ subroutine init_ropp_1d_obvec(nvprof,obs_impact,ichk,ob_time,rlat,rlon,roc,undul
   real(kind=kind_real),       intent(in)    :: roc, undulat
   real(kind=dp),              intent(in)    :: ob_time
 ! Local variables
-  real(kind=wp)                             :: r8lat
   real(kind=kind_real)                      :: rlon_local
   character(len=250)                        :: record
   integer                                   :: i
 
   y%time     = real(ob_time,kind=wp)
-  r8lat      = real(rlat,kind=wp)
-  y%lat      = r8lat
+  y%lat      = real(rlat, kind=wp)
   rlon_local = rlon
   if (rlon_local > 180) rlon_local = rlon_local - 360.
   y%lon        = real(rlon_local,kind=wp)
   y%nobs       = nvprof
-  y%g_sfc      = gravity(r8lat, 0.0_wp)          ! 2nd argument is height(m) above the sfc
-  y%r_curve    = real(roc,kind=wp)             ! ROPP rad of curve (m)
-  y%undulation = real(undulat,kind=wp)      ! ROPP undulation corr for rad of curve (m)
-  y%r_earth    = r_eff(r8lat)
+  y%g_sfc      = gravity(real(rlat, kind=wp), 0.0_wp)     ! 2nd argument is height(m) above the sfc
+  y%r_curve    = real(roc,kind=wp)                        ! ROPP rad of curve (m)
+  y%undulation = real(undulat,kind=wp)                    ! ROPP undulation corr for rad of curve (m)
+  y%r_earth    = r_eff(real(rlat, kind=wp))
 
 !----------------------------------------------------
 ! allocate bending angle, impact parameter & weights
@@ -309,22 +335,20 @@ subroutine init_ropp_1d_obvec_tlad(iloop,nvprof,obs_impact,  &
   real(kind=kind_real), dimension(nvprof), intent(in)   :: obs_impact
   real(kind=kind_real),                    intent(in)   :: rlat,rlon
   real(kind=kind_real),                    intent(in)   :: roc, undulat
-  real(kind=wp)              :: r8lat
   integer                    :: i
   real(kind=kind_real)       :: rlon_local
 
 !-------------------------------------------------------------------------
   y%time     = real(0.0, kind=wp)!)real(ob_time,kind=wp)
-  r8lat      = real(rlat,kind=wp)
   y%lat      = real(rlat,kind=wp)
   rlon_local = rlon
   if (rlon_local > 180) rlon_local = rlon_local - 360.
   y%lon        = real(rlon_local,kind=wp)
   y%nobs       = nvprof
-  y%g_sfc      = gravity(r8lat, 0.0_wp)          ! 2nd argument is height(m) above the sfc
-  y%r_curve    = real(roc,kind=wp)             ! ROPP rad of curve (m)
-  y%undulation = real(undulat,kind=wp)      ! ROPP undulation corr for rad of curve (m)
-  y%r_earth    = r_eff(r8lat)
+  y%g_sfc      = gravity(real(rlat, kind=wp), 0.0_wp)   ! 2nd argument is height(m) above the sfc
+  y%r_curve    = real(roc,kind=wp)                      ! ROPP rad of curve (m)
+  y%undulation = real(undulat,kind=wp)                  ! ROPP undulation corr for rad of curve (m)
+  y%r_earth    = r_eff(real(rlat, kind=wp))
 
 ! allocate bending angle, impact parameter & weights
 !---------------------------------------------------------

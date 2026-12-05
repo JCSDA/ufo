@@ -35,6 +35,18 @@ class GnssroBndROPP2DOptionsParameters: public oops::Parameters {
   oops::Parameter<double> res{"res", 40.0, this};
   oops::Parameter<double> top2D{"top_2d", 20.0, this};
   oops::Parameter<std::string> roType{"ro_type", "spaceborne", this};
+#ifdef ropp_pro
+  oops::Parameter<bool> spline_interp{
+    "spline_interp",
+    "Flag to indicate if spline interpolation should be used",
+    false,
+    this};
+  oops::Parameter<int> i_spline{
+    "i_spline",
+    "Number of sub-divisions of the vertical levels for spline interpolation",
+    2,
+    this};
+#endif
 };
 
 class GnssroBndROPP2DParameters: public ObsOperatorParametersBase {

@@ -1,0 +1,33 @@
+time window:
+  begin: 2018-05-23T03:00:00Z
+  end: 2018-05-23T09:00:00Z
+
+observations:
+- obs operator:
+    name: GnssroDiffPhaseROPP2D
+    obs options:
+      n_horiz: 3
+      dtheta: 6.2784406E-03  # Equivalent to res_2d of 40.0 km
+      top_2d: 62.0
+      spline_interp: true
+      i_spline: 2
+      produce_hydro: true
+  obs space:
+    name: GnssroDiffPhase
+    obsdatain:
+      engine:
+        type: H5File
+        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018052306_pro.nc4
+      obsgrouping:
+        group variables:
+        - sequenceNumber
+    simulated variables: [diffPhase]
+  geovals:
+    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018052306_pro.nc4
+    loc_multiplier: 3
+  rms ref: 2.7059491487347702
+  tolerance: 1.0e-8
+  linear obs operator test:
+    iterations TL:  10
+    tolerance TL: 1.0e-12
+    tolerance AD: 1.0e-13

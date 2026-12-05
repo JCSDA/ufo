@@ -90,11 +90,17 @@ subroutine ufo_gnssro_bndropp2d_simobs(self, geovals, hofx, obss)
   integer, allocatable, dimension(:) :: ichk
   character(len=20)             :: ro_type
   real(kind_real), allocatable  :: obsAlt(:),obsRef(:),geop(:)                  !nlocs
+  logical                       :: spline_int
+  integer                       :: ispline
 
   n_horiz = self%roconf%n_horiz
   dtheta  = self%roconf%dtheta
   ro_type = self%roconf%ro_type
   use_compress = self%roconf%use_compress
+#ifdef ropp_pro
+  spline_int = self%roconf%spline_interp
+  ispline = self%roconf%i_spline
+#endif
 
   write(err_msg,*) "ufo_gnssro_bndropp2d_simobs: begin"
   call oops_log%trace(err_msg)
@@ -107,7 +113,7 @@ subroutine ufo_gnssro_bndropp2d_simobs(self, geovals, hofx, obss)
 ! Abort now if ro_type is airborne but the routine is not available
   if ( ro_type == "airborne" ) then
      write(err_msg,*) myname_, ' ERROR: option "ro_type = airborne"',&
-   ' requires compiling UFO with the "-Dropp_aro" cpp argument'
+                               ' requires compiling UFO with the "-Dropp_aro" cpp argument'
      call abor1_ftn(err_msg)
   end if
 #endif
@@ -186,12 +192,35 @@ subroutine ufo_gnssro_bndropp2d_simobs(self, geovals, hofx, obss)
 
       obsLatnh = self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz )
       obsLonnh = self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz )
-      call init_ropp_2d_statevec(obsLonnh, obsLatnh,                  &
-                      t%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
-                      q%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
-                    prs%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
-                    gph%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
-                    nlev,x,n_horiz,dtheta,iflip,use_compress)
+#ifdef ropp_pro
+      call init_ropp_2d_statevec(obsLonnh,                                    &
+                                 obsLatnh,                                    &
+                                 t%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),   &
+                                 q%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),   &
+                                 prs%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz), &
+                                 gph%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz), &
+                                 nlev,                                        &
+                                 x,                                           &
+                                 n_horiz,                                     &
+                                 dtheta,                                      &
+                                 iflip,                                       &
+                                 use_compress,                                &
+                                 spline_int,                                  &
+                                 ispline)
+#else
+      call init_ropp_2d_statevec(obsLonnh,                                    &
+                                 obsLatnh,                                    &
+                                 t%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),   &
+                                 q%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),   &
+                                 prs%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz), &
+                                 gph%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz), &
+                                 nlev,                                        &
+                                 x,                                           &
+                                 n_horiz,                                     &
+                                 dtheta,                                      &
+                                 iflip,                                       &
+                                 use_compress)
+#endif
       call init_ropp_2d_obvec(nvprof,      &
                     obsImpP(iobs),         &
                      obsLat(iobs),         &
@@ -205,7 +234,7 @@ subroutine ufo_gnssro_bndropp2d_simobs(self, geovals, hofx, obss)
         call ropp_fm_bangle_2d_aro(x,y,y2)
 #else
         write(err_msg,*) myname_, ' ERROR: option "ro_type = airborne"',&
-      ' requires compiling UFO with the "-Dropp_aro" cpp argument'
+                                  ' requires compiling UFO with the "-Dropp_aro" cpp argument'
         call abor1_ftn(err_msg)
 #endif
       else
@@ -214,6 +243,7 @@ subroutine ufo_gnssro_bndropp2d_simobs(self, geovals, hofx, obss)
 
     else ! apply ropp1d above top_2d
 
+#ifdef ropp_pro
       call init_ropp_1d_statevec(ob_time,            &
                                obsLon(iobs),         &
                                obsLat(iobs),         &
@@ -223,7 +253,23 @@ subroutine ufo_gnssro_bndropp2d_simobs(self, geovals, hofx, obss)
                                gph%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
                                nlev,                                             &
                                gph_sfc%vals(1,(iobs-1)*n_horiz+1+(n_horiz-1)/2), &
-                               x1d, iflip, use_compress)
+                               x1d, iflip,           &
+                               use_compress,         &
+                               spline_int,           &
+                               ispline)
+#else
+      call init_ropp_1d_statevec(ob_time,            &
+                               obsLon(iobs),         &
+                               obsLat(iobs),         &
+                               t%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                               q%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                               prs%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                               gph%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                               nlev,                                             &
+                               gph_sfc%vals(1,(iobs-1)*n_horiz+1+(n_horiz-1)/2), &
+                               x1d, iflip,           &
+                               use_compress)
+#endif
 
       call init_ropp_1d_obvec(nvprof,          &
                               obsImpP(iobs),   &

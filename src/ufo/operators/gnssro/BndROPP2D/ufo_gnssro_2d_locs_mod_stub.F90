@@ -1,7 +1,6 @@
 module ufo_gnssro_2d_locs_mod
 
 use, intrinsic :: iso_c_binding
-use fckit_log_module, only : fckit_log
 use kinds,            only : kind_real
 implicit none
 

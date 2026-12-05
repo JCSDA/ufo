@@ -73,8 +73,14 @@ subroutine ufo_gnssro_bndropp1d_simobs(self, geovals, hofx, obss)
   real(kind_real), allocatable       :: obsLat(:), obsLon(:), obsImpP(:), obsLocR(:), obsGeoid(:)
   integer                            :: iflip
   integer                            :: use_compress
+  logical                            :: spline_int
+  integer                            :: ispline
 
   use_compress = self%roconf%use_compress
+#ifdef ropp_pro
+  spline_int = self%roconf%spline_interp
+  ispline = self%roconf%i_spline
+#endif
 
   write(err_msg,*) "ufo_gnssro_bndropp1d_simobs: begin"
   call oops_log%trace(err_msg)
@@ -130,6 +136,7 @@ subroutine ufo_gnssro_bndropp1d_simobs(self, geovals, hofx, obss)
      obs_loop: do iobs = 1, nobs
 
        ob_time = 0.0
+#ifdef ropp_pro
        call init_ropp_1d_statevec(ob_time,              &
                                   obsLon(iobs),         &
                                   obsLat(iobs),         &
@@ -139,7 +146,23 @@ subroutine ufo_gnssro_bndropp1d_simobs(self, geovals, hofx, obss)
                                   gph%vals(:,iobs),     &
                                   nlev,                 &
                                   gph_sfc%vals(1,iobs), &
-                                  x, iflip, use_compress)
+                                  x, iflip,             &
+                                  use_compress,        &
+                                  spline_int,          &
+                                  ispline)
+#else
+       call init_ropp_1d_statevec(ob_time,              &
+                                  obsLon(iobs),         &
+                                  obsLat(iobs),         &
+                                  t%vals(:,iobs),       &
+                                  q%vals(:,iobs),       &
+                                  prs%vals(:,iobs),     &
+                                  gph%vals(:,iobs),     &
+                                  nlev,                 &
+                                  gph_sfc%vals(1,iobs), &
+                                  x, iflip,             &
+                                  use_compress)
+#endif
 
        call init_ropp_1d_obvec(nvprof,          &
                                obsImpP(iobs),   &

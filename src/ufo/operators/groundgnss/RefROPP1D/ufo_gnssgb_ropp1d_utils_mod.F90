@@ -328,14 +328,12 @@ subroutine init_ropp_1d_obvec(nlev, ichk, ob_time, rlat, rlon, station_phi, x, y
   real(kind=kind_real),       intent(in)    :: rlat, rlon, station_phi
   real(kind=dp),              intent(in)    :: ob_time
 ! Local variables
-  real(kind=wp)                             :: r8lat
   real(kind=kind_real)                      :: rlon_local
   character(len=250)                        :: err_msg
   integer                                   :: i
 
   y%time     = real(ob_time,kind=wp)
-  r8lat      = real(rlat,kind=wp)
-  y%lat      = r8lat
+  y%lat      = real(rlat, kind=wp)
   rlon_local = rlon
   if (rlon_local > 180) rlon_local = rlon_local - 360.
   y%lon        = real(rlon_local,kind=wp)
@@ -392,12 +390,10 @@ subroutine init_ropp_1d_obvec_tlad(nlev,  &
 
   integer,                                 intent(in)   :: nlev
   real(kind=kind_real),                    intent(in)   :: rlat,rlon
-  real(kind=wp)              :: r8lat
   real(kind=kind_real)       :: rlon_local
 
 !-------------------------------------------------------------------------
   y%time     = real(0.0, kind=wp)!)real(ob_time,kind=wp)
-  r8lat      = real(rlat,kind=wp)
   y%lat      = real(rlat,kind=wp)
   rlon_local = rlon
   if (rlon_local > 180) rlon_local = rlon_local - 360.

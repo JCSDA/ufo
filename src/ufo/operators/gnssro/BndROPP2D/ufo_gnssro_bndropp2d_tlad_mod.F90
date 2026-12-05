@@ -181,6 +181,8 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
   character(len=20)             :: ro_type
   real(kind_real), allocatable  :: obsAlt(:),obsRef(:),geop(:)                  !nlocs
   integer                       :: i
+  logical                       :: spline_int
+  integer                       :: ispline
 
   missing = missing_value(missing)
 
@@ -188,7 +190,10 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
   dtheta  = self%roconf%dtheta
   ro_type = self%roconf%ro_type
   use_compress = self%roconf%use_compress
-
+#ifdef ropp_pro
+  spline_int = self%roconf%spline_interp
+  ispline = self%roconf%i_spline
+#endif
 
   write(err_msg,*) "ufo_gnssro_bndropp2d_simobs_tl: begin"
   call oops_log%trace(err_msg)
@@ -257,26 +262,54 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
            obsAzim(iobs) /= missing ) then
 
 !      map the trajectory to ROPP 2D structure x
+#ifdef ropp_pro
        call init_ropp_2d_statevec(self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
                                   self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
                                   self%t(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                   self%q(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                   self%prs(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
                                   self%gph(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
-                                  nlev, x, n_horiz, dtheta, self%iflip, use_compress)
+                                  nlev, x, n_horiz, dtheta, self%iflip,         &
+                                  use_compress,        &
+                                  spline_int,          &
+                                  ispline)
+#else
+       call init_ropp_2d_statevec(self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
+                                  self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
+                                  self%t(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                  self%q(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                  self%prs(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
+                                  self%gph(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
+                                  nlev, x, n_horiz, dtheta, self%iflip,         &
+                                  use_compress)
+#endif
 
 !      hack -- make non zero humidity to avoid zero denominator in tangent linear
 !              see  ropp_fm/bangle_1d/ropp_fm_bangle_1d_tl.f90
        where(x%shum <= 1e-8)        x%shum = 1e-8
 !      hack -- make non zero humidity to avoid zero denominator in tangent linear
 
+#ifdef ropp_pro
        call init_ropp_2d_statevec(self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
                                   self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
                                   t_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                   q_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                   prs_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
                                   gph_d_zero(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
-                                  nlev, x_tl, n_horiz, dtheta, self%iflip, use_compress)
+                                  nlev, x_tl, n_horiz, dtheta, self%iflip,        &
+                                  use_compress,        &
+                                  spline_int,          &
+                                  ispline)
+#else
+       call init_ropp_2d_statevec(self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
+                                  self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
+                                  t_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                  q_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                  prs_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
+                                  gph_d_zero(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
+                                  nlev, x_tl, n_horiz, dtheta, self%iflip,        &
+                                  use_compress)
+#endif
 
 !      set both y and y_tl structures
        call init_ropp_2d_obvec_tlad(iobs, nvprof, &
@@ -293,7 +326,7 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
          call ropp_fm_bangle_2d_tl_aro(x,x_tl,y, y_tl,y2)
 #else
          write(err_msg,*) myname_, ' ERROR: option "ro_type = airborne"',&
-       ' requires compiling UFO with the "-Dropp_aro" cpp argument'
+                                   ' requires compiling UFO with the "-Dropp_aro" cpp argument'
          call abor1_ftn(err_msg)
 #endif
        else
@@ -308,6 +341,7 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
     else ! apply ropp1d above top_2d or when azimuth angle is missing
 
 !      map the trajectory to ROPP 1D structure x1d
+#ifdef ropp_pro
        call init_ropp_1d_statevec(ob_time,             &
                                 obsLon(iobs),         &
                                 obsLat(iobs),         &
@@ -317,10 +351,27 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
                                 self%gph(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
                                 nlev,                                             &
                                 self%gph_sfc(1,(iobs-1)*n_horiz+1+(n_horiz-1)/2), &
-                                x1d, self%iflip, use_compress)
+                                x1d, self%iflip,      &
+                                use_compress,         &
+                                spline_int,           &
+                                ispline)
+#else
+       call init_ropp_1d_statevec(ob_time,             &
+                                obsLon(iobs),         &
+                                obsLat(iobs),         &
+                                self%t(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                                self%q(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                                self%prs(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                                self%gph(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                                nlev,                                             &
+                                self%gph_sfc(1,(iobs-1)*n_horiz+1+(n_horiz-1)/2), &
+                                x1d, self%iflip,      &
+                                use_compress)
+#endif
 
        where(x1d%shum <= 1e-8)        x1d%shum = 1e-8
 
+#ifdef ropp_pro
        call init_ropp_1d_statevec( ob_time,      &
                          obsLon(iobs),           &
                          obsLat(iobs),           &
@@ -330,7 +381,23 @@ subroutine ufo_gnssro_bndropp2d_simobs_tl(self, geovals, hofx, obss)
                          gph_d_zero(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
                                    nlev,         &
                          gph_sfc_d_zero,         &
-                         x1d_tl, self%iflip, use_compress)
+                         x1d_tl, self%iflip,     &
+                         use_compress,           &
+                         spline_int,             &
+                         ispline)
+#else
+       call init_ropp_1d_statevec( ob_time,      &
+                         obsLon(iobs),           &
+                         obsLat(iobs),           &
+                         t_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                         q_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                         prs_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                         gph_d_zero(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                                   nlev,         &
+                         gph_sfc_d_zero,         &
+                         x1d_tl, self%iflip,     &
+                         use_compress)
+#endif
 
 !      y and y_tl structures
        call init_ropp_1d_obvec_tlad(iobs, nvprof, &
@@ -408,11 +475,17 @@ subroutine ufo_gnssro_bndropp2d_simobs_ad(self, geovals, hofx, obss)
   real(kind_real), allocatable    :: obsAlt(:),obsRef(:),geop(:)                  !nlocs
   integer                         :: i
   integer                         :: use_compress
+  logical                         :: spline_int
+  integer                         :: ispline
 
   n_horiz = self%roconf%n_horiz
   dtheta  = self%roconf%dtheta
   ro_type = self%roconf%ro_type
   use_compress = self%roconf%use_compress
+#ifdef ropp_pro
+  spline_int = self%roconf%spline_interp
+  ispline = self%roconf%i_spline
+#endif
 
   write(err_msg,*) "ufo_gnssro_bndropp2d_simobs_ad: begin"
   call oops_log%trace(err_msg)
@@ -484,21 +557,49 @@ subroutine ufo_gnssro_bndropp2d_simobs_ad(self, geovals, hofx, obss)
               obsAzim(iobs) /= missing ) then
 
 !       map the trajectory to ROPP structure x
+#ifdef ropp_pro
         call init_ropp_2d_statevec(self%obsLon2d((iobs-1)*n_horiz+1:iobs*n_horiz), &
                                    self%obsLat2d((iobs-1)*n_horiz+1:iobs*n_horiz), &
                                    self%t(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
                                    self%q(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
                                    self%prs(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                    self%gph(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
-                                   nlev, x, n_horiz, dtheta, self%iflip, use_compress)
+                                   nlev, x, n_horiz, dtheta, self%iflip,           &
+                                   use_compress,        &
+                                   spline_int,          &
+                                   ispline)
+#else
+        call init_ropp_2d_statevec(self%obsLon2d((iobs-1)*n_horiz+1:iobs*n_horiz), &
+                                   self%obsLat2d((iobs-1)*n_horiz+1:iobs*n_horiz), &
+                                   self%t(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
+                                   self%q(:,(iobs-1)*n_horiz+1:iobs*n_horiz),      &
+                                   self%prs(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                   self%gph(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                   nlev, x, n_horiz, dtheta, self%iflip,           &
+                                   use_compress)
+#endif
 
+#ifdef ropp_pro
         call init_ropp_2d_statevec(self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
                                    self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
                                    t_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                    q_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
                                    prs_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
                                    gph_d_zero(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
-                                   nlev, x_ad, n_horiz, dtheta, self%iflip, use_compress)
+                                   nlev, x_ad, n_horiz, dtheta, self%iflip,        &
+                                   use_compress,        &
+                                   spline_int,          &
+                                   ispline)
+#else
+        call init_ropp_2d_statevec(self%obsLon2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
+                                   self%obsLat2d( (iobs-1)*n_horiz+1:iobs*n_horiz ), &
+                                   t_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                   q_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),    &
+                                   prs_d%vals(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
+                                   gph_d_zero(:,(iobs-1)*n_horiz+1:iobs*n_horiz),  &
+                                   nlev, x_ad, n_horiz, dtheta, self%iflip,        &
+                                   use_compress)
+#endif
 
  !      x_ad is local so initialise to 0.0
         x_ad%temp(:,:) = 0.0_wp
@@ -526,7 +627,7 @@ subroutine ufo_gnssro_bndropp2d_simobs_ad(self, geovals, hofx, obss)
           call ropp_fm_bangle_2d_ad_aro(x,x_ad,y,y_ad,y2)
 #else
           write(err_msg,*) myname_, ' ERROR: option "ro_type = airborne"',&
-        ' requires compiling UFO with the "-Dropp_aro" cpp argument'
+                                    ' requires compiling UFO with the "-Dropp_aro" cpp argument'
           call abor1_ftn(err_msg)
 #endif
         else
@@ -546,6 +647,7 @@ subroutine ufo_gnssro_bndropp2d_simobs_ad(self, geovals, hofx, obss)
       else ! apply ropp1d above top_2d or when azimuth angle is missing
 
 !       map the trajectory to ROPP 1D structure x1d
+#ifdef ropp_pro
         call init_ropp_1d_statevec( ob_time,   &
                           obsLon(iobs),        &
                           obsLat(iobs),        &
@@ -555,18 +657,51 @@ subroutine ufo_gnssro_bndropp2d_simobs_ad(self, geovals, hofx, obss)
                           self%gph(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
                           nlev,                                             &
                           self%gph_sfc(1,(iobs-1)*n_horiz+1+(n_horiz-1)/2), &
-                          x1d, self%iflip, use_compress)
+                          x1d, self%iflip,     &
+                          use_compress,        &
+                          spline_int,          &
+                          ispline)
+#else
+        call init_ropp_1d_statevec( ob_time,   &
+                          obsLon(iobs),        &
+                          obsLat(iobs),        &
+                          self%t(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                          self%q(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                          self%prs(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                          self%gph(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),     &
+                          nlev,                                             &
+                          self%gph_sfc(1,(iobs-1)*n_horiz+1+(n_horiz-1)/2), &
+                          x1d, self%iflip,     &
+                          use_compress)
+#endif
 
+#ifdef ropp_pro
         call init_ropp_1d_statevec( ob_time,  &
-                          obsLon(iobs),     &
-                          obsLat(iobs),     &
+                          obsLon(iobs),       &
+                          obsLat(iobs),       &
                           t_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
                           q_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
                           prs_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
                           gph_d_zero(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
-                          nlev,    &
-                          gph_sfc_d_zero,    &
-                          x1d_ad, self%iflip, use_compress)
+                          nlev,               &
+                          gph_sfc_d_zero,     &
+                          x1d_ad, self%iflip, &
+                          use_compress,       &
+                          spline_int,         &
+                          ispline)
+#else
+        call init_ropp_1d_statevec( ob_time,  &
+                          obsLon(iobs),       &
+                          obsLat(iobs),       &
+                          t_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                          q_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                          prs_d%vals(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                          gph_d_zero(:,(iobs-1)*n_horiz+1+(n_horiz-1)/2),       &
+                          nlev,               &
+                          gph_sfc_d_zero,     &
+                          x1d_ad, self%iflip, &
+                          use_compress)
+#endif
 
 
  !      x_ad is local so initialise to 0.0

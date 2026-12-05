@@ -21,6 +21,7 @@ set( CMAKE_DIRECTORY_LABELS ${PROJECT_NAME} )
 ## Configuration options
 option( ENABLE_UFO_DOC "Build UFO documentation" OFF )
 option( ROPP_ARO "Using ROPP for airborne radio occultation" OFF )
+option( ROPP_PRO "Using ROPP for polarimetric radio occultation" OFF )
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

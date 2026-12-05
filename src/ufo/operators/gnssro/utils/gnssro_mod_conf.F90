@@ -7,6 +7,7 @@ use kinds
 use obsspace_mod
 use ufo_constants_mod, only: mean_earth_rad_m
 use gnssro_mod_constants, only: MAXVARLEN
+use logger_mod, only: oops_log
 
 implicit none
 
@@ -27,7 +28,10 @@ type gnssro_conf
   real(kind_real)    :: top_2d
   character(len=20)  :: ro_type
   real(kind_real)    :: dtheta
+  logical            :: spline_interp
+  integer(c_int)     :: i_spline
   character(len=20)  :: vertlayer
+  logical            :: produce_hydro
   character(len=20)  :: output_diags
   character(len=20)  :: modeltopconfig
   character(len=20)  :: GSI_version
@@ -54,23 +58,62 @@ roconf%use_compress = use_compress !0: Coefficient to calculate dry refractivity
 if (f_conf%has("use_compress")) call f_conf%get_or_die("use_compress",roconf%use_compress)
 roconf%n_horiz = n_horiz_2d
 if (f_conf%has("n_horiz")) call f_conf%get_or_die("n_horiz",roconf%n_horiz)
-roconf%res = res_2d
-if (f_conf%has("res")) call f_conf%get_or_die("res",roconf%res)
+
 roconf%top_2d = top_2d
 if (f_conf%has("top_2d")) call f_conf%get_or_die("top_2d",roconf%top_2d)
 roconf%top_2d        = roconf%top_2d*1000.0     ! km to m
+
 roconf%ro_type = ro_type
 if (f_conf%has("ro_type"))  then
   call f_conf%get_or_die("ro_type",str)
   roconf%ro_type=trim(str)
 end if
-!if (f_conf%has("ro_type")) call f_conf%get_or_die("ro_type",roconf%ro_type)
-roconf%dtheta        = roconf%res/(mean_earth_rad_m/1000.0) ! m to km
+
 roconf%vertlayer = "full"
 if (f_conf%has("vertlayer")) then
    call f_conf%get_or_die("vertlayer",str)
    roconf%vertlayer = str
 end if
+
+! Set the horizontal resolution in angular separation
+! The user can alternatively specify the separation in km, which will be converted to
+! angular separation internally, unless the user explicitly provides it
+if (f_conf%has("dtheta")) then
+  call f_conf%get_or_die("dtheta", roconf%dtheta)
+  if (f_conf%has("res")) then
+    call oops_log%warning("Both dtheta and res are specified in yaml. Using dtheta.")
+  end if
+else
+  if (f_conf%has("res")) then
+    call f_conf%get_or_die("res", roconf%res)
+    roconf%dtheta = roconf%res / (mean_earth_rad_m / 1000.0) ! m to km
+  else
+    call oops_log%warning("Neither dtheta nor res is specified in yaml. Using default values.")
+    roconf%dtheta = res_2d / (mean_earth_rad_m / 1000.0) ! m to km
+  end if
+end if
+
+! Spline interpolation options
+if (f_conf % has("spline_interp")) then
+  call f_conf % get_or_die("spline_interp", roconf % spline_interp)
+
+  if (f_conf % has("i_spline")) then
+    call f_conf % get_or_die("i_spline", roconf % i_spline)
+  else
+    roconf % i_spline = 1
+  end if
+else
+  roconf % spline_interp = .false.
+  roconf % i_spline = 1
+end if
+
+! Whether to output additional diagnostics for the differential phase operator
+if (f_conf%has("produce_hydro")) then
+  call f_conf%get_or_die("produce_hydro", roconf%produce_hydro)
+else
+  roconf%produce_hydro = .false.
+end if
+
 roconf%super_ref_qc = "NBAM"
 if (f_conf%has("super_ref_qc"))  then
   call f_conf%get_or_die("super_ref_qc",str)

@@ -133,8 +133,14 @@ subroutine ufo_gnssro_bndropp1d_simobs_tl(self, geovals, hofx, obss)
   real(kind_real)              :: gph_sfc_d_zero
   real(kind_real), allocatable :: obsLat(:), obsLon(:), obsImpP(:), obsLocR(:), obsGeoid(:)
   integer                      :: use_compress
+  logical                      :: spline_int                                   ! Flag to indicate if spline interpolation should be used
+  integer                      :: ispline                                      ! The number of sub-divisions of the vertical levels for spline interpolation
 
   use_compress = self%roconf%use_compress
+#ifdef ropp_pro
+  spline_int = self%roconf%spline_interp
+  ispline = self%roconf%i_spline
+#endif
 
 ! hack - set local geopotential height to zero for ropp routines
 
@@ -184,6 +190,7 @@ subroutine ufo_gnssro_bndropp1d_simobs_tl(self, geovals, hofx, obss)
 
        ob_time = 0.0
    !   map the trajectory to ROPP structure x
+#ifdef ropp_pro
        call init_ropp_1d_statevec( ob_time,       &
                            obsLon(iobs),          &
                            obsLat(iobs),          &
@@ -191,14 +198,33 @@ subroutine ufo_gnssro_bndropp1d_simobs_tl(self, geovals, hofx, obss)
                            self%q(:,iobs),        &
                            self%prs(:,iobs),      &
                            self%gph(:,iobs),      &
-                                      nlev,       &
+                           nlev,                  &
                            self%gph_sfc(1,iobs),  &
-                                 x, self%iflip, use_compress)
+                           x,                     &
+                           self%iflip,            &
+                           use_compress,        &
+                           spline_int,          &
+                           ispline)
+#else
+       call init_ropp_1d_statevec( ob_time,       &
+                           obsLon(iobs),          &
+                           obsLat(iobs),          &
+                           self%t(:,iobs),        &
+                           self%q(:,iobs),        &
+                           self%prs(:,iobs),      &
+                           self%gph(:,iobs),      &
+                           nlev,                  &
+                           self%gph_sfc(1,iobs),  &
+                           x,                     &
+                           self%iflip,            &
+                           use_compress)
+#endif
    !  hack -- make non zero humidity to avoid zero denominator in tangent linear
    !          see  ropp_fm/bangle_1d/ropp_fm_bangle_1d_tl.f90
        where(x%shum <= 1e-8)        x%shum = 1e-8
    !  hack -- make non zero humidity to avoid zero denominator in tangent linear
 
+#ifdef ropp_pro
        call init_ropp_1d_statevec( ob_time,        &
                            obsLon(iobs),           &
                            obsLat(iobs),           &
@@ -206,9 +232,27 @@ subroutine ufo_gnssro_bndropp1d_simobs_tl(self, geovals, hofx, obss)
                            q_d%vals(:,iobs),       &
                            prs_d%vals(:,iobs),     &
                            gph_d_zero(:),          &
-                                      nlev,        &
+                           nlev,                   &
                            gph_sfc_d_zero,         &
-                           x_tl, self%iflip, use_compress)
+                           x_tl,                   &
+                           self%iflip,             &
+                           use_compress,        &
+                           spline_int,          &
+                           ispline)
+#else
+       call init_ropp_1d_statevec( ob_time,        &
+                           obsLon(iobs),           &
+                           obsLat(iobs),           &
+                           t_d%vals(:,iobs),       &
+                           q_d%vals(:,iobs),       &
+                           prs_d%vals(:,iobs),     &
+                           gph_d_zero(:),          &
+                           nlev,                   &
+                           gph_sfc_d_zero,         &
+                           x_tl,                   &
+                           self%iflip,             &
+                           use_compress)
+#endif
    !   set both y and y_tl structures
        call init_ropp_1d_obvec_tlad(iobs, nvprof, &
                          obsImpP(iobs),           &
@@ -272,8 +316,14 @@ subroutine ufo_gnssro_bndropp1d_simobs_ad(self, geovals, hofx, obss)
   character(len=*), parameter     :: myname_="ufo_gnssro_bndropp1d_simobs_ad"
   character(max_string)           :: err_msg
   integer                         :: use_compress
+  logical                         :: spline_int
+  integer                         :: ispline
 
   use_compress = self%roconf%use_compress
+#ifdef ropp_pro
+  spline_int = self%roconf%spline_interp
+  ispline = self%roconf%i_spline
+#endif
 
   write(err_msg,*) "ufo_gnssro_bndropp1d_simobs_ad: begin"
   call oops_log%trace(err_msg)
@@ -323,6 +373,7 @@ subroutine ufo_gnssro_bndropp1d_simobs_ad(self, geovals, hofx, obss)
            ob_time = 0.0
 
    !       map the trajectory to ROPP structure x
+#ifdef ropp_pro
            call init_ropp_1d_statevec( ob_time,   &
                              obsLon(iobs),        &
                              obsLat(iobs),        &
@@ -330,20 +381,57 @@ subroutine ufo_gnssro_bndropp1d_simobs_ad(self, geovals, hofx, obss)
                              self%q(:,iobs),      &
                              self%prs(:,iobs),    &
                              self%gph(:,iobs),    &
-                                        nlev,     &
+                             nlev,                &
                              self%gph_sfc(1,iobs),&
-                                   x, self%iflip, use_compress)
+                             x,                   &
+                             self%iflip,          &
+                             use_compress,        &
+                             spline_int,          &
+                             ispline)
+#else
+           call init_ropp_1d_statevec( ob_time,   &
+                             obsLon(iobs),        &
+                             obsLat(iobs),        &
+                             self%t(:,iobs),      &
+                             self%q(:,iobs),      &
+                             self%prs(:,iobs),    &
+                             self%gph(:,iobs),    &
+                             nlev,                &
+                             self%gph_sfc(1,iobs),&
+                             x,                   &
+                             self%iflip,          &
+                             use_compress)
+#endif
 
-           call init_ropp_1d_statevec( ob_time,  &
-                               obsLon(iobs),     &
-                               obsLat(iobs),     &
-                           t_d%vals(:,iobs),     &
-                           q_d%vals(:,iobs),     &
-                          prs_d%vals(:,iobs),    &
-                               gph_d_zero(:),    &
-                                        nlev,    &
-                              gph_sfc_d_zero,    &
-                             x_ad, self%iflip, use_compress)
+#ifdef ropp_pro
+           call init_ropp_1d_statevec( ob_time,   &
+                              obsLon(iobs),       &
+                              obsLat(iobs),       &
+                              t_d%vals(:,iobs),   &
+                              q_d%vals(:,iobs),   &
+                              prs_d%vals(:,iobs), &
+                              gph_d_zero(:),      &
+                              nlev,               &
+                              gph_sfc_d_zero,     &
+                              x_ad,               &
+                              self%iflip,         &
+                              use_compress,        &
+                              spline_int,          &
+                              ispline)
+#else
+           call init_ropp_1d_statevec( ob_time,   &
+                              obsLon(iobs),       &
+                              obsLat(iobs),       &
+                              t_d%vals(:,iobs),   &
+                              q_d%vals(:,iobs),   &
+                              prs_d%vals(:,iobs), &
+                              gph_d_zero(:),      &
+                              nlev,               &
+                              gph_sfc_d_zero,     &
+                              x_ad,               &
+                              self%iflip,         &
+                              use_compress)
+#endif
 
     !      x_ad is local so initialise to 0.0
            x_ad%temp(:) = 0.0_wp

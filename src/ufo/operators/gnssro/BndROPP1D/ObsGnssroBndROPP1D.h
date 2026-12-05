@@ -31,6 +31,18 @@ class GnssroBndROPP1DOptionsParameters: public oops::Parameters {
   OOPS_CONCRETE_PARAMETERS(GnssroBndROPP1DOptionsParameters, Parameters)
  public:
   oops::Parameter<int> useCompress{"use_compress", 0, this};
+#ifdef ropp_pro
+  oops::Parameter<bool> spline_interp{
+    "spline_interp",
+    "Flag to indicate if spline interpolation should be used",
+    false,
+    this};
+  oops::Parameter<int> i_spline{
+    "i_spline",
+    "Number of sub-divisions of the vertical levels for spline interpolation",
+    2,
+    this};
+#endif
 };
 
 class GnssroBndROPP1DParameters: public ObsOperatorParametersBase {

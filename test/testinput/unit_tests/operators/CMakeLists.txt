@@ -534,6 +534,27 @@ if ( ROPP_ARO)
               WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
 endif()
 
+#
+if ( ROPP_PRO )
+    ufo_add_test( NAME    opr_gnssrodphaseropp2d
+              ECBUILD
+              COMMAND ${CMAKE_BINARY_DIR}/bin/test_ObsOperator.x
+              ARGS    "${CMAKE_CURRENT_SOURCE_DIR}/gnssrodphaseropp2d.yaml"
+              MPI     1
+              LIBS    ufo
+              LABELS  ropp-ufo operators
+              WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+#
+    ufo_add_test( NAME    linopr_gnssrodphaseropp2d
+              ECBUILD
+              COMMAND ${CMAKE_BINARY_DIR}/bin/test_ObsOperatorTLAD.x
+              ARGS    "${CMAKE_CURRENT_SOURCE_DIR}/gnssrodphaseropp2d.yaml"
+              MPI     1
+              LIBS    ufo
+              LABELS  ropp-ufo operators
+              WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+endif()
+
 endif( ${ropp-ufo_FOUND} )
 #
 ufo_add_test( NAME    opr_gome_metop-a

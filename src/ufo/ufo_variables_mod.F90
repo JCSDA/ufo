@@ -37,20 +37,28 @@ character(len=MAXVARLEN), public, parameter :: var_oz     = "mole_fraction_of_oz
 character(len=MAXVARLEN), public, parameter :: var_co2    = "mole_fraction_of_carbon_dioxide_in_air"
 
 ! Directly predicted microphysics species mixing ratios (kg/kg) and number concentrations (#/kg)
-character(len=MAXVARLEN), public, parameter :: var_qc     = "cloud_liquid_water"  ! liq_wat
-character(len=MAXVARLEN), public, parameter :: var_qi     = "cloud_liquid_ice"    ! ice_wat
-character(len=MAXVARLEN), public, parameter :: var_qr     = "rain_water"          ! rainwat
-character(len=MAXVARLEN), public, parameter :: var_qs     = "snow_water"          ! snowwat
-character(len=MAXVARLEN), public, parameter :: var_qg     = "graupel"             ! graupel
-character(len=MAXVARLEN), public, parameter :: var_qh     = "hail"                ! hail
-character(len=MAXVARLEN), public, parameter :: var_nc     = "cloud_droplet_number_concentration"  ! water_nc
-character(len=MAXVARLEN), public, parameter :: var_ni     = "cloud_ice_number_concentration"      ! ice_nc
-character(len=MAXVARLEN), public, parameter :: var_nr     = "rain_number_concentration"           ! rain_nc
-character(len=MAXVARLEN), public, parameter :: var_ns     = "snow_number_concentration"           ! snow_nc
-character(len=MAXVARLEN), public, parameter :: var_ng     = "graupel_number_concentration"        ! graupel_nc
-character(len=MAXVARLEN), public, parameter :: var_nh     = "hail_number_concentration"           ! hail_nc
-character(len=MAXVARLEN), public, parameter :: var_qvg    = "volume_mixing_ratio_of_graupel_in_air"
-character(len=MAXVARLEN), public, parameter :: var_qvh    = "volume_mixing_ratio_of_hail_in_air"
+character(len=MAXVARLEN), public, parameter :: var_qc      = "cloud_liquid_water"  ! liq_wat
+character(len=MAXVARLEN), public, parameter :: var_qi      = "cloud_liquid_ice"    ! ice_wat
+character(len=MAXVARLEN), public, parameter :: var_qr      = "rain_water"          ! rainwat
+character(len=MAXVARLEN), public, parameter :: var_qs      = "snow_water"          ! snowwat
+character(len=MAXVARLEN), public, parameter :: var_qg      = "graupel"             ! graupel
+character(len=MAXVARLEN), public, parameter :: var_qh      = "hail"                ! hail
+character(len=MAXVARLEN), public, parameter :: var_nc      = "cloud_droplet_number_concentration"  ! water_nc
+character(len=MAXVARLEN), public, parameter :: var_ni      = "cloud_ice_number_concentration"      ! ice_nc
+character(len=MAXVARLEN), public, parameter :: var_nr      = "rain_number_concentration"           ! rain_nc
+character(len=MAXVARLEN), public, parameter :: var_ns      = "snow_number_concentration"           ! snow_nc
+character(len=MAXVARLEN), public, parameter :: var_ng      = "graupel_number_concentration"        ! graupel_nc
+character(len=MAXVARLEN), public, parameter :: var_nh      = "hail_number_concentration"           ! hail_nc
+character(len=MAXVARLEN), public, parameter :: var_qvg     = "volume_mixing_ratio_of_graupel_in_air"
+character(len=MAXVARLEN), public, parameter :: var_qvh     = "volume_mixing_ratio_of_hail_in_air"
+! Dry air mixing ratio (kg/kg)
+character(len=MAXVARLEN), public, parameter :: var_mrcl    = "cloud_liquid_mixing_ratio_wrt_dry_air"
+character(len=MAXVARLEN), public, parameter :: var_mrcf    = "cloud_frozen_mixing_ratio_wrt_dry_air"
+character(len=MAXVARLEN), public, parameter :: var_mrrain  = "rain_mixing_ratio_wrt_dry_air"
+character(len=MAXVARLEN), public, parameter :: var_mrsnow  = "snow_mixing_ratio_wrt_dry_air"
+character(len=MAXVARLEN), public, parameter :: var_mrcrain = "convective_rain_rate_mixing_ratio_wrt_dry_air"
+character(len=MAXVARLEN), public, parameter :: var_mrcsnow = "convective_snow_rate_mixing_ratio_wrt_dry_air"
+
 
 ! Derived liquid and ice water paths (kg/m2) computed from mixing ratio times delta-Z times air density.
 character(len=MAXVARLEN), public, parameter :: var_clw_wp    = "mass_content_of_cloud_liquid_water_in_atmosphere_layer"
