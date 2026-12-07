@@ -141,10 +141,6 @@ subroutine vertinterp_tlad_setup_(self, grid_conf)
       call grid_conf%get_or_die("hofx scaling field group", hofx_scaling_field_group)
       self%hofx_scaling_field_group = hofx_scaling_field_group
     end if
-    ! If the group is GeoVaLs then push back the variable name
-    if (trim(self%hofx_scaling_field_group) == "GeoVaLs") then
-      call self%geovars%push_back(trim(self%hofx_scaling_field))
-    end if
   end if
 
   !> Determine observation vertical coordinate group.
@@ -358,7 +354,7 @@ subroutine vertinterp_tlad_settraj_(self, geovals, obss)
     allocate(self%scaling_field(self%nlocs))
     if (trim(self%hofx_scaling_field_group) == "GeoVaLs") then
       call ufo_geovals_get_var(geovals, self%hofx_scaling_field, scaling_field_gval)
-      self%scaling_field(:) = scaling_field_gval%vals(0, :)
+      self%scaling_field(:) = scaling_field_gval%vals(1, :)
     else
       call obsspace_get_db(obss, self%hofx_scaling_field_group, self%hofx_scaling_field, &
                            self%scaling_field)
