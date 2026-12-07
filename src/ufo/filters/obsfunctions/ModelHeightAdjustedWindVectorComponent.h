@@ -15,6 +15,7 @@
 #include "ufo/filters/obsfunctions/ObsFunctionBase.h"
 #include "ufo/filters/Variables.h"
 
+#include "oops/util/parameters/Parameter.h"
 #include "oops/util/parameters/Parameters.h"
 #include "oops/util/parameters/RequiredParameter.h"
 #include "ufo/utils/parameters/ParameterTraitsVariable.h"
@@ -28,6 +29,10 @@ class ModelHeightAdjustedWindVectorParameters : public oops::Parameters {
  public:
   /// Input observation station height to be used
   oops::RequiredParameter<Variable> elevation{"elevation", this};
+
+  /// If true, read the observed wind component from the ObsValue group even if a
+  /// DerivedObsValue counterpart exists.
+  oops::Parameter<bool> skipDerived{"skip derived", false, this};
 };
 
 /// \brief Function to calculate surface wind observation values adjusted from

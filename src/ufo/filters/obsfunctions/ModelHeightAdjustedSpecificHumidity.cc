@@ -74,8 +74,9 @@ void ModelHeightAdjustedSpecificHumidity::compute(const ObsFilterData & in,
   std::vector<float> pStation(nlocs);
   std::vector<float> pModelSurface(nlocs);
 
-  in.get(parameters_.observedSpecificHumidity.value(), qObs);
-  in.get(parameters_.observedTemperature.value(), tObs);
+  const bool skipDerived = parameters_.skipDerived.value();
+  in.get(parameters_.observedSpecificHumidity.value(), qObs, skipDerived);
+  in.get(parameters_.observedTemperature.value(), tObs, skipDerived);
   in.get(adjTempVar, tAdj);
   in.get(parameters_.stationPressure.value(), pStation);
   in.get(parameters_.modelSurfacePressure.value(), pModelSurface);

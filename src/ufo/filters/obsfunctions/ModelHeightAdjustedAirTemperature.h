@@ -86,6 +86,10 @@ class ModelHeightAdjustedAirTemperatureParameters : public oops::Parameters {
   /// Temperature lapse rate configuration (optional; defaults to constant 6.5 K/km)
   oops::OptionalParameter<TemperatureLapseRateParameters> lapseRate{
       "temperature lapse rate in K/km", this};
+
+  /// If true, read the observed temperature from the ObsValue group even if a
+  /// DerivedObsValue counterpart exists.
+  oops::Parameter<bool> skipDerived{"skip derived", false, this};
 };
 
 /// \brief  Function to adjust a surface temperature observation value from station height

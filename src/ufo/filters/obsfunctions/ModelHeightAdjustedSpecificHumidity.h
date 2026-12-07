@@ -48,6 +48,10 @@ class ModelHeightAdjustedSpecificHumidityParameters : public oops::Parameters {
   oops::Parameter<Variable> modelSurfacePressure{
       "model surface pressure variable",
       Variable("GeoVaLs/air_pressure_at_surface"), this};
+
+  /// If true, read the observed specific humidity and temperature from the ObsValue
+  /// group even if a DerivedObsValue counterpart exists.
+  oops::Parameter<bool> skipDerived{"skip derived", false, this};
 };
 
 /// \brief Adjusts specific humidity to preserve relative humidity when temperature is
