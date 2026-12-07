@@ -43,12 +43,9 @@ CASE("ufo/LinearObsBiasOperator/testLinearObsBiasOperator") {
   typedef ::test::ObsTestsFixture<ObsTraits> Test_;
   typedef oops::SampledLocations<ObsTraits> SampledLocations_;
 
-  std::vector<eckit::LocalConfiguration> typeconfs;
-  ::test::TestEnvironment::config().get("observations", typeconfs);
-
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    ioda::ObsSpace &odb = Test_::obspace()[jj].obsspace();
-    const eckit::Configuration &conf = typeconfs[jj];
+  for (const auto & obspace : Test_::obspace()) {
+    ioda::ObsSpace &odb = obspace->obsspace();
+    const eckit::Configuration &conf = obspace->obs_config();
 
     // initialize obs bias objects
     eckit::LocalConfiguration biasConf = conf.getSubConfiguration("obs bias");

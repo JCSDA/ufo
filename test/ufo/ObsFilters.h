@@ -649,17 +649,19 @@ void runTest() {
   ObsFiltersParameters params;
   params.validateAndDeserialize(::test::TestEnvironment::config());
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
+  size_t jj = 0;
+  for (const auto & obspace : Test_::obspace()) {
 /// identify parameters used for this group of observations
     const ObsTypeParameters &typeParams = params.observations.value()[jj];
 
     if (typeParams.expectExceptionWithMessage.value() != boost::none) {
       const char *expectedMessage = typeParams.expectExceptionWithMessage.value()->c_str();
-      EXPECT_THROWS_MSG(testFilters(jj, Test_::obspace()[jj].obsspace(), typeParams),
+      EXPECT_THROWS_MSG(testFilters(jj, obspace->obsspace(), typeParams),
                         expectedMessage);
     } else {
-      testFilters(jj, Test_::obspace()[jj].obsspace(), typeParams);
+      testFilters(jj, obspace->obsspace(), typeParams);
     }
+    ++jj;
   }
 }
 

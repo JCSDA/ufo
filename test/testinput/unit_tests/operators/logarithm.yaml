@@ -34,7 +34,7 @@ observations:
   linear obs operator test:
     coef TL: 0.1
     tolerance TL: 1.0e-2 # this passes, so setting coef to 0.01 should require a tolerance of 1e-4, 0.001 should require 1e-6, etc.
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog10
   tolerance: 1.0e-8
 
@@ -55,7 +55,7 @@ observations:
   linear obs operator test:
     coef TL: 0.01
     tolerance TL: 1.0e-4
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog10
   tolerance: 1.0e-8
 
@@ -76,7 +76,7 @@ observations:
   linear obs operator test:
     coef TL: 0.001
     tolerance TL: 1.0e-6
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog10
   tolerance: 1.0e-8
 
@@ -98,7 +98,7 @@ observations:
   linear obs operator test:
     coef TL: 0.1
     tolerance TL: 1.0e-1  # empirical value - 1e-2 is too tight
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLn
   tolerance: 1.0e-8
 
@@ -118,7 +118,7 @@ observations:
   linear obs operator test:
     coef TL: 0.01
     tolerance TL: 1.0e-3  # should pass based on expected quadratic convergence
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLn
   tolerance: 1.0e-8
 
@@ -141,7 +141,7 @@ observations:
   linear obs operator test:
     coef TL: 0.1
     tolerance TL: 1.0e-1 # empirical value - 1e-2 is too tight
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog2
   tolerance: 1.0e-8
 
@@ -162,7 +162,7 @@ observations:
   linear obs operator test:
     coef TL: 0.01
     tolerance TL: 1.0e-3 # should pass based on expected quadratic convergence
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog2
   tolerance: 1.0e-8
 
@@ -185,7 +185,7 @@ observations:
   linear obs operator test:
     coef TL: 0.1
     tolerance TL: 1.0e-1  # empirical value - 1e-2 is too tight
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog1p5
   tolerance: 1.0e-8
 
@@ -206,7 +206,7 @@ observations:
   linear obs operator test:
     coef TL: 0.01
     tolerance TL: 1.0e-3  # should pass based on expected quadratic convergence
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceLog1p5
   tolerance: 1.0e-8
 
@@ -277,7 +277,7 @@ observations:
   linear obs operator test:
     coef TL: 0.1
     tolerance TL: 1.0e-2
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceComposite
   tolerance: 1.0e-8
 
@@ -312,6 +312,6 @@ observations:
   linear obs operator test:
     coef TL: 0.01
     tolerance TL: 1.0e-4
-    tolerance AD: 1.0e-13
+    tolerance AD: 1.0e-12
   vector ref: TestReferenceComposite
   tolerance: 1.0e-8

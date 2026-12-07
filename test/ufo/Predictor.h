@@ -44,12 +44,10 @@ void testPredictor() {
   typedef ::test::ObsTestsFixture<ObsTraits> Test_;
   typedef oops::SampledLocations<ObsTraits> SampledLocations_;
 
-  std::vector<eckit::LocalConfiguration> typeconfs;
-  ::test::TestEnvironment::config().get("observations", typeconfs);
 
-  for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
-    ioda::ObsSpace &ospace = Test_::obspace()[jj].obsspace();
-    const eckit::Configuration &conf = typeconfs[jj];
+  for (const auto & obspace : Test_::obspace()) {
+    ioda::ObsSpace &ospace = obspace->obsspace();
+    const eckit::Configuration &conf = obspace->obs_config();
 
     // initialize bias correction
     eckit::LocalConfiguration bconf(conf, "obs bias");

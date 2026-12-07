@@ -53,29 +53,25 @@ template <typename OBS> class RunCRTM : public oops::Application {
 
     oops::ObsVariables diagvars;
 
-    const std::vector<eckit::LocalConfiguration> conf =
-        obsConfig.getSubConfigurations("observers");
+    for (const auto & obspace : obsdb) {
+      ObsOperator_ hop(*obspace, obspace->operator_config());
 
-    for (std::size_t jj = 0; jj < obsdb.size(); ++jj) {
-      eckit::LocalConfiguration obsopconf(conf[jj], "obs operator");
-      ObsOperator_ hop(obsdb[jj], obsopconf);
-
-      eckit::LocalConfiguration biasconf = conf[jj].getSubConfiguration("obs bias");
       // Non-const: simulateObs may cold-start VarBC coefficients that have no prior value.
-      ObsAuxCtrl_ ybias(obsdb[jj], biasconf);
+      eckit::LocalConfiguration biasconf = obspace->obs_config().getSubConfiguration("obs bias");
+      ObsAuxCtrl_ ybias(*obspace, biasconf);
 
       oops::Variables vars = hop.requiredVars();
       oops::Variables reducedVars = ybias.requiredVars();
       vars += reducedVars;  // the reduced format is derived from the sampled format
 
-      const eckit::LocalConfiguration gconf(conf[jj], "geovals");
-      GeoVaLs_ gval(gconf, obsdb[jj], vars);
+      const eckit::LocalConfiguration gconf(obspace->obs_config(), "geovals");
+      GeoVaLs_ gval(gconf, *obspace, vars);
       hop.computeReducedVars(reducedVars, gval);
-      ObsDataVectorInt_ qcflags(obsdb[jj], obsdb[jj].obsvariables(), std::string());
-      ObsVector_ hofx(obsdb[jj]);
-      ObsVector_ bias(obsdb[jj]);
+      ObsDataVectorInt_ qcflags(*obspace, obspace->obsvariables(), std::string());
+      ObsVector_ hofx(*obspace);
+      ObsVector_ bias(*obspace);
       bias.zero();
-      ObsDiags_ diag(obsdb[jj], hop.locations(), diagvars);
+      ObsDiags_ diag(*obspace, hop.locations(), diagvars);
 
       hop.simulateObs(gval, hofx, ybias, qcflags, bias, diag);
     }

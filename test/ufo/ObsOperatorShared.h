@@ -47,13 +47,17 @@ class SharedOperators {
   typedef oops::ObsDiagnostics<ObsTraits>     ObsDiags_;
   typedef oops::ObsOperator<ObsTraits>        ObsOperator_;
   typedef oops::ObsVector<ObsTraits>          ObsVector_;
+  typedef oops::ObsSpace<ObsTraits>           ObsSpace_;
 
  public:
   SharedOperators()
     : obsConfs_(::test::TestEnvironment::config().getSubConfigurations("observations")) {
+    for (auto obspace : Test_::obspace()) {
+      obspaces_.push_back(obspace);
+    }
     for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
       const eckit::LocalConfiguration obsOpConf(obsConfs_[jj], "obs operator");
-      hops_.push_back(std::make_unique<ObsOperator_>(Test_::obspace()[jj], obsOpConf));
+      hops_.push_back(std::make_unique<ObsOperator_>(*obspaces_[jj], obsOpConf));
     }
   }
 
@@ -61,34 +65,37 @@ class SharedOperators {
 
   /// Simulate obs space jj with its operator and compare with the reference.
   void checkSimulateObs(std::size_t jj) const {
+    ASSERT(obspaces_.size() == obsConfs_.size());
+    ASSERT(jj < obspaces_.size());
+
     const eckit::Configuration & obsConf = obsConfs_[jj];
     ObsOperator_ & hop = *hops_[jj];
-    oops::Log::info() << "Simulating " << Test_::obspace()[jj].obsname() << std::endl;
+    oops::Log::info() << "Simulating " << obspaces_[jj]->obsname() << std::endl;
 
-    oops::ObsDataVector<ObsTraits, int> qc_flags(Test_::obspace()[jj],
-                                                 Test_::obspace()[jj].obsvariables(),
+    oops::ObsDataVector<ObsTraits, int> qc_flags(*obspaces_[jj],
+                                                 obspaces_[jj]->obsvariables(),
                                                  std::string());
     const eckit::LocalConfiguration bconf = obsConf.getSubConfiguration("obs bias");
-    ObsAuxCtrl_ ybias(Test_::obspace()[jj], bconf);
+    ObsAuxCtrl_ ybias(*obspaces_[jj], bconf);
 
     oops::Variables hopvars = hop.requiredVars();
     oops::Variables reducedHopvars = ybias.requiredVars();
     hopvars += reducedHopvars;
-    GeoVaLs_ gval(eckit::LocalConfiguration(obsConf, "geovals"), Test_::obspace()[jj], hopvars);
+    GeoVaLs_ gval(eckit::LocalConfiguration(obsConf, "geovals"), *obspaces_[jj], hopvars);
     hop.computeReducedVars(reducedHopvars, gval);
 
-    ObsVector_ hofx(Test_::obspace()[jj]);
-    ObsVector_ bias(Test_::obspace()[jj]);
+    ObsVector_ hofx(*obspaces_[jj]);
+    ObsVector_ bias(*obspaces_[jj]);
     bias.zero();
     oops::ObsVariables diagvars;
     diagvars += ybias.requiredHdiagnostics();
-    ObsDiags_ diags(Test_::obspace()[jj], hop.locations(), diagvars);
+    ObsDiags_ diags(*obspaces_[jj], hop.locations(), diagvars);
 
     hop.simulateObs(gval, hofx, ybias, qc_flags, bias, diags);
 
     const double tol = obsConf.getDouble("tolerance");
     if (obsConf.has("vector ref")) {
-      ObsVector_ obsref(Test_::obspace()[jj], obsConf.getString("vector ref"));
+      ObsVector_ obsref(*obspaces_[jj], obsConf.getString("vector ref"));
       obsref -= hofx;
       oops::Log::info() << "Vector difference between reference and computed: " << obsref;
       EXPECT(obsref.rms() < 100*tol);
@@ -100,6 +107,7 @@ class SharedOperators {
   std::size_t size() const {return hops_.size();}
 
  private:
+  std::vector<std::shared_ptr<ObsSpace_>> obspaces_;
   std::vector<eckit::LocalConfiguration> obsConfs_;
   std::vector<std::unique_ptr<ObsOperator_>> hops_;
 };
