@@ -87,6 +87,13 @@ class GeoVaLsParameters : public oops::Parameters {
   /// a single location in the obs file. There needs to be at least
   /// loc_multiplier * obs_all_nlocs locations in the geovals file.
   oops::Parameter<int> loc_multiplier{"loc_multiplier", 1, this};
+  /// Set to true if the geovals file stores one profile per ioda record rather than one
+  /// profile per observation location. This is the layout produced by obs operators whose
+  /// locations() builds a single interpolation path per record (e.g. profile operators that
+  /// flatten (profile, layer) pairs into locations). The profiles in the file are assumed to be
+  /// ordered by ascending record number, matching ioda's recidx_begin()/recidx_end() traversal.
+  /// Mutually exclusive with a loc_multiplier other than 1.
+  oops::Parameter<bool> pathsAreRecords{"paths are records", false, this};
   /// Flip GeoVals levels after reading the geoval file when levels_are_top_down is false.
   oops::Parameter<bool> levels_are_top_down{"levels_are_top_down", true, this};
 };

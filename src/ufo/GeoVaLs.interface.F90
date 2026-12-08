@@ -961,6 +961,7 @@ type(ufo_geovals), pointer :: self
 character(max_string)      :: filename
 integer :: loc_multiplier
 logical :: levels_are_top_down
+logical :: paths_are_records
 character(len=:), allocatable :: str
 type(fckit_configuration) :: f_conf
 type(oops_variables)      :: vars
@@ -986,9 +987,16 @@ else
   levels_are_top_down = .True.
 end if
 
+if (f_conf%has("paths are records")) then
+  call f_conf%get_or_die("paths are records", paths_are_records)
+else
+  paths_are_records = .False.
+end if
+
 vars = oops_variables(c_vars)
 ! read geovals
-call ufo_geovals_read_netcdf(self, filename, loc_multiplier, levels_are_top_down, c_obspace, vars)
+call ufo_geovals_read_netcdf(self, filename, loc_multiplier, levels_are_top_down, &
+                            paths_are_records, c_obspace, vars)
 
 call f_conf%final()
 

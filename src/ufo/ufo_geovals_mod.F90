@@ -1700,7 +1700,8 @@ end subroutine ufo_geovals_maxloc
 
 ! ------------------------------------------------------------------------------
 
-subroutine ufo_geovals_read_netcdf(self, filename, loc_multiplier, levels_are_top_down, c_obspace, vars)
+subroutine ufo_geovals_read_netcdf(self, filename, loc_multiplier, levels_are_top_down, &
+                                   paths_are_records, c_obspace, vars)
 use netcdf
 use oops_variables_mod
 implicit none
@@ -1708,6 +1709,8 @@ type(ufo_geovals), intent(inout), target :: self
 character(max_string), intent(in) :: filename
 integer, intent(in)               :: loc_multiplier
 logical, intent(in)               :: levels_are_top_down
+!> If true, the file stores one profile per ioda record instead of one per location.
+logical, intent(in)               :: paths_are_records
 type(c_ptr), intent(in)           :: c_obspace
 type(oops_variables), intent(in)  :: vars
 
@@ -1716,6 +1719,8 @@ integer :: nval, ival
 integer :: obs_nlocs
 integer :: obs_all_nlocs
 integer :: my_npaths, my_loc, my_path, global_path, global_path_start, global_path_end
+integer :: obs_nrecs
+integer(c_size_t), allocatable, dimension(:) :: recnum
 character(len=MAXVARLEN), pointer :: varname
 type(oops_variables)  :: reduced_vars
 
@@ -1733,9 +1738,10 @@ integer(c_size_t), allocatable, dimension(:) :: global_path_by_my_path
 type(ufo_index_range), allocatable :: path_ranges_by_loc(:)
 real(kind_real), allocatable :: field2d(:,:), field1d(:)
 
-! At the time being, the NetCDF GeoVaLs file format requires all GeoVaLs to be interpolated
-! along the same set of paths composed of as many paths as there are observation locations.
-! The format will be made more general in future.
+! The NetCDF GeoVaLs file format stores all GeoVaLs along a single set of paths. That set is
+! normally loc_multiplier paths per observation location; with paths_are_records it is instead
+! one path per ioda record, which is what obs operators sampling each record with a single
+! interpolation path produce.
 integer, parameter :: nsampling_methods = 1
 integer(c_size_t), allocatable :: sampling_method_by_var(:)
 logical(c_bool) :: is_sampling_method_trivial(1)
@@ -1760,60 +1766,134 @@ obs_nlocs = obsspace_get_nlocs(c_obspace)
 allocate(global_loc_by_my_loc(obs_nlocs))
 call obsspace_get_index(c_obspace, global_loc_by_my_loc)
 
-! loc_multiplier specifies how many locations in the geovals file per
-! single location in the obs file. There needs to be at least
-! loc_multiplier * obs_all_nlocs locations in the geovals file.
-
-if (global_npaths < (loc_multiplier * obs_all_nlocs)) then
-  write(obs_nlocs_str, *) loc_multiplier * obs_all_nlocs
-  write(geo_nlocs_str, *) global_npaths
-  write(err_msg,"(7a)") &
-     "Error: Number of locations in the geovals file (", &
-     trim(adjustl(geo_nlocs_str)), ") must be greater than or equal to ", &
-     "the product of loc_multiplier and number of locations in the ", &
-     "obs file (", trim(adjustl(obs_nlocs_str)), ")"
-  call abor1_ftn(err_msg)
-end if
-
-! We have enough locations in the geovals file to cover the span of the
-! number of locations in the obs file. Generate the global_path_by_my_path map according
-! to the loc_multiplier and obs_nlocs values.
 allocate(path_ranges_by_loc(obs_nlocs))
-if (loc_multiplier > 0) then
-  my_npaths = loc_multiplier * obs_nlocs
+
+if (paths_are_records) then
+
+  ! The file stores one profile per ioda record. Record numbers are global ids, so profile
+  ! (recnum + 1) of the file belongs to the record with that number, whichever rank holds it.
+  ! Locally the paths are the distinct record numbers in ascending order, which is the order
+  ! ioda's recidx_begin()/recidx_end() traversal -- and hence the obs operator's locations()
+  ! -- assigns to them.
+
+  if (loc_multiplier /= 1) then
+    write(err_msg, *) "Error: 'paths are records' cannot be combined with a loc_multiplier ", &
+                      "other than 1"
+    call abor1_ftn(err_msg)
+  end if
+
+  obs_nrecs = obsspace_get_nrecs(c_obspace)
+  my_npaths = obs_nrecs
   allocate(global_path_by_my_path(my_npaths))
-  my_path = 1
-  do my_loc = 1,obs_nlocs
-    global_path_start = ((global_loc_by_my_loc(my_loc) - 1) * loc_multiplier) + 1
-    global_path_end = global_loc_by_my_loc(my_loc) * loc_multiplier
-    path_ranges_by_loc(my_loc)%begin = my_path
-    do global_path = global_path_start, global_path_end
+
+  if (obs_nlocs > 0) then
+    allocate(recnum(obs_nlocs))
+    call obsspace_get_recnum(c_obspace, recnum)
+
+    my_path = 1
+    do my_loc = 1, obs_nlocs
+      if (my_loc > 1) then
+        if (recnum(my_loc) /= recnum(my_loc-1)) then
+          ! Each record's locations must be consecutive and records must appear in ascending
+          ! order, otherwise the local path order would not match the order used by locations().
+          if (recnum(my_loc) < recnum(my_loc-1)) then
+            write(err_msg, *) "Error: 'paths are records' requires the obs space records to be ", &
+                              "stored in blocks of consecutive locations ordered by ascending ", &
+                              "record number"
+            call abor1_ftn(err_msg)
+          end if
+          my_path = my_path + 1
+        end if
+      end if
+
+      if (my_path > my_npaths) then
+        write(err_msg, *) "Error: found more blocks of consecutive locations than the ", &
+                          "obs space has records (", my_npaths, ")"
+        call abor1_ftn(err_msg)
+      end if
+
+      global_path = int(recnum(my_loc)) + 1
+      if (global_path > global_npaths) then
+        write(obs_nlocs_str, *) recnum(my_loc)
+        write(geo_nlocs_str, *) global_npaths
+        write(err_msg,"(5a)") &
+           "Error: record number ", trim(adjustl(obs_nlocs_str)), &
+           " is out of range for a geovals file holding ", trim(adjustl(geo_nlocs_str)), &
+           " profiles"
+        call abor1_ftn(err_msg)
+      end if
+
       global_path_by_my_path(my_path) = global_path
-      my_path = my_path + 1
+      path_ranges_by_loc(my_loc)%begin = my_path
+      path_ranges_by_loc(my_loc)%end = my_path + 1
     end do
-    path_ranges_by_loc(my_loc)%end = my_path
-  end do
+
+    if (my_path /= my_npaths) then
+      write(err_msg, *) "Error: the obs space reports ", my_npaths, " records but its ", &
+                        "locations form ", my_path, " blocks of consecutive record numbers"
+      call abor1_ftn(err_msg)
+    end if
+
+    deallocate(recnum)
+  end if
+
 else
 
-  ! Negative loc_multipliers are no longer supported. They used to map each location to a set
-  ! of paths with non-consecutive indices, which cannot be represented with the current data
-  ! structures.
-  write(err_msg, *) "Error: loc_multiplier must be positive"
-  call abor1_ftn(err_msg)
+  ! loc_multiplier specifies how many locations in the geovals file per
+  ! single location in the obs file. There needs to be at least
+  ! loc_multiplier * obs_all_nlocs locations in the geovals file.
+
+  if (global_npaths < (loc_multiplier * obs_all_nlocs)) then
+    write(obs_nlocs_str, *) loc_multiplier * obs_all_nlocs
+    write(geo_nlocs_str, *) global_npaths
+    write(err_msg,"(7a)") &
+       "Error: Number of locations in the geovals file (", &
+       trim(adjustl(geo_nlocs_str)), ") must be greater than or equal to ", &
+       "the product of loc_multiplier and number of locations in the ", &
+       "obs file (", trim(adjustl(obs_nlocs_str)), ")"
+    call abor1_ftn(err_msg)
+  end if
+
+  ! We have enough locations in the geovals file to cover the span of the
+  ! number of locations in the obs file. Generate the global_path_by_my_path map according
+  ! to the loc_multiplier and obs_nlocs values.
+  if (loc_multiplier > 0) then
+    my_npaths = loc_multiplier * obs_nlocs
+    allocate(global_path_by_my_path(my_npaths))
+    my_path = 1
+    do my_loc = 1,obs_nlocs
+      global_path_start = ((global_loc_by_my_loc(my_loc) - 1) * loc_multiplier) + 1
+      global_path_end = global_loc_by_my_loc(my_loc) * loc_multiplier
+      path_ranges_by_loc(my_loc)%begin = my_path
+      do global_path = global_path_start, global_path_end
+        global_path_by_my_path(my_path) = global_path
+        my_path = my_path + 1
+      end do
+      path_ranges_by_loc(my_loc)%end = my_path
+    end do
+  else
+
+    ! Negative loc_multipliers are no longer supported. They used to map each location to a set
+    ! of paths with non-consecutive indices, which cannot be represented with the current data
+    ! structures.
+    write(err_msg, *) "Error: loc_multiplier must be positive"
+    call abor1_ftn(err_msg)
+  end if
+
 end if
 
 ! define a common sampling method for all variables
 allocate(sampling_method_by_var(vars%nvars()))
 sampling_method_by_var(:) = 1
-is_sampling_method_trivial(1) = (loc_multiplier == 1)
+is_sampling_method_trivial(1) = (loc_multiplier == 1 .and. .not. paths_are_records)
 
-! Currently NetCDF files store variables only in the sampled format. But if loc_multiplier is
-! equal to 1, there is no difference between the sampled and reduced format, so we can set up a
-! GeoVaLs object storing variables in both formats aliased with each other. Otherwise we set up an
-! VaLs object storing variables only in the sampled format.
+! Currently NetCDF files store variables only in the sampled format. But if the sampling method
+! is trivial (one path per location, in order), there is no difference between the sampled and
+! reduced format, so we can set up a GeoVaLs object storing variables in both formats aliased with
+! each other. Otherwise we set up a GeoVaLs object storing variables only in the sampled format.
 !
 ! In future we may want to extend the NetCDF file layout to accommodate both formats at once.
-if (loc_multiplier == 1) then
+if (is_sampling_method_trivial(1)) then
   reduced_vars = oops_variables(vars)
 else
   reduced_vars = oops_variables()
@@ -1897,12 +1977,14 @@ do ivar = 1, self%nvar
     call abor1_ftn("ufo_geovals_read_netcdf: can only read 1d and 2d fields")
   end if
 
-  ! set the missing value equal to IODA missing_value
-  do my_loc = 1, obs_nlocs
+  ! set the missing value equal to IODA missing_value.
+  ! Note this runs over the geoval's columns, i.e. interpolation paths, which is not the same as
+  ! the number of observation locations unless each location is sampled by exactly one path.
+  do my_path = 1, my_npaths
     do ival = 1, nval
-      if (self%geovals(ivar)%vals(ival, my_loc) == real(nf90_fill_float, kind_real) .or. &
-          self%geovals(ivar)%vals(ival, my_loc) == real(nf90_fill_double, kind_real)) then
-        self%geovals(ivar)%vals(ival, my_loc) = self%missing_value
+      if (self%geovals(ivar)%vals(ival, my_path) == real(nf90_fill_float, kind_real) .or. &
+          self%geovals(ivar)%vals(ival, my_path) == real(nf90_fill_double, kind_real)) then
+        self%geovals(ivar)%vals(ival, my_path) = self%missing_value
       end if
     end do
   end do
@@ -1930,6 +2012,9 @@ character(max_string), intent(in) :: filename
 integer :: i
 integer :: ncid, dimid_nlocs, dimid_nval, dims(2)
 integer, allocatable :: ncid_var(:)
+integer :: npaths
+character(len=MAXVARLEN) :: varname
+character(max_string) :: err_msg
 
 allocate(ncid_var(self%nvar))
 
@@ -1943,16 +2028,36 @@ call check("nf90_create", nf90_create(trim(filename),nf90_hdf5,ncid))
 ! is equal to nlocs, thus not affecting previous cases; and the number of extended geovals required for non-trivial cases.
 ! Further refinement is needed for storing each variable separately.
 !------------------------------------------------------------------------------
-call check("nf90_def_dim", nf90_def_dim(ncid,"nlocs",self%geovals(1)%nprofiles, dimid_nlocs))
+npaths = self%geovals(1)%nprofiles
+call check("nf90_def_dim", nf90_def_dim(ncid,"nlocs",npaths, dimid_nlocs))
 
 dims(2) = dimid_nlocs
 
 do i = 1, self%nvar
+  ! A geoval holding only the reduced representation of a variable has an empty entry in
+  ! self%variables; its name lives in self%reduced_variables instead.
+  if (self%variables(i) /= "") then
+    varname = self%variables(i)
+  else
+    varname = self%reduced_variables(i)
+  end if
+
+  ! Every variable is written against the single "nlocs" dimension, so this file format cannot
+  ! represent a GeoVaLs object whose variables are sampled along different numbers of paths --
+  ! for instance one holding both the sampled and the reduced representation of a variable
+  ! interpolated along fewer paths than there are locations.
+  if (self%geovals(i)%nprofiles /= npaths) then
+    write(err_msg,*) "ufo_geovals_write_netcdf: cannot write ", trim(varname), " with ", &
+      self%geovals(i)%nprofiles, " profiles into a file whose nlocs dimension is ", npaths, &
+      "; the GeoVaLs file format stores a single set of paths"
+    call abor1_ftn(err_msg)
+  end if
+
   call check("nf90_def_dim", &
-       nf90_def_dim(ncid,trim(self%variables(i))//"_nval",self%geovals(i)%nval, dimid_nval))
+       nf90_def_dim(ncid,trim(varname)//"_nval",self%geovals(i)%nval, dimid_nval))
   dims(1) = dimid_nval
   call check("nf90_def_var",  &
-       nf90_def_var(ncid,trim(self%variables(i)),nf90_float,dims,ncid_var(i)))
+       nf90_def_var(ncid,trim(varname),nf90_float,dims,ncid_var(i)))
 end do
 
 call check("nf90_enddef", nf90_enddef(ncid))
