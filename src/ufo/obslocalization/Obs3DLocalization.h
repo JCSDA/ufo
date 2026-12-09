@@ -15,7 +15,6 @@
 #define UFO_OBSLOCALIZATION_OBS3DLOCALIZATION_H_
 
 #include <algorithm>
-#include <cfloat>
 #include <cmath>
 #include <memory>
 #include <ostream>
@@ -39,6 +38,7 @@
 
 #include "ufo/obslocalization/Obs3DLocParameters.h"
 #include "ufo/obslocalization/ObsLocalizationBase.h"
+#include "ufo/obslocalization/VerticalLogTransform.h"
 
 namespace ufo {
 
@@ -155,8 +155,7 @@ Obs3DLocalization<ITERATOR>::Obs3DLocalization(const eckit::Configuration & conf
     obsspace.get_db(options_.iodaVerticalCoordinateGroup,
                     options_.iodaVerticalCoordinate, vCoord_);
     for (unsigned int jj = 0; jj < nlocs; ++jj) {
-      if (vCoord_[jj] == 0) { vCoord_[jj] = FLT_EPSILON; }
-      vCoord_[jj] = log(vCoord_[jj]);
+      vCoord_[jj] = logVerticalCoordinate(vCoord_[jj], options_.logTransformOffset.value());
     }
   } else {
     vCoord_.resize(nlocs);
@@ -208,8 +207,7 @@ void Obs3DLocalization<ITERATOR>::computeLocalization(const ITERATOR & i,
   eckit::geometry::Point2 refPoint2D(refPoint3D[0], refPoint3D[1]);
   double vCoordRef = refPoint3D[2];
   if (options_.logTransform.value()) {
-    if (vCoordRef == 0) { vCoordRef = FLT_EPSILON; }
-    vCoordRef = log(vCoordRef);
+    vCoordRef = logVerticalCoordinate(vCoordRef, options_.logTransformOffset.value());
   }
 
   // --- Step 1: gather horizontal candidate indices ---
@@ -319,10 +317,8 @@ double Obs3DLocalization<ITERATOR>::computeLocalization(
   double vCoord1 = p1[2];
   double vCoord2 = p2[2];
   if (options_.logTransform.value()) {
-    if (vCoord1 == 0) { vCoord1 = FLT_EPSILON; }
-    if (vCoord2 == 0) { vCoord2 = FLT_EPSILON; }
-    vCoord1 = std::log(vCoord1);
-    vCoord2 = std::log(vCoord2);
+    vCoord1 = logVerticalCoordinate(vCoord1, options_.logTransformOffset.value());
+    vCoord2 = logVerticalCoordinate(vCoord2, options_.logTransformOffset.value());
   }
   const double vertDist = std::abs(vCoord1 - vCoord2);
 

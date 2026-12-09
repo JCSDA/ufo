@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "oops/util/missingValues.h"
+#include "oops/util/parameters/NumericConstraints.h"
 #include "oops/util/parameters/OptionalParameter.h"
 #include "oops/util/parameters/Parameter.h"
 #include "ufo/obslocalization/ObsLocalizationParametersBase.h"
@@ -32,6 +33,10 @@ class ObsVertLocParameters : public ObsLocalizationParametersBase {
   oops::Parameter<bool> logTransform{"apply log transformation",
                         "apply localization function to the logarithm of the distance",
                         false, this};
+
+  oops::Parameter<double> logTransformOffset{"log transformation offset",
+                        "with 'apply log transformation', use log(coordinate + offset)",
+                        0.0, this, {oops::minConstraint(0.0)}};
 
   oops::Parameter<std::string> iodaVerticalCoordinateGroup{"ioda vertical coordinate group",
                        "group in the ioda file that stores vertical coordinate (default MetaData)",

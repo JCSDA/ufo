@@ -17,6 +17,7 @@ set ( obslocalization_files
       ObsLocalizationParametersBase.h
       ObsVertLocalization.h
       ObsVertLocParameters.h
+      VerticalLogTransform.h
 )
 
 PREPEND( _p_obslocalization_files       "obslocalization"       ${obslocalization_files} )

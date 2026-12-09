@@ -9,7 +9,6 @@
 #define UFO_OBSLOCALIZATION_OBSVERTLOCALIZATION_H_
 
 #include <algorithm>
-#include <cfloat>
 #include <memory>
 #include <ostream>
 #include <string>
@@ -28,6 +27,7 @@
 
 #include "ufo/obslocalization/ObsLocalizationBase.h"
 #include "ufo/obslocalization/ObsVertLocParameters.h"
+#include "ufo/obslocalization/VerticalLogTransform.h"
 
 namespace ufo {
 
@@ -116,8 +116,7 @@ ObsVertLocalization<ITERATOR>::ObsVertLocalization(const eckit::Configuration & 
   }
   if (options_.logTransform.value()) {
     for (unsigned int jj = 0; jj < vCoord_.size(); ++jj) {
-      if (vCoord_[jj] == 0) { vCoord_[jj] = FLT_EPSILON; }
-      vCoord_[jj] = std::log(vCoord_[jj]);
+      vCoord_[jj] = logVerticalCoordinate(vCoord_[jj], options_.logTransformOffset.value());
     }
   }
 }
@@ -152,10 +151,8 @@ double ObsVertLocalization<ITERATOR>::computeLocalization(
 
   // Apply log transform if configured
   if (options_.logTransform.value()) {
-    if (vCoord1 == 0) { vCoord1 = FLT_EPSILON; }
-    if (vCoord2 == 0) { vCoord2 = FLT_EPSILON; }
-    vCoord1 = std::log(vCoord1);
-    vCoord2 = std::log(vCoord2);
+    vCoord1 = logVerticalCoordinate(vCoord1, options_.logTransformOffset.value());
+    vCoord2 = logVerticalCoordinate(vCoord2, options_.logTransformOffset.value());
   }
 
   double distance = options_.distance(vCoord1, vCoord2);
@@ -250,8 +247,8 @@ ObsVertLocalization<ITERATOR>::getLocalObs(const ITERATOR & i,
   eckit::geometry::Point3 refPoint = *i;
   double vCoordAtIterator = refPoint[2];
   if (options_.logTransform.value()) {
-    if (vCoordAtIterator == 0) { vCoordAtIterator = FLT_EPSILON; }
-    vCoordAtIterator = std::log(vCoordAtIterator);
+    vCoordAtIterator = logVerticalCoordinate(vCoordAtIterator,
+                                             options_.logTransformOffset.value());
   }
   size_t nlocs = vCoord_.size();
   for (unsigned int jj = 0; jj < nlocs; ++jj) {

@@ -16,6 +16,7 @@
 
 #include <string>
 
+#include "oops/util/parameters/NumericConstraints.h"
 #include "oops/util/parameters/OptionalParameter.h"
 #include "oops/util/parameters/Parameter.h"
 
@@ -47,6 +48,10 @@ class Obs3DLocParameters : public ObsLocalizationParametersBase {
 
   /// Apply log transformation to the vertical coordinate before computing distance
   oops::Parameter<bool> logTransform{"apply log transformation", false, this};
+
+  /// With "apply log transformation", use log(vertical coordinate + offset)
+  oops::Parameter<double> logTransformOffset{"log transformation offset", 0.0, this,
+                                             {oops::minConstraint(0.0)}};
 
   /// Method for horizontal search: KD-tree or brute force
   oops::Parameter<SearchMethod> searchMethod{"search method", SearchMethod::KDTREE, this};
