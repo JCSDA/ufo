@@ -659,6 +659,8 @@ SpcCoeff/Little_Endian/v.abi_g19.SpcCoeff.bin
 TauCoeff/ODPS/Little_Endian/v.abi_g19.TauCoeff.bin
 SpcCoeff/Little_Endian/ahi_himawari8.SpcCoeff.bin
 TauCoeff/ODPS/Little_Endian/ahi_himawari8.TauCoeff.bin
+SpcCoeff/Little_Endian/ahi_himawari9.SpcCoeff.bin
+TauCoeff/ODPS/Little_Endian/ahi_himawari9.TauCoeff.bin
 SpcCoeff/Little_Endian/radiometer_smap.SpcCoeff.bin
 TauCoeff/ODPS/Little_Endian/radiometer_smap.TauCoeff.bin
 SpcCoeff/Little_Endian/avhrr3_metop-a.SpcCoeff.bin
