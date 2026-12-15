@@ -1789,6 +1789,10 @@ integer  :: id_cld(1)
       if (conf%Absorbers(jspec) == var_mixr) geoval_unit_rescale = kg_to_g
       call ufo_geovals_get_var(geovals, conf%Absorbers(jspec), geoval)
       do k1 = 1, n_Profiles
+        ! NOTE clamp negatives to zero, as done for cloud water content below.
+        ! Absorber geovals can arrive slightly negative (e.g. an ML model with no
+        ! positivity constraint on humidity), which CRTM_Atmosphere_IsValid rejects.
+        where( geoval%vals(:, src(k1)) < 0.0_kind_real ) geoval%vals(:, src(k1)) = 0.0_kind_real
         atm(k1)%Absorber(1:n_Layers, jspec) = geoval_unit_rescale * geoval%vals(:, src(k1))
       end do
     end if
@@ -2089,7 +2093,7 @@ real(kind_real), allocatable :: ObsTb(:,:)
     landtyp_var = ufo_crtm_landtyp_var(conf, "ufo_crtm_load_sfc_data")
     land_type = sfc_geoval(landtyp_var)
     do k1 = 1, n_Profiles
-      iLand = int(land_type(k1))
+      iLand = nint(land_type(k1))
       ! skip water/snow/ice (WSI) categories of the classification
       if (.not.any(iLand == conf%Land_WSI)) sfc(k1)%Land_Type = iLand
     end do
