@@ -101,9 +101,10 @@ class ObsBias : public util::Printable,
 
   /// \brief Initialize coefficients that have no prior value from uncorrected departures.
   ///
-  /// Reproduces step [1] of WRFDA's `da_varbc_coldstart`: the coefficient of the constant
-  /// predictor is set to the mode of the histogram of `y - H(x)` for each channel that is being
-  /// cold-started. Does nothing unless a cold start is configured and has not yet run.
+  /// The coefficient of the constant predictor is set to the mode, or the median
+  /// (`cold start.estimator`), of the histogram of `y - H(x)` for each channel that is being
+  /// cold-started; its other coefficients are set to zero. Does nothing unless a cold start is
+  /// configured and has not yet run.
   ///
   /// \param odb      ObsSpace supplying observed values and the MPI distribution.
   /// \param hofx     Uncorrected H(x), before bias correction has been added.
@@ -182,6 +183,7 @@ class ObsBias : public util::Printable,
   std::size_t coldStartBins_;
   double coldStartHalfWidth_;
   std::size_t coldStartMinObs_;
+  ColdStartEstimator coldStartEstimator_;   // statistic of the departure histogram (mode/median)
 };
 
 // -----------------------------------------------------------------------------

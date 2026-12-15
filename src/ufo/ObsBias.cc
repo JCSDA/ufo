@@ -44,17 +44,29 @@
 
 namespace ufo {
 
+constexpr char ColdStartEstimatorParameterTraitsHelper::enumTypeName[];
+constexpr util::NamedEnumerator<ColdStartEstimator>
+  ColdStartEstimatorParameterTraitsHelper::namedValues[];
+
 namespace {
 
-/// \brief Mode of the histogram of uncorrected departures `y - H(x)`, per (record, variable).
+/// \brief Cold-start estimate (mode or median) of the histogram of uncorrected departures
+/// `y - H(x)`, per (record, variable).
 ///
-/// The numerical core of the VarBC cold start, following step [1] of WRFDA's
-/// `da_varbc_coldstart`. Only entries flagged in \p wanted are accumulated.
-std::vector<double> departureModes(const ioda::ObsSpace & odb, const ioda::ObsVector & hofx,
-                                   const ioda::ObsDataVector<int> & qcFlags,
-                                   const std::vector<bool> & wanted, const size_t nrecs,
-                                   const size_t nbins, const double halfWidth,
-                                   const size_t minObs, const eckit::mpi::Comm & commTime) {
+/// The numerical core of the VarBC cold start. Only entries flagged in \p wanted are
+/// accumulated; the others, and those with fewer than \p minObs departures, are returned as
+/// missing.
+///
+/// \p estimator selects the statistic. The mode needs thousands of departures per channel:
+/// with a few hundred, only a handful fall in the tallest bin and its position is noisy. The
+/// median is far more stable for such samples. Both use the same MPI-reduced histogram, so the
+/// median is resolved to one bin width.
+std::vector<double> departureEstimates(const ioda::ObsSpace & odb, const ioda::ObsVector & hofx,
+                                       const ioda::ObsDataVector<int> & qcFlags,
+                                       const std::vector<bool> & wanted, const size_t nrecs,
+                                       const size_t nbins, const double halfWidth,
+                                       const size_t minObs, const ColdStartEstimator estimator,
+                                       const eckit::mpi::Comm & commTime) {
   const std::vector<std::string> varnames = odb.assimvariables().variables();
   const size_t nvars = varnames.size();
   const size_t nlocs = odb.nlocs();
@@ -69,8 +81,8 @@ std::vector<double> departureModes(const ioda::ObsSpace & odb, const ioda::ObsVe
   for (size_t je = 0; je < wanted.size(); ++je)
     if (wanted[je]) slot[je] = static_cast<int>(ncold++);
 
-  std::vector<double> modes(wanted.size(), missing);
-  if (ncold == 0) return modes;
+  std::vector<double> estimates(wanted.size(), missing);
+  if (ncold == 0) return estimates;
 
   // The Accumulator avoids double-counting observations duplicated across MPI tasks.
   auto hist = odb.distribution()->createAccumulator<std::size_t>(ncold * nbins);
@@ -116,11 +128,24 @@ std::vector<double> departureModes(const ioda::ObsSpace & odb, const ioda::ObsVe
       continue;
     }
     const auto first = h.begin() + icold * nbins;
-    const auto peak = std::max_element(first, first + nbins);
-    if (*peak == 0) continue;
-    modes[je] = static_cast<double>(peak - first + 1) * binWidth - halfWidth;
+    if (estimator == ColdStartEstimator::MEDIAN) {
+      // First bin at which the cumulative count reaches half the departures (lower median).
+      const std::size_t half = (n[icold] + 1) / 2;
+      std::size_t cum = 0;
+      std::size_t jbin = 0;
+      for (; jbin < nbins; ++jbin) {
+        cum += first[jbin];
+        if (cum >= half) break;
+      }
+      estimates[je] = static_cast<double>(jbin + 1) * binWidth - halfWidth;
+    } else {
+      // Tallest bin (mode).
+      const auto peak = std::max_element(first, first + nbins);
+      if (*peak == 0) continue;
+      estimates[je] = static_cast<double>(peak - first + 1) * binWidth - halfWidth;
+    }
   }
-  return modes;
+  return estimates;
 }
 
 }  // namespace
@@ -143,6 +168,7 @@ ObsBias::ObsBias(ioda::ObsSpace & odb, const eckit::Configuration & config)
   coldStartBins_ = csParams.bins.value();
   coldStartHalfWidth_ = csParams.halfWidth.value();
   coldStartMinObs_ = csParams.minimumObsNumber.value();
+  coldStartEstimator_ = csParams.estimator.value();   // validated by the enum parameter
 
   // Predictor factory
   for (const PredictorParametersWrapper &wrapper :
@@ -238,7 +264,8 @@ ObsBias::ObsBias(const ObsBias & other, const bool copy)
     coldStartDone_(other.coldStartDone_),
     coldStartBins_(other.coldStartBins_),
     coldStartHalfWidth_(other.coldStartHalfWidth_),
-    coldStartMinObs_(other.coldStartMinObs_) {
+    coldStartMinObs_(other.coldStartMinObs_),
+    coldStartEstimator_(other.coldStartEstimator_) {
   oops::Log::trace() << "ObsBias::copy ctor starting." << std::endl;
 
   // Initialize the biascoeffs
@@ -281,6 +308,7 @@ ObsBias & ObsBias::operator=(const ObsBias & rhs) {
     coldStartBins_       = rhs.coldStartBins_;
     coldStartHalfWidth_  = rhs.coldStartHalfWidth_;
     coldStartMinObs_     = rhs.coldStartMinObs_;
+    coldStartEstimator_  = rhs.coldStartEstimator_;
   }
   return *this;
 }
@@ -444,20 +472,23 @@ void ObsBias::coldStart(const ioda::ObsSpace & odb, const ioda::ObsVector & hofx
   oops::Log::info() << "ObsBias: VarBC cold start for " << ncold << " of " << nrecs_ * nvars
                     << " (record, variable) pairs." << std::endl;
 
-  const std::vector<double> modes = departureModes(odb, hofx, qcFlags, wanted, nrecs_,
-                                                   coldStartBins_, coldStartHalfWidth_,
-                                                   coldStartMinObs_, commTime_);
+  const std::vector<double> estimates = departureEstimates(odb, hofx, qcFlags, wanted, nrecs_,
+                                                           coldStartBins_, coldStartHalfWidth_,
+                                                           coldStartMinObs_, coldStartEstimator_,
+                                                           commTime_);
 
   const double missing = util::missingValue<double>();
   const std::vector<std::string> varnames = vars_.variables();
   for (size_t jrec = 0; jrec < nrecs_; ++jrec) {
     for (size_t jvar = 0; jvar < nvars; ++jvar) {
-      const double mode = modes[jrec * nvars + jvar];
-      if (mode == missing) continue;   // not wanted, or too few departures (logged already)
+      const double estimate = estimates[jrec * nvars + jvar];
+      if (estimate == missing) continue;   // not wanted, or too few departures (logged already)
       for (size_t jp = 0; jp < numVariablePredictors_; ++jp)
         biascoeffs_[index(jrec, jvar, jp)] = 0.0;
-      biascoeffs_[index(jrec, jvar, jconst)] = mode;
-      oops::Log::info() << "ObsBias: cold-starting " << varnames[jvar] << " --> " << mode
+      biascoeffs_[index(jrec, jvar, jconst)] = estimate;
+      oops::Log::info() << "ObsBias: cold-starting " << varnames[jvar] << " --> " << estimate
+                        << (coldStartEstimator_ == ColdStartEstimator::MEDIAN ? " (median)"
+                                                                              : " (mode)")
                         << std::endl;
     }
   }

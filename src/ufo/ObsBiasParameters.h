@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "oops/base/ParameterTraitsObsVariables.h"
+#include "oops/util/NamedEnumerator.h"
 #include "oops/util/parameters/OptionalParameter.h"
 #include "oops/util/parameters/Parameter.h"
 #include "oops/util/parameters/Parameters.h"
@@ -19,6 +20,35 @@
 #include "oops/util/parameters/RequiredPolymorphicParameter.h"
 
 #include "ufo/predictors/PredictorBase.h"
+
+namespace ufo {
+
+/// Statistic of the histogram of departures `y - H(x)` that seeds the constant predictor in a
+/// VarBC cold start.
+enum class ColdStartEstimator {
+  MODE,    ///< tallest bin
+  MEDIAN   ///< bin where the cumulative count reaches half the departures
+};
+
+struct ColdStartEstimatorParameterTraitsHelper {
+  typedef ColdStartEstimator EnumType;
+  static constexpr char enumTypeName[] = "ColdStartEstimator";
+  static constexpr util::NamedEnumerator<ColdStartEstimator> namedValues[] = {
+    { ColdStartEstimator::MODE, "mode" },
+    { ColdStartEstimator::MEDIAN, "median" }
+  };
+};
+
+}  // namespace ufo
+
+namespace oops {
+
+template <>
+struct ParameterTraits<ufo::ColdStartEstimator> :
+    public EnumParameterTraits<ufo::ColdStartEstimatorParameterTraitsHelper>
+{};
+
+}  // namespace oops
 
 namespace ufo {
 
@@ -104,6 +134,10 @@ class ObsBiasColdStartParameters : public oops::Parameters {
   /// Minimum number of valid observations required (globally, across all MPI tasks) before a
   /// channel is cold-started.
   oops::Parameter<size_t> minimumObsNumber{"minimum obs number", 10, this};
+  /// Statistic of the histogram of departures that seeds the constant: "mode" (default) or
+  /// "median". The mode needs large samples (thousands of departures per channel); with a few
+  /// hundred, the median is far less noisy.
+  oops::Parameter<ColdStartEstimator> estimator{"estimator", ColdStartEstimator::MODE, this};
 };
 
 /// Parameters influencing the bias correction process.

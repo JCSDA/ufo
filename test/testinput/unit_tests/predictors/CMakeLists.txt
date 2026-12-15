@@ -185,6 +185,24 @@ if( crtm_FOUND )
                   LIBS    ufo
                   LABELS  crtm unit_tests predictors
                   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+
+    # Same, with the constant cold-started from the median instead of the mode.
+    ufo_add_test( NAME    bias_coldstart_median
+                  ECBUILD
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_ObsOperator.x
+                  ARGS    "${CMAKE_CURRENT_SOURCE_DIR}/bias_coldstart_median.yaml"
+                  LIBS    ufo
+                  LABELS  crtm unit_tests predictors
+                  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
+
+    ufo_add_test( NAME    bias_coldstart_median_mpi
+                  ECBUILD
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_ObsOperator.x
+                  ARGS    "${CMAKE_CURRENT_SOURCE_DIR}/bias_coldstart_median.yaml"
+                  MPI     2
+                  LIBS    ufo
+                  LABELS  crtm unit_tests predictors
+                  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../../../ )
 endif( crtm_FOUND )
 #
 ufo_add_test( NAME    bias_single_channel
