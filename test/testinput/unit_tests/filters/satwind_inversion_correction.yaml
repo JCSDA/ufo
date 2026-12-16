@@ -4,56 +4,57 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Satwind
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_yesinv.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/satwind_obs_1d_2020100106_yesinv_invcorr_out.nc4
-    simulated variables: [windEastward, windNorthward]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/satwind_geoval_20201001T0600Z.nc4
-  obs filters:
-  - filter: Create Diagnostic Flags
-    filter variables:
-    - name: windEastward
-    - name: windNorthward
-    flags:
-    - name: InversionCorrectionPerformed
-      initial value: false
-  - filter: Satwind Inversion Correction
-    observation pressure:
-      name: MetaData/pressure
-    model RH threshold: 0.54          # fractional RH
-  compareVariables:                   # test output matches precalculated values
-    - reference:
-        name: TestReference/pressure  # corrected pressures from OPS
-      test:
-        name: MetaData/pressure       # corrected pressures in ufo
-      absTol: 1.0e-5                  # tolerance in Pa
-#---------------------------------------------------
-- obs space:
-    name: Diagnostic flags not initialised
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_small_2020100106_noinv.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/satwind_obs_1d_small_2020100106_noinv_invcorr_noinitialqcflag_out.nc4
-    simulated variables: [windEastward, windNorthward]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/satwind_geoval_small_20201001T0600Z.nc4
-  obs filters:
-  - filter: Satwind Inversion Correction
-    observation pressure:
-      name: MetaData/pressure
-    model RH threshold: 0.54          # fractional RH
-  expectExceptionWithMessage: DiagnosticFlags/InversionCorrectionPerformed/windEastward or DiagnosticFlags/InversionCorrectionPerformed/windNorthward not initialised
+  observers:
+  - obs space:
+      name: Satwind
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_yesinv.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/satwind_obs_1d_2020100106_yesinv_invcorr_out.nc4
+      simulated variables: [windEastward, windNorthward]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/satwind_geoval_20201001T0600Z.nc4
+    obs filters:
+    - filter: Create Diagnostic Flags
+      filter variables:
+      - name: windEastward
+      - name: windNorthward
+      flags:
+      - name: InversionCorrectionPerformed
+        initial value: false
+    - filter: Satwind Inversion Correction
+      observation pressure:
+        name: MetaData/pressure
+      model RH threshold: 0.54          # fractional RH
+    compareVariables:                   # test output matches precalculated values
+      - reference:
+          name: TestReference/pressure  # corrected pressures from OPS
+        test:
+          name: MetaData/pressure       # corrected pressures in ufo
+        absTol: 1.0e-5                  # tolerance in Pa
+  #---------------------------------------------------
+  - obs space:
+      name: Diagnostic flags not initialised
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_small_2020100106_noinv.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/satwind_obs_1d_small_2020100106_noinv_invcorr_noinitialqcflag_out.nc4
+      simulated variables: [windEastward, windNorthward]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/satwind_geoval_small_20201001T0600Z.nc4
+    obs filters:
+    - filter: Satwind Inversion Correction
+      observation pressure:
+        name: MetaData/pressure
+      model RH threshold: 0.54          # fractional RH
+    expectExceptionWithMessage: DiagnosticFlags/InversionCorrectionPerformed/windEastward or DiagnosticFlags/InversionCorrectionPerformed/windNorthward not initialised
 
 

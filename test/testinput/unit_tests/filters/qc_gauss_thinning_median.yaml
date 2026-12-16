@@ -19,131 +19,133 @@ time window:
 # the filter is indeed acting on a different (derived) variable.
 
 observations:
-- obs space:
-    name: Median super-obbing for Satellite SST only
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/superob_test_out1.nc4
-    simulated variables: [seaSurfaceTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables:
-    - name: seaSurfaceTemperature
-    select_median: true
-    min_num_obs_per_bin: 1
-    horizontal_mesh: 6000  # km
-    time_mesh: PT3H00M00S
-    time_min: 2020-05-11T03:00:00Z
-    time_max: 2020-05-11T09:00:00Z
-  passedObservationsBenchmark:
-  - 0
-  - 4
-  - 5
-  - 8
-  - 14
-  - 17
-  - 19
-  - 20
-  - 24
-  - 28
-  - 33
-  - 37
-  - 38
-  - 39
-  passedBenchmark: 14
+  observers:
+  - obs space:
+      name: Median super-obbing for Satellite SST only
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/superob_test_out1.nc4
+      simulated variables: [seaSurfaceTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables:
+      - name: seaSurfaceTemperature
+      select_median: true
+      min_num_obs_per_bin: 1
+      horizontal_mesh: 6000  # km
+      time_mesh: PT3H00M00S
+      time_min: 2020-05-11T03:00:00Z
+      time_max: 2020-05-11T09:00:00Z
+    passedObservationsBenchmark:
+    - 0
+    - 4
+    - 5
+    - 8
+    - 14
+    - 17
+    - 19
+    - 20
+    - 24
+    - 28
+    - 33
+    - 37
+    - 38
+    - 39
+    passedBenchmark: 14
 
 observations:
-- obs space:
-    name: Median super-obbing for Satellite SST with extra variable
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/superob_test_out2.nc4
-    simulated variables: [seaSurfaceTemperature, other_variable]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables:
-    - name: seaSurfaceTemperature
-    select_median: true
-    min_num_obs_per_bin: 1
-    horizontal_mesh: 6000  # km
-    time_mesh: PT3H00M00S
-    time_min: 2020-05-11T03:00:00Z
-    time_max: 2020-05-11T09:00:00Z
-  passedBenchmark: 51  # When >1 simulated variable (but only 1 filter variable allowed),
-                       # the filter variable is filtered as normal (14 accepted, as above) and the
-                       # other variable is not filtered at all (37 accepted, since 3 are missing),
-                       # to a total 14 + 37 = 51
+  observers:
+  - obs space:
+      name: Median super-obbing for Satellite SST with extra variable
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/superob_test_out2.nc4
+      simulated variables: [seaSurfaceTemperature, other_variable]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables:
+      - name: seaSurfaceTemperature
+      select_median: true
+      min_num_obs_per_bin: 1
+      horizontal_mesh: 6000  # km
+      time_mesh: PT3H00M00S
+      time_min: 2020-05-11T03:00:00Z
+      time_max: 2020-05-11T09:00:00Z
+    passedBenchmark: 51  # When >1 simulated variable (but only 1 filter variable allowed),
+                         # the filter variable is filtered as normal (14 accepted, as above) and the
+                         # other variable is not filtered at all (37 accepted, since 3 are missing),
+                         # to a total 14 + 37 = 51
 
-- obs space:
-    name: Median super-obbing for Satellite SST only
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/superob_test_out3.nc4
-    simulated variables: [seaSurfaceTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables:
-    - name: seaSurfaceTemperature
-    select_median: true
-    horizontal_mesh: 6000  # km
-    time_mesh: PT6H00M00S  # so only 1 time bin, not 2
-    time_min: 2020-05-11T03:00:00Z
-    time_max: 2020-05-11T09:00:00Z
-  passedObservationsBenchmark:
-  - 14
-  - 24
-  - 37
-  - 38
-  passedBenchmark: 4
+  - obs space:
+      name: Median super-obbing for Satellite SST only
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/superob_test_out3.nc4
+      simulated variables: [seaSurfaceTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables:
+      - name: seaSurfaceTemperature
+      select_median: true
+      horizontal_mesh: 6000  # km
+      time_mesh: PT6H00M00S  # so only 1 time bin, not 2
+      time_min: 2020-05-11T03:00:00Z
+      time_max: 2020-05-11T09:00:00Z
+    passedObservationsBenchmark:
+    - 14
+    - 24
+    - 37
+    - 38
+    passedBenchmark: 4
 
-- obs space:
-    name: Median super-obbing for Satellite SST, default min 5 obs per bin, derived obs value
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/superob_test_out4.nc4
-    simulated variables: [seaSurfaceTemperature]
-    derived variables: [seaSurfaceTemperature]
-    observed variables: []
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedObsValue/seaSurfaceTemperature
-      type: float
-      function:
-        name: ObsFunction/LinearCombination
-        options:
-          variables: [ObsValue/seaSurfaceTemperature, MetaData/latitude]
-          coefs: [1.0, 0.05]  # meaningless quantity, just for testing
-  - filter: Gaussian Thinning
-    select_median: true
-    horizontal_mesh: 6000  # km
-    time_mesh: PT6H00M00S
-    time_min: 2020-05-11T03:00:00Z
-    time_max: 2020-05-11T09:00:00Z
-  passedObservationsBenchmark:
-  - 2
-  - 21
-  - 24
-  - 37
-  passedBenchmark: 4  # passing obs [2,21,24,37] are not simply a subset of the previous test
+  - obs space:
+      name: Median super-obbing for Satellite SST, default min 5 obs per bin, derived obs value
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/superob_testdata.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/superob_test_out4.nc4
+      simulated variables: [seaSurfaceTemperature]
+      derived variables: [seaSurfaceTemperature]
+      observed variables: []
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedObsValue/seaSurfaceTemperature
+        type: float
+        function:
+          name: ObsFunction/LinearCombination
+          options:
+            variables: [ObsValue/seaSurfaceTemperature, MetaData/latitude]
+            coefs: [1.0, 0.05]  # meaningless quantity, just for testing
+    - filter: Gaussian Thinning
+      select_median: true
+      horizontal_mesh: 6000  # km
+      time_mesh: PT6H00M00S
+      time_min: 2020-05-11T03:00:00Z
+      time_max: 2020-05-11T09:00:00Z
+    passedObservationsBenchmark:
+    - 2
+    - 21
+    - 24
+    - 37
+    passedBenchmark: 4  # passing obs [2,21,24,37] are not simply a subset of the previous test
                       # showing that the filter is acting on the derived obs value, not obs value

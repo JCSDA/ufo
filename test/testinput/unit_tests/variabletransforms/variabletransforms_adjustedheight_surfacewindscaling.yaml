@@ -24,33 +24,34 @@ time window:
   end: 2021-12-12T03:00:00Z
 
 observations:
-- obs space:
-    name: Surface winds
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfcwind_height_obs.nc4
-    simulated variables: [windEastward]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sfcwind_height_geovals.nc4
+  observers:
+  - obs space:
+      name: Surface winds
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfcwind_height_obs.nc4
+      simulated variables: [windEastward]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sfcwind_height_geovals.nc4
 
-  obs filters:
-  - filter: Variable Transforms
-    Transform: AdjustedHeightCoordinate
-    SkipWhenNoObs: false
+    obs filters:
+    - filter: Variable Transforms
+      Transform: AdjustedHeightCoordinate
+      SkipWhenNoObs: false
 
-  - filter: Variable Transforms
-    Transform: SurfaceWindScalingHeight
-    SkipWhenNoObs: false
+    - filter: Variable Transforms
+      Transform: SurfaceWindScalingHeight
+      SkipWhenNoObs: false
 
-  compareVariables:
-  - test:
-      name: DerivedVariables/adjustedHeight
-    reference:
-      name: TestReference/adjustedHeight
-    absTol: 1.0e-3
-  - test:
-      name: DerivedVariables/SurfaceWindScalingHeight
-    reference:
-      name: TestReference/SurfaceWindScalingHeight
-    absTol: 1.0e-5
+    compareVariables:
+    - test:
+        name: DerivedVariables/adjustedHeight
+      reference:
+        name: TestReference/adjustedHeight
+      absTol: 1.0e-3
+    - test:
+        name: DerivedVariables/SurfaceWindScalingHeight
+      reference:
+        name: TestReference/SurfaceWindScalingHeight
+      absTol: 1.0e-5

@@ -3,182 +3,183 @@ time window:
   length: PT6H
   bound to include: begin  # consistency with test data from "ncdiag"
 observations:
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: WRFDA
-  obs space:
-    name: Surface operator 2M temperature WRFDA method
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_WRFDA.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.5268
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: WRFDA
-    geovar_sfc_geomz: geopotential_height_at_surface
-    geovar_geomz: geopotential_height
-  obs space:
-    name: Surface operator 2M temperature WRFDA method with geopotential values
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_UKMO.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.5303
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: UKMO
-  obs space:
-    name: Surface operator 2M temperature UKMO method
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_UKMO.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 291.4262
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: UKMO
-    geovar_sfc_geomz: geopotential_height_at_surface
-    geovar_geomz: geopotential_height
-  obs space:
-    name: Surface operator 2M temperature UKMO method with geopotential values
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_UKMO.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 291.4309
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: UKMO
-    geovar_sfc_geomz: geopotential_height_at_surface
-    geovar_geomz: geopotential_height
-  obs space:
-    name: Surface operator 2M temperature UKMO method with missing geopotential value
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/ufo/surface_tquv_obs_missing_geovals_2025090100_out_UKMO.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_missing_geovals_2025090100.nc4
-  rms ref: 1.684398e+38 # missing geoval value causes hofx to have a missing value.
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: GSL
-    gsl parameters:
-      temperature lapse rate option: Local
-  obs space:
-    name: Surface operator 2M temperature GSL method with local default lapse rate
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.8244
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: GSL
-    gsl parameters:
-      temperature lapse rate option: Local
-      temperature local lapse rate level: 2
-  obs space:
-    name: Surface operator 2M temperature GSL method with local lapse rate
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.8070
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: GSL
-    gsl parameters:
-      temperature lapse rate option: Constant
-  obs space:
-    name: Surface operator 2M temperature GSL method with constant default lapse rate
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.8234
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: GSL
-    gsl parameters:
-      temperature lapse rate option: Constant
-      temperature lapse rate: 10
-  obs space:
-    name: Surface operator 2M temperature GSL method with constant lapse rate
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.8359
-  tolerance: 1.e-5
-- obs operator:
-    name: SfcCorrected
-    correction scheme to use: GSL
-    gsl parameters:
-      temperature lapse rate option: NoAdjustment
-  obs space:
-    name: Surface operator 2M temperature GSL method with no adjustment
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
-    simulated variables: [airTemperatureAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
-  rms ref: 289.2157
-  tolerance: 1.e-5
+  observers:
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: WRFDA
+    obs space:
+      name: Surface operator 2M temperature WRFDA method
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_WRFDA.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.5268
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: WRFDA
+      geovar_sfc_geomz: geopotential_height_at_surface
+      geovar_geomz: geopotential_height
+    obs space:
+      name: Surface operator 2M temperature WRFDA method with geopotential values
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_UKMO.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.5303
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: UKMO
+    obs space:
+      name: Surface operator 2M temperature UKMO method
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_UKMO.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 291.4262
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: UKMO
+      geovar_sfc_geomz: geopotential_height_at_surface
+      geovar_geomz: geopotential_height
+    obs space:
+      name: Surface operator 2M temperature UKMO method with geopotential values
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/ufo/surface_tquv_obs_2025090100_out_UKMO.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 291.4309
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: UKMO
+      geovar_sfc_geomz: geopotential_height_at_surface
+      geovar_geomz: geopotential_height
+    obs space:
+      name: Surface operator 2M temperature UKMO method with missing geopotential value
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/ufo/surface_tquv_obs_missing_geovals_2025090100_out_UKMO.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_missing_geovals_2025090100.nc4
+    rms ref: 1.684398e+38 # missing geoval value causes hofx to have a missing value.
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: GSL
+      gsl parameters:
+        temperature lapse rate option: Local
+    obs space:
+      name: Surface operator 2M temperature GSL method with local default lapse rate
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.8244
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: GSL
+      gsl parameters:
+        temperature lapse rate option: Local
+        temperature local lapse rate level: 2
+    obs space:
+      name: Surface operator 2M temperature GSL method with local lapse rate
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.8070
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: GSL
+      gsl parameters:
+        temperature lapse rate option: Constant
+    obs space:
+      name: Surface operator 2M temperature GSL method with constant default lapse rate
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.8234
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: GSL
+      gsl parameters:
+        temperature lapse rate option: Constant
+        temperature lapse rate: 10
+    obs space:
+      name: Surface operator 2M temperature GSL method with constant lapse rate
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.8359
+    tolerance: 1.e-5
+  - obs operator:
+      name: SfcCorrected
+      correction scheme to use: GSL
+      gsl parameters:
+        temperature lapse rate option: NoAdjustment
+    obs space:
+      name: Surface operator 2M temperature GSL method with no adjustment
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_tquv_obs_2025090100.nc4
+      simulated variables: [airTemperatureAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_tquv_geovals_2025090100.nc4
+    rms ref: 289.2157
+    tolerance: 1.e-5
 

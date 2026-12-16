@@ -4,91 +4,92 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: GnssroBndNBAM
-    obs options:
-      use_compress: 1
-      vertlayer: full
-  obs space:
-    name: GnssroBndNBAM
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/gnssro_bndnbam_2018041500_3prof_qcfilter_generic_out.nc4
-    simulated variables: [bendingAngle]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
-  obs filters:
-  - filter: ROobserror
-    filter variables:
-    - name: bendingAngle
-    errmodel: NRL
-  - filter: Background Check
-    filter variables:
-    - name: bendingAngle
-    threshold: 3
-    where:
-    - variable:
-        name:  MetaData/earthRadiusCurvature
-      minvalue: 6250000.0
-      maxvalue: 6450000.0
-    - variable:
-        name:  MetaData/geoidUndulation
-      minvalue: -200.0
-      maxvalue: 200.0
-    - variable:
-        name:  MetaData/latitude
-      minvalue: -90.0
-      maxvalue: 90.0
-    - variable:
-        name:  MetaData/longitude
-      minvalue: -180.0
-      maxvalue: 360.0
-  passedBenchmark: 660
-- obs operator:
-    name: GnssroBndNBAM
-    obs options:
-      use_compress: 1
-      vertlayer: full
-  obs space:
-    name: GnssroBndNBAM
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/gnssro_bndnbam_2018041500_3prof_qcfilter_ronbam_out.nc4
-    simulated variables: [bendingAngle]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
-  obs filters:
-  - filter: Background Check RONBAM
-    filter variables:
-    - name: bendingAngle
-  - filter: Domain Check
-    filter variables:
-    - name: bendingAngle
-    where:
-    - variable:
-        name:  MetaData/earthRadiusCurvature
-      minvalue: 6250000.0
-      maxvalue: 6450000.0
-    - variable:
-        name:  MetaData/geoidUndulation
-      minvalue: -200.0
-      maxvalue: 200.0
-    - variable:
-        name:  MetaData/latitude
-      minvalue: -90.0
-      maxvalue: 90.0
-    - variable:
-        name:  MetaData/longitude
-      minvalue: -180.0
-      maxvalue: 360.0
-  passedBenchmark: 662
+  observers:
+  - obs operator:
+      name: GnssroBndNBAM
+      obs options:
+        use_compress: 1
+        vertlayer: full
+    obs space:
+      name: GnssroBndNBAM
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/gnssro_bndnbam_2018041500_3prof_qcfilter_generic_out.nc4
+      simulated variables: [bendingAngle]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
+    obs filters:
+    - filter: ROobserror
+      filter variables:
+      - name: bendingAngle
+      errmodel: NRL
+    - filter: Background Check
+      filter variables:
+      - name: bendingAngle
+      threshold: 3
+      where:
+      - variable:
+          name:  MetaData/earthRadiusCurvature
+        minvalue: 6250000.0
+        maxvalue: 6450000.0
+      - variable:
+          name:  MetaData/geoidUndulation
+        minvalue: -200.0
+        maxvalue: 200.0
+      - variable:
+          name:  MetaData/latitude
+        minvalue: -90.0
+        maxvalue: 90.0
+      - variable:
+          name:  MetaData/longitude
+        minvalue: -180.0
+        maxvalue: 360.0
+    passedBenchmark: 660
+  - obs operator:
+      name: GnssroBndNBAM
+      obs options:
+        use_compress: 1
+        vertlayer: full
+    obs space:
+      name: GnssroBndNBAM
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/gnssro_bndnbam_2018041500_3prof_qcfilter_ronbam_out.nc4
+      simulated variables: [bendingAngle]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
+    obs filters:
+    - filter: Background Check RONBAM
+      filter variables:
+      - name: bendingAngle
+    - filter: Domain Check
+      filter variables:
+      - name: bendingAngle
+      where:
+      - variable:
+          name:  MetaData/earthRadiusCurvature
+        minvalue: 6250000.0
+        maxvalue: 6450000.0
+      - variable:
+          name:  MetaData/geoidUndulation
+        minvalue: -200.0
+        maxvalue: 200.0
+      - variable:
+          name:  MetaData/latitude
+        minvalue: -90.0
+        maxvalue: 90.0
+      - variable:
+          name:  MetaData/longitude
+        minvalue: -180.0
+        maxvalue: 360.0
+    passedBenchmark: 662

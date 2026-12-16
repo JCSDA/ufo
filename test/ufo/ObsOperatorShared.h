@@ -50,12 +50,12 @@ class SharedOperators {
   typedef oops::ObsSpace<ObsTraits>           ObsSpace_;
 
  public:
-  SharedOperators()
-    : obsConfs_(::test::TestEnvironment::config().getSubConfigurations("observations")) {
+  SharedOperators() {
     for (auto obspace : Test_::obspace()) {
       obspaces_.push_back(obspace);
     }
     for (std::size_t jj = 0; jj < Test_::obspace().size(); ++jj) {
+      obsConfs_.push_back(Test_::config(jj));
       const eckit::LocalConfiguration obsOpConf(obsConfs_[jj], "obs operator");
       hops_.push_back(std::make_unique<ObsOperator_>(*obspaces_[jj], obsOpConf));
     }

@@ -4,41 +4,42 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    obs options:
-      Sensor_ID: &Sensor_ID seviri_m11
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: seviri_m11
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/instruments/radiance/seviri_m11_obs_2020110112_m.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 4-11
-  geovals:
-    filename: Data/ufo/testinput_tier_1/instruments/radiance/seviri_m11_geoval_2020110112_m.nc4
-  obs bias:
-    input file: Data/ufo/testinput_tier_1/instruments/radiance/satbias_seviri_m11.2020110106.nc4
-    variational bc:
-      predictors:
-      - name: constant
-      - name: lapseRate
-        order: 2
-        tlapse: &seviri_m11_tlap Data/ufo/testinput_tier_1/instruments/radiance/seviri_m11_tlapmean.txt
-      - name: lapseRate
-        tlapse: *seviri_m11_tlap
-      - name: emissivityJacobian
-# The scan angle here actually is used as for scan positions in the input ioda file to replicate gsi
-      - name: sensorScanAngle
-        order: 4
-      - name: sensorScanAngle
-        order: 3
-      - name: sensorScanAngle
-        order: 2
-      - name: sensorScanAngle
-  vector ref: ObsValue
-  tolerance: 1.e-1
+  observers:
+  - obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3,CO2]
+      obs options:
+        Sensor_ID: &Sensor_ID seviri_m11
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: seviri_m11
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/instruments/radiance/seviri_m11_obs_2020110112_m.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 4-11
+    geovals:
+      filename: Data/ufo/testinput_tier_1/instruments/radiance/seviri_m11_geoval_2020110112_m.nc4
+    obs bias:
+      input file: Data/ufo/testinput_tier_1/instruments/radiance/satbias_seviri_m11.2020110106.nc4
+      variational bc:
+        predictors:
+        - name: constant
+        - name: lapseRate
+          order: 2
+          tlapse: &seviri_m11_tlap Data/ufo/testinput_tier_1/instruments/radiance/seviri_m11_tlapmean.txt
+        - name: lapseRate
+          tlapse: *seviri_m11_tlap
+        - name: emissivityJacobian
+  # The scan angle here actually is used as for scan positions in the input ioda file to replicate gsi
+        - name: sensorScanAngle
+          order: 4
+        - name: sensorScanAngle
+          order: 3
+        - name: sensorScanAngle
+          order: 2
+        - name: sensorScanAngle
+    vector ref: ObsValue
+    tolerance: 1.e-1

@@ -21,28 +21,29 @@ time window:
 # (2.5 + 1.0) / 6 = 0.58333..., giving a different H(x) at every location.
 # All values are exact in floating point, so the comparison is exact.
 observations:
-- obs space:
-    name: ADT
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/adt_qc.nc
-    simulated variables: [absoluteDynamicTopography]
-  obs operator:
-    name: ADT
-  geovals:
-    filename: Data/ufo/testinput_tier_1/adt_qc_geovals.nc
-  # "pre" so the rejection is guaranteed to be in the QC flags the operator sees
-  obs pre filters:
-  - filter: Bounds Check
-    filter variables:
-    - name: absoluteDynamicTopography
-    minvalue: -2.0
-    maxvalue: 2.0
-  compareVariables:
-  - test:
-      name: hofx/absoluteDynamicTopography
-    reference:
-      name: TestReference/absoluteDynamicTopography
-    absTol: 1.0e-10
-  passedBenchmark: 5
+  observers:
+  - obs space:
+      name: ADT
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/adt_qc.nc
+      simulated variables: [absoluteDynamicTopography]
+    obs operator:
+      name: ADT
+    geovals:
+      filename: Data/ufo/testinput_tier_1/adt_qc_geovals.nc
+    # "pre" so the rejection is guaranteed to be in the QC flags the operator sees
+    obs pre filters:
+    - filter: Bounds Check
+      filter variables:
+      - name: absoluteDynamicTopography
+      minvalue: -2.0
+      maxvalue: 2.0
+    compareVariables:
+    - test:
+        name: hofx/absoluteDynamicTopography
+      reference:
+        name: TestReference/absoluteDynamicTopography
+      absTol: 1.0e-10
+    passedBenchmark: 5

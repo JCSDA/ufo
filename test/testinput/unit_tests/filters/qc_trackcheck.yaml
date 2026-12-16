@@ -10,676 +10,677 @@ time window:
   end: 2029-12-12T23:59:59Z
 
 observations:
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out1.nc4
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark: &referenceCaseFlaggedObsIds
-      - 184
-      - 187
-      - 188
-      - 193
-      - 268
-      - 270
-      - 307
-      - 312
-      - 370
-      - 377
-      - 466
-      - 467
-      - 700
-      - 712
-      - 751
-      - 753
-      - 755
-      - 762
-      - 788
-      - 795
-      - 806
-      - 808
-      - 990
-      - 991
-      - 996
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1023
-      - 1029
-      - 1030
-      - 1809
-      - 1810
-      - 2089
-      - 2098
-  flaggedBenchmark: 36
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out2.nc4
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "10000":   400.000000, "35000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 184
-      - 187
-      - 188
-      - 193
-      - 229
-      - 230
-      - 231
-      - 232
-      - 233
-      - 234
-      - 235
-      - 236
-      - 237
-      - 238
-      - 239
-      - 268
-      - 270
-      - 307
-      - 312
-      - 370
-      - 377
-      - 466
-      - 467
-      - 700
-      - 712
-      - 751
-      - 753
-      - 755
-      - 762
-      - 788
-      - 795
-      - 806
-      - 808
-      - 990
-      - 991
-      - 996
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1023
-      - 1029
-      - 1030
-      - 1809
-      - 1810
-      - 2089
-      - 2098
-  flaggedBenchmark: 47
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out3.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   275.000000, "100000":    20.000000, "110000":    20.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 184
-      - 187
-      - 188
-      - 193
-      - 226
-      - 227
-      - 228
-      - 229
-      - 230
-      - 231
-      - 232
-      - 233
-      - 234
-      - 235
-      - 236
-      - 237
-      - 238
-      - 239
-      - 268
-      - 270
-      - 307
-      - 312
-      - 370
-      - 377
-      - 466
-      - 467
-      - 700
-      - 712
-      - 751
-      - 753
-      - 755
-      - 762
-      - 788
-      - 795
-      - 806
-      - 808
-      - 990
-      - 991
-      - 996
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1023
-      - 1029
-      - 1030
-      - 1809
-      - 1810
-      - 2089
-      - 2098
-  flaggedBenchmark: 50
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out4.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   150.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 184
-      - 187
-      - 189
-      - 193
-      - 195
-      - 199
-      - 202
-      - 260
-      - 261
-      - 263
-      - 268
-      - 270
-      - 278
-      - 303
-      - 305
-      - 307
-      - 311
-      - 312
-      - 313
-      - 317
-      - 318
-      - 319
-      - 321
-      - 324
-      - 334
-      - 360
-      - 365
-      - 370
-      - 377
-      - 382
-      - 385
-      - 392
-      - 460
-      - 463
-      - 467
-      - 471
-      - 472
-      - 473
-      - 688
-      - 690
-      - 700
-      - 712
-      - 742
-      - 744
-      - 748
-      - 750
-      - 753
-      - 755
-      - 762
-      - 788
-      - 793
-      - 803
-      - 808
-      - 814
-      - 819
-      - 821
-      - 990
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1025
-      - 1026
-      - 1029
-      - 1030
-      - 1089
-      - 1091
-      - 1093
-      - 1095
-      - 1101
-      - 1102
-      - 1806
-      - 1810
-      - 2030
-      - 2032
-      - 2033
-      - 2035
-      - 2083
-      - 2085
-      - 2089
-      - 2094
-      - 2099
-  flaggedBenchmark: 82
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out5.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:     0.500000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 188
-      - 193
-      - 268
-      - 270
-      - 307
-      - 312
-      - 370
-      - 377
-      - 466
-      - 467
-      - 700
-      - 712
-      - 751
-      - 753
-      - 755
-      - 762
-      - 788
-      - 795
-      - 806
-      - 808
-      - 990
-      - 991
-      - 996
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1023
-      - 1029
-      - 1030
-      - 1809
-      - 1810
-      - 2089
-      - 2098
-  flaggedBenchmark: 34
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out6.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M45S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 193
-      - 195
-  flaggedBenchmark: 2
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out7.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 30
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 188
-      - 193
-      - 268
-      - 270
-      - 307
-      - 312
-      - 370
-      - 377
-      - 466
-      - 467
-      - 700
-      - 712
-      - 751
-      - 753
-      - 755
-      - 762
-      - 788
-      - 795
-      - 806
-      - 808
-      - 990
-      - 991
-      - 996
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1023
-      - 1029
-      - 1030
-      - 1809
-      - 1810
-      - 2089
-      - 2098
-  flaggedBenchmark: 34
-  benchmarkFlag: 21 # track
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out8.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.750000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark:
-      - 188
-      - 193
-      - 268
-      - 270
-      - 307
-      - 312
-      - 370
-      - 377
-      - 466
-      - 467
-      - 700
-      - 712
-      - 751
-      - 753
-      - 755
-      - 762
-      - 788
-      - 795
-      - 806
-      - 808
-      - 990
-      - 991
-      - 996
-      - 998
-      - 1005
-      - 1013
-      - 1018
-      - 1023
-      - 1809
-      - 1810
-      - 2089
-      - 2098
-  flaggedBenchmark: 32
-  benchmarkFlag: 21 # track
-- obs space: # No grouping into records
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out9.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    station_id_variable:
-      name: MetaData/stationIdentification
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark: *referenceCaseFlaggedObsIds
-  flaggedBenchmark: 36
-  benchmarkFlag: 21 # track
-- obs space: # Group into records (perversely) by something else than the station ID
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-      obsgrouping:
-        group variables: [ "latitude" ]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out10.nc4
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution:    20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate:   200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold:     0.500000
-    station_id_variable:
-      name: MetaData/stationIdentification
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-  flaggedObservationsBenchmark: *referenceCaseFlaggedObsIds
-  flaggedBenchmark: 36
-  benchmarkFlag: 21 # track
-
-# Reject all but one observation for a particular flight ID (AU2UOHBA).
-# The Track Check is configured in the same way as for the first example in this file.
-# The remaining observation for ID AU2UOHBA is not flagged by the Track Check because it
-# has no valid buddies that could be used to reject it.
-# The total number of observations passing is 991.
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out9.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Perform Action
-    action:
-      name: reject
-    where:
-    - variable:
+  observers:
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out1.nc4
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark: &referenceCaseFlaggedObsIds
+        - 184
+        - 187
+        - 188
+        - 193
+        - 268
+        - 270
+        - 307
+        - 312
+        - 370
+        - 377
+        - 466
+        - 467
+        - 700
+        - 712
+        - 751
+        - 753
+        - 755
+        - 762
+        - 788
+        - 795
+        - 806
+        - 808
+        - 990
+        - 991
+        - 996
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1023
+        - 1029
+        - 1030
+        - 1809
+        - 1810
+        - 2089
+        - 2098
+    flaggedBenchmark: 36
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out2.nc4
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "10000":   400.000000, "35000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 184
+        - 187
+        - 188
+        - 193
+        - 229
+        - 230
+        - 231
+        - 232
+        - 233
+        - 234
+        - 235
+        - 236
+        - 237
+        - 238
+        - 239
+        - 268
+        - 270
+        - 307
+        - 312
+        - 370
+        - 377
+        - 466
+        - 467
+        - 700
+        - 712
+        - 751
+        - 753
+        - 755
+        - 762
+        - 788
+        - 795
+        - 806
+        - 808
+        - 990
+        - 991
+        - 996
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1023
+        - 1029
+        - 1030
+        - 1809
+        - 1810
+        - 2089
+        - 2098
+    flaggedBenchmark: 47
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out3.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   275.000000, "100000":    20.000000, "110000":    20.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 184
+        - 187
+        - 188
+        - 193
+        - 226
+        - 227
+        - 228
+        - 229
+        - 230
+        - 231
+        - 232
+        - 233
+        - 234
+        - 235
+        - 236
+        - 237
+        - 238
+        - 239
+        - 268
+        - 270
+        - 307
+        - 312
+        - 370
+        - 377
+        - 466
+        - 467
+        - 700
+        - 712
+        - 751
+        - 753
+        - 755
+        - 762
+        - 788
+        - 795
+        - 806
+        - 808
+        - 990
+        - 991
+        - 996
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1023
+        - 1029
+        - 1030
+        - 1809
+        - 1810
+        - 2089
+        - 2098
+    flaggedBenchmark: 50
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out4.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   150.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 184
+        - 187
+        - 189
+        - 193
+        - 195
+        - 199
+        - 202
+        - 260
+        - 261
+        - 263
+        - 268
+        - 270
+        - 278
+        - 303
+        - 305
+        - 307
+        - 311
+        - 312
+        - 313
+        - 317
+        - 318
+        - 319
+        - 321
+        - 324
+        - 334
+        - 360
+        - 365
+        - 370
+        - 377
+        - 382
+        - 385
+        - 392
+        - 460
+        - 463
+        - 467
+        - 471
+        - 472
+        - 473
+        - 688
+        - 690
+        - 700
+        - 712
+        - 742
+        - 744
+        - 748
+        - 750
+        - 753
+        - 755
+        - 762
+        - 788
+        - 793
+        - 803
+        - 808
+        - 814
+        - 819
+        - 821
+        - 990
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1025
+        - 1026
+        - 1029
+        - 1030
+        - 1089
+        - 1091
+        - 1093
+        - 1095
+        - 1101
+        - 1102
+        - 1806
+        - 1810
+        - 2030
+        - 2032
+        - 2033
+        - 2035
+        - 2083
+        - 2085
+        - 2089
+        - 2094
+        - 2099
+    flaggedBenchmark: 82
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out5.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:     0.500000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 188
+        - 193
+        - 268
+        - 270
+        - 307
+        - 312
+        - 370
+        - 377
+        - 466
+        - 467
+        - 700
+        - 712
+        - 751
+        - 753
+        - 755
+        - 762
+        - 788
+        - 795
+        - 806
+        - 808
+        - 990
+        - 991
+        - 996
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1023
+        - 1029
+        - 1030
+        - 1809
+        - 1810
+        - 2089
+        - 2098
+    flaggedBenchmark: 34
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out6.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M45S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 193
+        - 195
+    flaggedBenchmark: 2
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out7.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 30
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 188
+        - 193
+        - 268
+        - 270
+        - 307
+        - 312
+        - 370
+        - 377
+        - 466
+        - 467
+        - 700
+        - 712
+        - 751
+        - 753
+        - 755
+        - 762
+        - 788
+        - 795
+        - 806
+        - 808
+        - 990
+        - 991
+        - 996
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1023
+        - 1029
+        - 1030
+        - 1809
+        - 1810
+        - 2089
+        - 2098
+    flaggedBenchmark: 34
+    benchmarkFlag: 21 # track
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out8.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.750000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark:
+        - 188
+        - 193
+        - 268
+        - 270
+        - 307
+        - 312
+        - 370
+        - 377
+        - 466
+        - 467
+        - 700
+        - 712
+        - 751
+        - 753
+        - 755
+        - 762
+        - 788
+        - 795
+        - 806
+        - 808
+        - 990
+        - 991
+        - 996
+        - 998
+        - 1005
+        - 1013
+        - 1018
+        - 1023
+        - 1809
+        - 1810
+        - 2089
+        - 2098
+    flaggedBenchmark: 32
+    benchmarkFlag: 21 # track
+  - obs space: # No grouping into records
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out9.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      station_id_variable:
         name: MetaData/stationIdentification
-      is_in: ["AU2UOHBA"]
-    - variable:
-        name: MetaData/longitude
-      is_not_close_to_any_of: [264.718]
-      absolute_tolerance: 1.0e-5
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution: 20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate: 200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold: 0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-    station_id_variable: MetaData/stationIdentification
-  passedBenchmark: 991
-
-# Reject all but one observation for a particular flight ID (AU2UOHBA).
-# The Track Check is configured in the same way as for the first example in this file.
-# Additionally, the Track Check option 'ignore existing QC flags' is set to true.
-# The remaining observation for ID AU2UOHBA *is* flagged by the Track Check because it
-# now has valid buddies even though they have been rejected beforehand.
-# The total number of observations passing is 990.
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out9.nc
-    simulated variables: [specificHumidity]
-  obs filters:
-  - filter: Perform Action
-    action:
-      name: reject
-    where:
-    - variable:
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark: *referenceCaseFlaggedObsIds
+    flaggedBenchmark: 36
+    benchmarkFlag: 21 # track
+  - obs space: # Group into records (perversely) by something else than the station ID
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+        obsgrouping:
+          group variables: [ "latitude" ]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out10.nc4
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution:    20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate:   200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold:     0.500000
+      station_id_variable:
         name: MetaData/stationIdentification
-      is_in: ["AU2UOHBA"]
-    - variable:
-        name: MetaData/longitude
-      is_not_close_to_any_of: [264.718]
-      absolute_tolerance: 1.0e-5
-  - filter: Track Check
-    temporal_resolution: PT00H00M30S
-    spatial_resolution: 20.000000
-    distinct_buddy_resolution_multiplier: 3
-    num_distinct_buddies_per_direction: 3
-    max_climb_rate: 200.000000
-    max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
-    rejection_threshold: 0.500000
-    pressure_coordinate: pressure
-    pressure_group: MetaData
-    station_id_variable: MetaData/stationIdentification
-    ignore existing QC flags: true
-  passedBenchmark: 990
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+    flaggedObservationsBenchmark: *referenceCaseFlaggedObsIds
+    flaggedBenchmark: 36
+    benchmarkFlag: 21 # track
+
+  # Reject all but one observation for a particular flight ID (AU2UOHBA).
+  # The Track Check is configured in the same way as for the first example in this file.
+  # The remaining observation for ID AU2UOHBA is not flagged by the Track Check because it
+  # has no valid buddies that could be used to reject it.
+  # The total number of observations passing is 991.
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out9.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Perform Action
+      action:
+        name: reject
+      where:
+      - variable:
+          name: MetaData/stationIdentification
+        is_in: ["AU2UOHBA"]
+      - variable:
+          name: MetaData/longitude
+        is_not_close_to_any_of: [264.718]
+        absolute_tolerance: 1.0e-5
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution: 20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate: 200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold: 0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+      station_id_variable: MetaData/stationIdentification
+    passedBenchmark: 991
+
+  # Reject all but one observation for a particular flight ID (AU2UOHBA).
+  # The Track Check is configured in the same way as for the first example in this file.
+  # Additionally, the Track Check option 'ignore existing QC flags' is set to true.
+  # The remaining observation for ID AU2UOHBA *is* flagged by the Track Check because it
+  # now has valid buddies even though they have been rejected beforehand.
+  # The total number of observations passing is 990.
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aircraft_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aircraft_obs_2018041500_m_trackcheck_out9.nc
+      simulated variables: [specificHumidity]
+    obs filters:
+    - filter: Perform Action
+      action:
+        name: reject
+      where:
+      - variable:
+          name: MetaData/stationIdentification
+        is_in: ["AU2UOHBA"]
+      - variable:
+          name: MetaData/longitude
+        is_not_close_to_any_of: [264.718]
+        absolute_tolerance: 1.0e-5
+    - filter: Track Check
+      temporal_resolution: PT00H00M30S
+      spatial_resolution: 20.000000
+      distinct_buddy_resolution_multiplier: 3
+      num_distinct_buddies_per_direction: 3
+      max_climb_rate: 200.000000
+      max_speed_interpolation_points: {"0":  1000.000000, "20000":   400.000000, "100000":   200.000000, "110000":   200.000000}
+      rejection_threshold: 0.500000
+      pressure_coordinate: pressure
+      pressure_group: MetaData
+      station_id_variable: MetaData/stationIdentification
+      ignore existing QC flags: true
+    passedBenchmark: 990

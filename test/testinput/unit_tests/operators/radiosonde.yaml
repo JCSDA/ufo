@@ -4,159 +4,160 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-13
-    tolerance AD: 1.0e-11
-  obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_opr_out1.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  vector ref: GsiHofX
-  tolerance: 1.0e-06
-# Explicit specification of the model and observation vertical coordinates
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    observation vertical coordinate group: MetaData
-    interpolation method: log-linear
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-13
-    tolerance AD: 1.0e-11
-  obs space:
-    name: Radiosonde with vertical coordinates listed explicitly
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_opr_out2.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  vector ref: GsiHofX
-  tolerance: 1.0e-06
-# Tests with explicit specification of the interpolation method
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    observation vertical coordinate group: MetaData
-    interpolation method: automatic
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-13
-    tolerance AD: 1.0e-11
-  obs space:
-    name: Radiosonde with automatic determination of interpolation method
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_opr_out3.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  vector ref: GsiHofX
-  tolerance: 1.0e-06
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    observation vertical coordinate group: MetaData
-    interpolation method: log-linear
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-13
-    tolerance AD: 1.0e-11
-  obs space:
-    name: Radiosonde with log-linear interpolation
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_opr_out4.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  vector ref: GsiHofX
-  tolerance: 1.0e-06
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    observation vertical coordinate group: MetaData
-    interpolation method: linear
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-13
-    tolerance AD: 1.0e-11
-  obs space:
-    name: Radiosonde with linear interpolation
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_opr_out5.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  vector ref: GsiHofX_linear
-  tolerance: 1.0e-06
+  observers:
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-13
+      tolerance AD: 1.0e-11
+    obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_opr_out1.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    vector ref: GsiHofX
+    tolerance: 1.0e-06
+  # Explicit specification of the model and observation vertical coordinates
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      observation vertical coordinate group: MetaData
+      interpolation method: log-linear
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-13
+      tolerance AD: 1.0e-11
+    obs space:
+      name: Radiosonde with vertical coordinates listed explicitly
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_opr_out2.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    vector ref: GsiHofX
+    tolerance: 1.0e-06
+  # Tests with explicit specification of the interpolation method
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      observation vertical coordinate group: MetaData
+      interpolation method: automatic
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-13
+      tolerance AD: 1.0e-11
+    obs space:
+      name: Radiosonde with automatic determination of interpolation method
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_opr_out3.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    vector ref: GsiHofX
+    tolerance: 1.0e-06
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      observation vertical coordinate group: MetaData
+      interpolation method: log-linear
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-13
+      tolerance AD: 1.0e-11
+    obs space:
+      name: Radiosonde with log-linear interpolation
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_opr_out4.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    vector ref: GsiHofX
+    tolerance: 1.0e-06
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      observation vertical coordinate group: MetaData
+      interpolation method: linear
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-13
+      tolerance AD: 1.0e-11
+    obs space:
+      name: Radiosonde with linear interpolation
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_opr_out5.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    vector ref: GsiHofX_linear
+    tolerance: 1.0e-06
 
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    observation vertical coordinate group: MetaData
-    interpolation method: log-linear
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-13
-    tolerance AD: 1.0e-11
-  obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m_conventions.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_opr_out1.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  vector ref: GsiHofX
-  tolerance: 1.0e-06
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      observation vertical coordinate group: MetaData
+      interpolation method: log-linear
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-13
+      tolerance AD: 1.0e-11
+    obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m_conventions.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_opr_out1.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    vector ref: GsiHofX
+    tolerance: 1.0e-06

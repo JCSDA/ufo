@@ -7,31 +7,32 @@ test settings:
   dirac location: 50
 
 observations:
-- obs space:
-    name: abi_g16
-    distribution:
-      name: Atlas
-      grid:
-        type: regular_lonlat
-        nx: 72
-        ny: 36
-        partitioner: equal_regions
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/abi_g16_obs_2018041500_m_qc.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 11
-  obs error:
-    covariance model: diffusion
-    correlation variable names: [brightnessTemperature]
-    correlation lengthscale: 200000. # meters
-    as gaussian: true
-    diagonal loading: 0.0 # pure correlated R so the dirac peak is the raw kernel
-    normalization iterations: 10000
-    control grid:
-      grid spacing in degrees: 10 # control grid resolution in degrees
-      remove within meters: 200000 # remove control points within this distance from observations (meters) 
+  observers:
+  - obs space:
+      name: abi_g16
+      distribution:
+        name: Atlas
+        grid:
+          type: regular_lonlat
+          nx: 72
+          ny: 36
+          partitioner: equal_regions
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/abi_g16_obs_2018041500_m_qc.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 11
+    obs error:
+      covariance model: diffusion
+      correlation variable names: [brightnessTemperature]
+      correlation lengthscale: 200000. # meters
+      as gaussian: true
+      diagonal loading: 0.0 # pure correlated R so the dirac peak is the raw kernel
+      normalization iterations: 10000
+      control grid:
+        grid spacing in degrees: 10 # control grid resolution in degrees
+        remove within meters: 200000 # remove control points within this distance from observations (meters) 
                           # use lengthscale plus some padding to impact mesh not diffusion
 
 test:

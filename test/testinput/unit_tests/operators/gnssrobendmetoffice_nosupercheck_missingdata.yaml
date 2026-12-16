@@ -5,26 +5,27 @@ time window:
 
 # Check that the number of valid observations matches expectations
 observations:
-- obs operator:
-    name: GnssroBendMetOffice
-    vert_interp_ops: true
-    pseudo_ops: true
-    min_temp_grad: 1.0e-6
-    no super-refraction check: true
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2022090100_1prof.nc4
-    simulated variables: [bendingAngle]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2022090100_1prof.nc4
-  obs filters:
-  - filter: Domain Check
-    where:
-    - variable:
-        name: MetaData/impactHeightRO
-      minvalue: 0
-  passedBenchmark: 245
+  observers:
+  - obs operator:
+      name: GnssroBendMetOffice
+      vert_interp_ops: true
+      pseudo_ops: true
+      min_temp_grad: 1.0e-6
+      no super-refraction check: true
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2022090100_1prof.nc4
+      simulated variables: [bendingAngle]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2022090100_1prof.nc4
+    obs filters:
+    - filter: Domain Check
+      where:
+      - variable:
+          name: MetaData/impactHeightRO
+        minvalue: 0
+    passedBenchmark: 245
 

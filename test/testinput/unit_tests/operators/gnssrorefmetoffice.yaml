@@ -4,53 +4,54 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: GnssroRefMetOffice
-    vert_interp_ops: true
-    pseudo_ops: true
-    min_temp_grad: 1.0e-6
-  obs space:
-    name: GnssroRef
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2019123006_refractivity.nc4
-    simulated variables: [atmosphericRefractivity]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/gnssro_obs_2019123006_refractivity_ukmo_opr_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2019123006_refractivity.nc4
-  norm ref: MetOfficeHofX
-  tolerance: 1.0e-5
-  linear obs operator test:
-    coef TL: 1.0e-4
-    iterations TL:  10
-    tolerance TL: 1.0e-14
-    tolerance AD: 1.0e-13
-- obs operator:
-    name: GnssroRefMetOffice
-    vert_interp_ops: false
-    pseudo_ops: false
-    min_temp_grad: 1.0e-6
-  obs space:
-    name: GnssroRef
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2019123006_refractivity_nopseudo.nc4
-    simulated variables: [atmosphericRefractivity]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: Data/gnssro_obs_2019123006_refractivity_ukmo_opr_nopseudo_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2019123006_refractivity_nopseudo.nc4
-  norm ref: MetOfficeHofX
-  tolerance: 1.0e-5
-  linear obs operator test:
-    coef TL: 1.0e-4
-    iterations TL:  10
-    tolerance TL: 1.0e-14
-    tolerance AD: 1.0e-13
+  observers:
+  - obs operator:
+      name: GnssroRefMetOffice
+      vert_interp_ops: true
+      pseudo_ops: true
+      min_temp_grad: 1.0e-6
+    obs space:
+      name: GnssroRef
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2019123006_refractivity.nc4
+      simulated variables: [atmosphericRefractivity]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/gnssro_obs_2019123006_refractivity_ukmo_opr_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2019123006_refractivity.nc4
+    norm ref: MetOfficeHofX
+    tolerance: 1.0e-5
+    linear obs operator test:
+      coef TL: 1.0e-4
+      iterations TL:  10
+      tolerance TL: 1.0e-14
+      tolerance AD: 1.0e-13
+  - obs operator:
+      name: GnssroRefMetOffice
+      vert_interp_ops: false
+      pseudo_ops: false
+      min_temp_grad: 1.0e-6
+    obs space:
+      name: GnssroRef
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2019123006_refractivity_nopseudo.nc4
+      simulated variables: [atmosphericRefractivity]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: Data/gnssro_obs_2019123006_refractivity_ukmo_opr_nopseudo_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2019123006_refractivity_nopseudo.nc4
+    norm ref: MetOfficeHofX
+    tolerance: 1.0e-5
+    linear obs operator test:
+      coef TL: 1.0e-4
+      iterations TL:  10
+      tolerance TL: 1.0e-14
+      tolerance AD: 1.0e-13

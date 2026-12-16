@@ -4,130 +4,131 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: PathSum
-    path type: vertical
-    geoval variable: electron_density
-    weight variable: pathsum_weights    # weight from geoval
-    path point height variable: height_above_reference_ellipsoid # geodetic height along the path
-    height range: [0, 2000]
-    use km for height: true
-    scaling factor: 1.0e-13        # used to unit conversion
-  obs space:
-    name: GNSSVTEC_readweight
-    obsdatain: 
-      engine:
-        type: H5File 
-        obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_100locs.nc4
-    simulated variables: [totalElectronContent]
-   #obsdataout: 
-   #  engine:
-   #    type: H5File
-   #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out1.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_weights_202010232345_100locs_km.nc4
-  vector ref: TestReference
-  tolerance: 1.0e-06
-  norm ref: TestReference
-  tolerance: 1.0e-06
-- obs operator:
-    name: PathSum
-    path type: vertical           
-    geoval variable: electron_density
-    height range: [0, 2000000]
-    path point height variable: height_above_reference_ellipsoid
-    scaling factor: 1.0e-16
-  obs space:
-    name: GNSSVTEC_computeweight
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_100locs.nc4
-    simulated variables: [totalElectronContent]
-   #obsdataout:
-   #  engine:
-   #    type: H5File
-   #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out2.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_weights_202010232345_100locs.nc4
-  vector ref: TestReference
-  tolerance: 1.0e-06
-  norm ref: TestReference
-  tolerance: 1.0e-06
-- obs operator:
-    name: PathSum
-    path type: vertical
-    geoval variable: electron_density
-    weights: [1000.0, 2000.0, 3000.0]
-    path point height variable: height_above_reference_ellipsoid
-    height range: [0, 105000]      # height range for vertical integration
-    scaling factor: 1.0e-16
-  obs space:
-    name: PathSum_yamlweight
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_synthetic.nc4
-    simulated variables: [totalElectronContent]
-   #obsdataout:
-   #  engine:
-   #    type: H5File
-   #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out3.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_202010232345_synthetic.nc4
-  vector ref: TestReference
-  tolerance: 1.0e-06
-  norm ref: TestReference
-  tolerance: 1.0e-06
-- obs operator:
-    name: PathSum
-    path type: vertical
-    geoval variable: electron_density
-    weight variable: weights
-    path point height variable: height_above_reference_ellipsoid
-    height range: [0, 105000]   
-    scaling factor: 1.0e-16
-  obs space:
-    name: PathSum_readweight
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_synthetic.nc4
-    simulated variables: [totalElectronContent]
-   #obsdataout:
-   #  engine:
-   #    type: H5File
-   #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out4.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_202010232345_synthetic.nc4
-  vector ref: TestReference
-  tolerance: 1.0e-06
-  norm ref: TestReference
-  tolerance: 1.0e-06
-- obs operator:
-    name: PathSum
-    path type: vertical
-    geoval variable: electron_density
-    weight variable: weights
-    path point height variable: height_above_reference_ellipsoid
-    height range: [0, 105000]
-    interpolate boundaries: true
-    scaling factor: 1.0e-16
-  obs space:
-    name: PathSum_interpolateBoundaries
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_synthetic.nc4
-    simulated variables: [totalElectronContent]
-   #obsdataout:
-   #  engine:
-   #    type: H5File
-   #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out5.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_202010232345_synthetic.nc4
-  vector ref: TestReference2
-  tolerance: 1.0e-03
-  norm ref: TestReference2
-  tolerance: 1.0e-06
+  observers:
+  - obs operator:
+      name: PathSum
+      path type: vertical
+      geoval variable: electron_density
+      weight variable: pathsum_weights    # weight from geoval
+      path point height variable: height_above_reference_ellipsoid # geodetic height along the path
+      height range: [0, 2000]
+      use km for height: true
+      scaling factor: 1.0e-13        # used to unit conversion
+    obs space:
+      name: GNSSVTEC_readweight
+      obsdatain: 
+        engine:
+          type: H5File 
+          obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_100locs.nc4
+      simulated variables: [totalElectronContent]
+     #obsdataout: 
+     #  engine:
+     #    type: H5File
+     #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out1.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_weights_202010232345_100locs_km.nc4
+    vector ref: TestReference
+    tolerance: 1.0e-06
+    norm ref: TestReference
+    tolerance: 1.0e-06
+  - obs operator:
+      name: PathSum
+      path type: vertical           
+      geoval variable: electron_density
+      height range: [0, 2000000]
+      path point height variable: height_above_reference_ellipsoid
+      scaling factor: 1.0e-16
+    obs space:
+      name: GNSSVTEC_computeweight
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_100locs.nc4
+      simulated variables: [totalElectronContent]
+     #obsdataout:
+     #  engine:
+     #    type: H5File
+     #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out2.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_weights_202010232345_100locs.nc4
+    vector ref: TestReference
+    tolerance: 1.0e-06
+    norm ref: TestReference
+    tolerance: 1.0e-06
+  - obs operator:
+      name: PathSum
+      path type: vertical
+      geoval variable: electron_density
+      weights: [1000.0, 2000.0, 3000.0]
+      path point height variable: height_above_reference_ellipsoid
+      height range: [0, 105000]      # height range for vertical integration
+      scaling factor: 1.0e-16
+    obs space:
+      name: PathSum_yamlweight
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_synthetic.nc4
+      simulated variables: [totalElectronContent]
+     #obsdataout:
+     #  engine:
+     #    type: H5File
+     #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out3.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_202010232345_synthetic.nc4
+    vector ref: TestReference
+    tolerance: 1.0e-06
+    norm ref: TestReference
+    tolerance: 1.0e-06
+  - obs operator:
+      name: PathSum
+      path type: vertical
+      geoval variable: electron_density
+      weight variable: weights
+      path point height variable: height_above_reference_ellipsoid
+      height range: [0, 105000]   
+      scaling factor: 1.0e-16
+    obs space:
+      name: PathSum_readweight
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_synthetic.nc4
+      simulated variables: [totalElectronContent]
+     #obsdataout:
+     #  engine:
+     #    type: H5File
+     #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out4.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_202010232345_synthetic.nc4
+    vector ref: TestReference
+    tolerance: 1.0e-06
+    norm ref: TestReference
+    tolerance: 1.0e-06
+  - obs operator:
+      name: PathSum
+      path type: vertical
+      geoval variable: electron_density
+      weight variable: weights
+      path point height variable: height_above_reference_ellipsoid
+      height range: [0, 105000]
+      interpolate boundaries: true
+      scaling factor: 1.0e-16
+    obs space:
+      name: PathSum_interpolateBoundaries
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnss_gridded_vtec_202010232345_synthetic.nc4
+      simulated variables: [totalElectronContent]
+     #obsdataout:
+     #  engine:
+     #    type: H5File
+     #    obsfile: Data/gnss_vtec_obs_202010232345_opr_out5.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_gridded_vtec_202010232345_synthetic.nc4
+    vector ref: TestReference2
+    tolerance: 1.0e-03
+    norm ref: TestReference2
+    tolerance: 1.0e-06
 

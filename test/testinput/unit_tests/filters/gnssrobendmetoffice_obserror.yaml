@@ -4,247 +4,248 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-# Test the specification of observation errors by latitude
-- obs operator:
-    name: GnssroBendMetOffice
-    vert_interp_ops: true
-    pseudo_ops: true
-    min_temp_grad: 1.0e-6
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2020050106_1dvar.nc4
-      obsgrouping:
-        group variables: ["sequenceNumber"]
-    simulated variables: [bendingAngle]
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/gnssro_obs_2020050106_1dvar_ukmo_obserr_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2020050106_1dvar.nc4
-  obs filters:
-  - filter: GNSSRO Impact Height Check
-    filter variables:
-    - name: bendingAngle
-    gradient threshold: -0.08
-    sharp gradient offset: 600
-    surface offset: 500
-  - filter: ROobserror
-    filter variables:
-    - name: bendingAngle
-    errmodel: MetOffice
-    err_variable: latitude
-    rmatrix_filename: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_latitude.nl
-    use profile: true
-    allow extrapolation: true
-    verbose output: true
-    defer to post: true
-  compareVariables:
-    - reference:
-        name: LatitudeObsError/bendingAngle
-      test:
-        name: EffectiveError/bendingAngle
-      relTol: 1.0e-5
-# Test the specification of observation errors by average temperature
-- obs operator:
-    name: GnssroBendMetOffice
-    vert_interp_ops: true
-    pseudo_ops: true
-    min_temp_grad: 1.0e-6
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2020050106_1dvar.nc4
-    simulated variables: [bendingAngle]
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/gnssro_obs_2020050106_1dvar_ukmo_obserr_avg_temperature_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2020050106_1dvar.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/averageTemperature20km
-      type: float
-      function:
-        name: ObsFunction/AverageTemperatureBelow
-        options:
-          height limit: 20000
-          use layer thickness: false
-  - filter: ROobserror
-    filter variables:
-    - name: bendingAngle
-    errmodel: MetOffice
-    err_variable: average_temperature
-    rmatrix_filename: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_avtemp.nl
-    use profile: true
-    allow extrapolation: true
-    verbose output: true
-    defer to post: true
-    average temperature name: averageTemperature20km
-  compareVariables:
-    - reference:
-        name: AvTempObsError/bendingAngle
-      test:
-        name: EffectiveError/bendingAngle
-      relTol: 4.0e-4
-# Test the specification of observation errors by latitude using DrawObsErrorFromFile
-- obs operator:
-    name: GnssroBendMetOffice
-    vert_interp_ops: true
-    pseudo_ops: true
-    min_temp_grad: 1.0e-6
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2020050106_1dvar.nc4
-      obsgrouping:
-        group variables: ["sequenceNumber"]
-    simulated variables: [bendingAngle]
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/gnssro_obs_2020050106_1dvar_ukmo_obserr_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2020050106_1dvar.nc4
-  obs pre filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: NewMetaData/impactHeightRO
-      type: float
-      function:
-        name: ObsFunction/ImpactHeight
-  - filter: Variable Assignment               # Create a new variable which combines satellite and processing centre
-    assignments:
-    - name: MetaData/satelliteAndCenter
-      type: int
-      function:
-        name: IntObsFunction/LinearCombination
-        options:
-          variables: [MetaData/satelliteIdentifier, MetaData/dataProviderOrigin]
-          coefs: [1000, 1.0]
-  obs post filters:
-  - filter: GNSSRO Impact Height Check
-    filter variables:
-    - name: bendingAngle
-    gradient threshold: -0.08
-    sharp gradient offset: 600
-    surface offset: 500
-  - filter: Variable Assignment
-    assignments:
-    - name: ObsError/bendingAngle
-      type: float
-      function:
-        name: ObsFunction/DrawObsErrorFromFile
-        options:
-          dispersion measure: fractional standard deviation
-          normalization variable: ObsValue/bendingAngle
-          minimum value: 3.0E-6
-          file: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_latitude.nc4
-          interpolation:
-          - name: MetaData/satelliteAndCenter
-            method: nearest
-          - name: NewMetaData/impactHeightRO
-            method: bilinear
-            extrapolation mode: nearest
-          - name: MetaData/latitude
-            method: bilinear
-            extrapolation mode: nearest
-  compareVariables:
-    - test:
-        name: ObsError/bendingAngle
-      reference:
-        name: LatObsErrorDrawFile/bendingAngle
-      relTol: 1.0e-6
-# Test the specification of observation errors by latitude using DrawObsErrorFromFile with 2D (profile) data
-- obs operator:
-    name: GnssroBendMetOffice
-    vert_interp_ops: true
-    pseudo_ops: true
-    min_temp_grad: 1.0e-6
-    channels: &all_levels 1-375
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_20210701T1200Z_profile.nc4
-      obsgrouping:
-        group variables: ["sequenceNumber"]
-    simulated variables: [bendingAngle]
-    channels: *all_levels
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/gnssro_obs_2021070112_profile_ukmo_obserr_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_20210701T1200Z_profile.nc4
-  obs pre filters:
-  - filter: Domain Check
-    where:
-    - variable:
-        name: MetaData/satelliteIdentifier
-      is_in: 3, 4, 5, 42, 43, 44, 522, 523, 750, 751, 752, 753, 754, 755, 825
-  - filter: Variable Assignment
-    assignments:
-    - name: NewMetaData/impactHeightRO
+  observers:
+  # Test the specification of observation errors by latitude
+  - obs operator:
+      name: GnssroBendMetOffice
+      vert_interp_ops: true
+      pseudo_ops: true
+      min_temp_grad: 1.0e-6
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2020050106_1dvar.nc4
+        obsgrouping:
+          group variables: ["sequenceNumber"]
+      simulated variables: [bendingAngle]
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/gnssro_obs_2020050106_1dvar_ukmo_obserr_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2020050106_1dvar.nc4
+    obs filters:
+    - filter: GNSSRO Impact Height Check
+      filter variables:
+      - name: bendingAngle
+      gradient threshold: -0.08
+      sharp gradient offset: 600
+      surface offset: 500
+    - filter: ROobserror
+      filter variables:
+      - name: bendingAngle
+      errmodel: MetOffice
+      err_variable: latitude
+      rmatrix_filename: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_latitude.nl
+      use profile: true
+      allow extrapolation: true
+      verbose output: true
+      defer to post: true
+    compareVariables:
+      - reference:
+          name: LatitudeObsError/bendingAngle
+        test:
+          name: EffectiveError/bendingAngle
+        relTol: 1.0e-5
+  # Test the specification of observation errors by average temperature
+  - obs operator:
+      name: GnssroBendMetOffice
+      vert_interp_ops: true
+      pseudo_ops: true
+      min_temp_grad: 1.0e-6
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2020050106_1dvar.nc4
+      simulated variables: [bendingAngle]
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/gnssro_obs_2020050106_1dvar_ukmo_obserr_avg_temperature_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2020050106_1dvar.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/averageTemperature20km
+        type: float
+        function:
+          name: ObsFunction/AverageTemperatureBelow
+          options:
+            height limit: 20000
+            use layer thickness: false
+    - filter: ROobserror
+      filter variables:
+      - name: bendingAngle
+      errmodel: MetOffice
+      err_variable: average_temperature
+      rmatrix_filename: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_avtemp.nl
+      use profile: true
+      allow extrapolation: true
+      verbose output: true
+      defer to post: true
+      average temperature name: averageTemperature20km
+    compareVariables:
+      - reference:
+          name: AvTempObsError/bendingAngle
+        test:
+          name: EffectiveError/bendingAngle
+        relTol: 4.0e-4
+  # Test the specification of observation errors by latitude using DrawObsErrorFromFile
+  - obs operator:
+      name: GnssroBendMetOffice
+      vert_interp_ops: true
+      pseudo_ops: true
+      min_temp_grad: 1.0e-6
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2020050106_1dvar.nc4
+        obsgrouping:
+          group variables: ["sequenceNumber"]
+      simulated variables: [bendingAngle]
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/gnssro_obs_2020050106_1dvar_ukmo_obserr_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2020050106_1dvar.nc4
+    obs pre filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: NewMetaData/impactHeightRO
+        type: float
+        function:
+          name: ObsFunction/ImpactHeight
+    - filter: Variable Assignment               # Create a new variable which combines satellite and processing centre
+      assignments:
+      - name: MetaData/satelliteAndCenter
+        type: int
+        function:
+          name: IntObsFunction/LinearCombination
+          options:
+            variables: [MetaData/satelliteIdentifier, MetaData/dataProviderOrigin]
+            coefs: [1000, 1.0]
+    obs post filters:
+    - filter: GNSSRO Impact Height Check
+      filter variables:
+      - name: bendingAngle
+      gradient threshold: -0.08
+      sharp gradient offset: 600
+      surface offset: 500
+    - filter: Variable Assignment
+      assignments:
+      - name: ObsError/bendingAngle
+        type: float
+        function:
+          name: ObsFunction/DrawObsErrorFromFile
+          options:
+            dispersion measure: fractional standard deviation
+            normalization variable: ObsValue/bendingAngle
+            minimum value: 3.0E-6
+            file: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_latitude.nc4
+            interpolation:
+            - name: MetaData/satelliteAndCenter
+              method: nearest
+            - name: NewMetaData/impactHeightRO
+              method: bilinear
+              extrapolation mode: nearest
+            - name: MetaData/latitude
+              method: bilinear
+              extrapolation mode: nearest
+    compareVariables:
+      - test:
+          name: ObsError/bendingAngle
+        reference:
+          name: LatObsErrorDrawFile/bendingAngle
+        relTol: 1.0e-6
+  # Test the specification of observation errors by latitude using DrawObsErrorFromFile with 2D (profile) data
+  - obs operator:
+      name: GnssroBendMetOffice
+      vert_interp_ops: true
+      pseudo_ops: true
+      min_temp_grad: 1.0e-6
+      channels: &all_levels 1-375
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_20210701T1200Z_profile.nc4
+        obsgrouping:
+          group variables: ["sequenceNumber"]
+      simulated variables: [bendingAngle]
       channels: *all_levels
-      type: float
-      function:
-        name: ObsFunction/ImpactHeight
-        options:
-          channels: *all_levels
-  - filter: Variable Assignment               # Create a new variable which combines satellite and processing centre
-    assignments:
-    - name: MetaData/satelliteAndCenter
-      type: int
-      function:
-        name: IntObsFunction/LinearCombination
-        options:
-          variables: [MetaData/satelliteIdentifier, MetaData/dataProviderOrigin]
-          coefs: [1000, 1.0]
-  obs post filters:
-  - filter: GNSSRO Impact Height Check
-    filter variables:
-    - name: bendingAngle
-      channels: *all_levels
-    gradient threshold: -0.08
-    sharp gradient offset: 600
-    surface offset: 500
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/bendingAngle
-      type: float
-      channels: *all_levels
-      function:
-        name: ObsFunction/DrawObsErrorFromFile
-        options:
-          dispersion measure: fractional standard deviation
-          normalization variable: ObsValue/bendingAngle
-          minimum value: 3.0E-6
-          file: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_latitude.nc4
-          channels: *all_levels
-          interpolation:
-          - name: MetaData/satelliteAndCenter
-            method: exact
-          - name: NewMetaData/impactHeightRO
-            use channel list: true
-            method: bilinear
-            extrapolation mode: nearest
-          - name: MetaData/latitude
-            method: bilinear
-            extrapolation mode: nearest
-  compareVariables:
-    - test:
-        name: DerivedMetaData/bendingAngle
-      reference:
-        name: TwoDObsError/bendingAngle
-      relTol: 1.0e-6
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/gnssro_obs_2021070112_profile_ukmo_obserr_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_20210701T1200Z_profile.nc4
+    obs pre filters:
+    - filter: Domain Check
+      where:
+      - variable:
+          name: MetaData/satelliteIdentifier
+        is_in: 3, 4, 5, 42, 43, 44, 522, 523, 750, 751, 752, 753, 754, 755, 825
+    - filter: Variable Assignment
+      assignments:
+      - name: NewMetaData/impactHeightRO
+        channels: *all_levels
+        type: float
+        function:
+          name: ObsFunction/ImpactHeight
+          options:
+            channels: *all_levels
+    - filter: Variable Assignment               # Create a new variable which combines satellite and processing centre
+      assignments:
+      - name: MetaData/satelliteAndCenter
+        type: int
+        function:
+          name: IntObsFunction/LinearCombination
+          options:
+            variables: [MetaData/satelliteIdentifier, MetaData/dataProviderOrigin]
+            coefs: [1000, 1.0]
+    obs post filters:
+    - filter: GNSSRO Impact Height Check
+      filter variables:
+      - name: bendingAngle
+        channels: *all_levels
+      gradient threshold: -0.08
+      sharp gradient offset: 600
+      surface offset: 500
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/bendingAngle
+        type: float
+        channels: *all_levels
+        function:
+          name: ObsFunction/DrawObsErrorFromFile
+          options:
+            dispersion measure: fractional standard deviation
+            normalization variable: ObsValue/bendingAngle
+            minimum value: 3.0E-6
+            file: Data/ufo/testinput_tier_1/resources/rmatrix/gnssro/gnssro_ba_rmatrix_latitude.nc4
+            channels: *all_levels
+            interpolation:
+            - name: MetaData/satelliteAndCenter
+              method: exact
+            - name: NewMetaData/impactHeightRO
+              use channel list: true
+              method: bilinear
+              extrapolation mode: nearest
+            - name: MetaData/latitude
+              method: bilinear
+              extrapolation mode: nearest
+    compareVariables:
+      - test:
+          name: DerivedMetaData/bendingAngle
+        reference:
+          name: TwoDObsError/bendingAngle
+        relTol: 1.0e-6

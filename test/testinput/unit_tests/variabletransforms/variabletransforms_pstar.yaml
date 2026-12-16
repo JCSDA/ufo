@@ -4,93 +4,94 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Surface
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/PStar_obs_20210521T1200Z.nc4
-    simulated variables: [surfacePressure]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/PStar_geovals_20210521T1200Z.nc4
+  observers:
+  - obs space:
+      name: Surface
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/PStar_obs_20210521T1200Z.nc4
+      simulated variables: [surfacePressure]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/PStar_geovals_20210521T1200Z.nc4
 
-  obs filters:
+    obs filters:
 
-  - filter: BlackList
-    filter variables:
-    - name: stationPressure
-    where:
-    - variable:
-        name: DiagnosticFlags/PermanentStationRejection/stationPressure
-      value: is_true
+    - filter: BlackList
+      filter variables:
+      - name: stationPressure
+      where:
+      - variable:
+          name: DiagnosticFlags/PermanentStationRejection/stationPressure
+        value: is_true
 
-  - filter: BlackList
-    filter variables:
-    - name: standardPressure
-    where:
-    - variable:
-        name: DiagnosticFlags/PermanentStationRejection/standardPressure
-      value: is_true
+    - filter: BlackList
+      filter variables:
+      - name: standardPressure
+      where:
+      - variable:
+          name: DiagnosticFlags/PermanentStationRejection/standardPressure
+        value: is_true
 
-  - filter: BlackList
-    filter variables:
-    - name: pressureReducedToMeanSeaLevel
-    where:
-    - variable:
-        name: DiagnosticFlags/PermanentStationRejection/pressureReducedToMeanSeaLevel
-      value: is_true
+    - filter: BlackList
+      filter variables:
+      - name: pressureReducedToMeanSeaLevel
+      where:
+      - variable:
+          name: DiagnosticFlags/PermanentStationRejection/pressureReducedToMeanSeaLevel
+        value: is_true
 
-  - filter: Variable Transforms
-    Transform: PStar
-    UseValidDataOnly: false
+    - filter: Variable Transforms
+      Transform: PStar
+      UseValidDataOnly: false
 
-  compareVariables:
-    - reference:
-        name: TestReference/PStarErr
-      test:
-        name: DerivedObsError/surfacePressure
-      absTol: 1.0e-5
-    - reference:
-        name: TestReference/PStar_PGE
-      test:
-        name: GrossErrorProbability/surfacePressure
-      absTol: 1.0e-5
-    - reference:
-        name: TestReference/PStar
-      test:
-        name: DerivedObsValue/surfacePressure
-      relTol: 1.0e-5
-    - reference:
-        name: TestReference/PmslUsedFlag
-      test:
-        name: DiagnosticFlags/MeanSeaLevelPressureUsedInSurfacePressureCalculation/surfacePressure
-    - reference:
-        name: TestReference/PstdUsedFlag
-      test:
-        name: DiagnosticFlags/StandardPressureUsedInSurfacePressureCalculation/surfacePressure
-    - reference:
-        name: TestReference/PstnUsedFlag
-      test:
-        name: DiagnosticFlags/StationPressureUsedInSurfacePressureCalculation/surfacePressure
+    compareVariables:
+      - reference:
+          name: TestReference/PStarErr
+        test:
+          name: DerivedObsError/surfacePressure
+        absTol: 1.0e-5
+      - reference:
+          name: TestReference/PStar_PGE
+        test:
+          name: GrossErrorProbability/surfacePressure
+        absTol: 1.0e-5
+      - reference:
+          name: TestReference/PStar
+        test:
+          name: DerivedObsValue/surfacePressure
+        relTol: 1.0e-5
+      - reference:
+          name: TestReference/PmslUsedFlag
+        test:
+          name: DiagnosticFlags/MeanSeaLevelPressureUsedInSurfacePressureCalculation/surfacePressure
+      - reference:
+          name: TestReference/PstdUsedFlag
+        test:
+          name: DiagnosticFlags/StandardPressureUsedInSurfacePressureCalculation/surfacePressure
+      - reference:
+          name: TestReference/PstnUsedFlag
+        test:
+          name: DiagnosticFlags/StationPressureUsedInSurfacePressureCalculation/surfacePressure
 
 
-- obs space:
-    name: Surface
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/PStar_obs_20210521T1200Z_noflag.nc4
-    obsdataout:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/PStar.nc4
-    simulated variables: [surfacePressure]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/PStar_geovals_20210521T1200Z.nc4
+  - obs space:
+      name: Surface
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/PStar_obs_20210521T1200Z_noflag.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/PStar.nc4
+      simulated variables: [surfacePressure]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/PStar_geovals_20210521T1200Z.nc4
 
-  obs filters:
-  - filter: Variable Transforms
-    Transform: PStar
-    UseValidDataOnly: false
+    obs filters:
+    - filter: Variable Transforms
+      Transform: PStar
+      UseValidDataOnly: false
 
-  expectExceptionWithMessage: "Variable 'DiagnosticFlags/PreferredForSurfacePressureCalculation/stationPressure' does not exist yet. It needs to be set up with the 'Create Diagnostic Flags' filter prior to using the 'set' or 'unset' action."
+    expectExceptionWithMessage: "Variable 'DiagnosticFlags/PreferredForSurfacePressureCalculation/stationPressure' does not exist yet. It needs to be set up with the 'Create Diagnostic Flags' filter prior to using the 'set' or 'unset' action."

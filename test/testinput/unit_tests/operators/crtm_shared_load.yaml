@@ -12,120 +12,121 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice]
-    Cloud_Fraction: 1.0
-    SurfaceWindGeoVars: uv
-    linear obs operator:
+  observers:
+  - obs operator:
+      name: CRTM
       Absorbers: [H2O,O3,CO2]
       Clouds: [Water, Ice]
-    obs options:
-      Sensor_ID: amsua_n19
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: amsua_n19
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_qc.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-15
-  geovals:
-    filename: Data/ufo/testinput_tier_1/amsua_n19_geoval_2018041500_m_qc.nc4
-  vector ref: GsiHofX
-  tolerance: 1.e-7
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 1.0e-3
-    tolerance AD: 1.0e-11
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    obs options:
-      Sensor_ID: iasi_metop-b
-      EndianType: little_endian
-      CoefficientPath: Data/
-      ReconstructedRadianceCorrection: true
-      CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/iasi_cmatrix_and_bias
-    linear obs operator:
-      Absorbers: [H2O,O3]
-      Surfaces: [Water_Temperature,Land_Temperature,Ice_Temperature,Snow_Temperature]
-  obs space:
-    name: iasi_metop-b
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_2023120100.nc4
-    observed variables: [brightnessTemperature]
-    simulated variables: [brightnessTemperature]
-    channels: 1-1997
-  geovals:
-    filename: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_geovals_2023120100.nc4
-  vector ref: refHofx
-  tolerance: 1.e-7
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 2.0e-3
-    tolerance AD: 1.0e-11
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    obs options:
-      Sensor_ID: iasi_metop-b
-      EndianType: little_endian
-      CoefficientPath: Data/
-      ShareCoefficients: false
-      ReconstructedRadianceCorrection: true
-      CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/iasi_cmatrix_and_bias
-    linear obs operator:
-      Absorbers: [H2O,O3]
-      Surfaces: [Water_Temperature,Land_Temperature,Ice_Temperature,Snow_Temperature]
-  obs space:
-    name: iasi_metop-b_noshare
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_2023120100.nc4
-    observed variables: [brightnessTemperature]
-    simulated variables: [brightnessTemperature]
-    channels: 1-1997
-  geovals:
-    filename: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_geovals_2023120100.nc4
-  vector ref: refHofx
-  tolerance: 1.e-7
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 2.0e-3
-    tolerance AD: 1.0e-11
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice]
-    Cloud_Fraction: 1.0
-    SurfaceWindGeoVars: uv
-    linear obs operator:
+      Cloud_Fraction: 1.0
+      SurfaceWindGeoVars: uv
+      linear obs operator:
+        Absorbers: [H2O,O3,CO2]
+        Clouds: [Water, Ice]
+      obs options:
+        Sensor_ID: amsua_n19
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: amsua_n19
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_qc.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-15
+    geovals:
+      filename: Data/ufo/testinput_tier_1/amsua_n19_geoval_2018041500_m_qc.nc4
+    vector ref: GsiHofX
+    tolerance: 1.e-7
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 1.0e-3
+      tolerance AD: 1.0e-11
+  - obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3,CO2]
+      obs options:
+        Sensor_ID: iasi_metop-b
+        EndianType: little_endian
+        CoefficientPath: Data/
+        ReconstructedRadianceCorrection: true
+        CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/iasi_cmatrix_and_bias
+      linear obs operator:
+        Absorbers: [H2O,O3]
+        Surfaces: [Water_Temperature,Land_Temperature,Ice_Temperature,Snow_Temperature]
+    obs space:
+      name: iasi_metop-b
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_2023120100.nc4
+      observed variables: [brightnessTemperature]
+      simulated variables: [brightnessTemperature]
+      channels: 1-1997
+    geovals:
+      filename: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_geovals_2023120100.nc4
+    vector ref: refHofx
+    tolerance: 1.e-7
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 2.0e-3
+      tolerance AD: 1.0e-11
+  - obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3,CO2]
+      obs options:
+        Sensor_ID: iasi_metop-b
+        EndianType: little_endian
+        CoefficientPath: Data/
+        ShareCoefficients: false
+        ReconstructedRadianceCorrection: true
+        CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/iasi_cmatrix_and_bias
+      linear obs operator:
+        Absorbers: [H2O,O3]
+        Surfaces: [Water_Temperature,Land_Temperature,Ice_Temperature,Snow_Temperature]
+    obs space:
+      name: iasi_metop-b_noshare
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_2023120100.nc4
+      observed variables: [brightnessTemperature]
+      simulated variables: [brightnessTemperature]
+      channels: 1-1997
+    geovals:
+      filename: Data/ufo/testinput_tier_1/iasi_metop-b_pcobs_geovals_2023120100.nc4
+    vector ref: refHofx
+    tolerance: 1.e-7
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 2.0e-3
+      tolerance AD: 1.0e-11
+  - obs operator:
+      name: CRTM
       Absorbers: [H2O,O3,CO2]
       Clouds: [Water, Ice]
-    obs options:
-      Sensor_ID: amsua_n19
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: amsua_n19_second
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_qc.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-15
-  geovals:
-    filename: Data/ufo/testinput_tier_1/amsua_n19_geoval_2018041500_m_qc.nc4
-  vector ref: GsiHofX
-  tolerance: 1.e-7
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 1.0e-3
-    tolerance AD: 1.0e-11
+      Cloud_Fraction: 1.0
+      SurfaceWindGeoVars: uv
+      linear obs operator:
+        Absorbers: [H2O,O3,CO2]
+        Clouds: [Water, Ice]
+      obs options:
+        Sensor_ID: amsua_n19
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: amsua_n19_second
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_qc.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-15
+    geovals:
+      filename: Data/ufo/testinput_tier_1/amsua_n19_geoval_2018041500_m_qc.nc4
+    vector ref: GsiHofX
+    tolerance: 1.e-7
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 1.0e-3
+      tolerance AD: 1.0e-11

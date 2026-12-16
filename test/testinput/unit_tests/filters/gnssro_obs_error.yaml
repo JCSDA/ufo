@@ -4,93 +4,94 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: GnssroBndNBAM
-    obs options:
-      use_compress: 1
-      vertlayer: full
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/gnssro_bndnbam_2018041500_3prof_errNBAM_out.nc4
-    simulated variables: [bendingAngle]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
-  obs filters:
-  - filter: ROobserror
-    filter variables:
-    - name: bendingAngle
-    errmodel: NBAM
-  passedBenchmark: 667
-- obs operator:
-    name: GnssroBndNBAM
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/gnssro_bndnbam_2018041500_3prof_errECMWF_out.nc4
-    simulated variables: [bendingAngle]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
-  obs filters:
-  - filter: ROobserror
-    filter variables:
-    - name: bendingAngle
-    errmodel: ECMWF
-  passedBenchmark: 667
-- obs operator:
-    name: GnssroBndNBAM
-    obs options:
-      use_compress: 1
-      vertlayer: full
-  obs space:
-    name: GnssroBnd
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/gnssro_bndnbam_2018041500_3prof_errNRL_out.nc4
-    simulated variables: [bendingAngle]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
-  obs filters:
-  - filter: ROobserror
-    filter variables:
-    - name: bendingAngle
-    errmodel: NRL
-  passedBenchmark: 667
-- obs operator:
-   name: GnssroRefNCEP
-  obs space:
-   name: GnssroRef
-   obsdatain:
-     engine:
-       type: H5File
-       obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_s.nc4
-#  obsdataout:
-#    engine:
-#      type: H5File
-#      obsfile: Data/gnssro_ref_2018041500_s_errNCEP_out.nc4
-   simulated variables: [atmosphericRefractivity]
-  geovals:
-   filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_s.nc4
-  obs filters:
-  - filter: ROobserror
-    filter variables:
-    - name:  atmosphericRefractivity
-    errmodel: NCEP
-  passedBenchmark: 20
+  observers:
+  - obs operator:
+      name: GnssroBndNBAM
+      obs options:
+        use_compress: 1
+        vertlayer: full
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/gnssro_bndnbam_2018041500_3prof_errNBAM_out.nc4
+      simulated variables: [bendingAngle]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
+    obs filters:
+    - filter: ROobserror
+      filter variables:
+      - name: bendingAngle
+      errmodel: NBAM
+    passedBenchmark: 667
+  - obs operator:
+      name: GnssroBndNBAM
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/gnssro_bndnbam_2018041500_3prof_errECMWF_out.nc4
+      simulated variables: [bendingAngle]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
+    obs filters:
+    - filter: ROobserror
+      filter variables:
+      - name: bendingAngle
+      errmodel: ECMWF
+    passedBenchmark: 667
+  - obs operator:
+      name: GnssroBndNBAM
+      obs options:
+        use_compress: 1
+        vertlayer: full
+    obs space:
+      name: GnssroBnd
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_3prof.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/gnssro_bndnbam_2018041500_3prof_errNRL_out.nc4
+      simulated variables: [bendingAngle]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_3prof.nc4
+    obs filters:
+    - filter: ROobserror
+      filter variables:
+      - name: bendingAngle
+      errmodel: NRL
+    passedBenchmark: 667
+  - obs operator:
+     name: GnssroRefNCEP
+    obs space:
+     name: GnssroRef
+     obsdatain:
+       engine:
+         type: H5File
+         obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_s.nc4
+  #  obsdataout:
+  #    engine:
+  #      type: H5File
+  #      obsfile: Data/gnssro_ref_2018041500_s_errNCEP_out.nc4
+     simulated variables: [atmosphericRefractivity]
+    geovals:
+     filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_s.nc4
+    obs filters:
+    - filter: ROobserror
+      filter variables:
+      - name:  atmosphericRefractivity
+      errmodel: NCEP
+    passedBenchmark: 20

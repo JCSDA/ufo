@@ -4,94 +4,95 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature]
-    extension:
-      allocate companion records with length: 71
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_profileaverageobs_out1.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs_geovals.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-      - name: DerivedMetaData/pressure
-        type: float
-        function:
-          name: ObsFunction/ProfileAverageObsPressure
-          options:
-            observation vertical coordinate: MetaData/pressure
-            model vertical coordinate: air_pressure_levels
-  compareVariables:
-  - test:
-      name: DerivedMetaData/pressure
-    reference:
-      name: TestReference/pressure
-    relTol: 1.0e-8
+  observers:
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature]
+      extension:
+        allocate companion records with length: 71
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_profileaverageobs_out1.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs_geovals.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+        - name: DerivedMetaData/pressure
+          type: float
+          function:
+            name: ObsFunction/ProfileAverageObsPressure
+            options:
+              observation vertical coordinate: MetaData/pressure
+              model vertical coordinate: air_pressure_levels
+    compareVariables:
+    - test:
+        name: DerivedMetaData/pressure
+      reference:
+        name: TestReference/pressure
+      relTol: 1.0e-8
 
-- obs space:
-    name: Observations are not grouped into records, throwing an exception
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs.nc4
-    simulated variables: [airTemperature]
-    extension:
-      allocate companion records with length: 71
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_profileaverageobs_out2.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs_geovals.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-      - name: DerivedMetaData/pressure
-        type: float
-        function:
-          name: ObsFunction/ProfileAverageObsPressure
-          options:
-            observation vertical coordinate: MetaData/pressure
-            model vertical coordinate: air_pressure_levels
-  expectExceptionWithMessage: Group variables configuration is empty
+  - obs space:
+      name: Observations are not grouped into records, throwing an exception
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs.nc4
+      simulated variables: [airTemperature]
+      extension:
+        allocate companion records with length: 71
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_profileaverageobs_out2.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs_geovals.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+        - name: DerivedMetaData/pressure
+          type: float
+          function:
+            name: ObsFunction/ProfileAverageObsPressure
+            options:
+              observation vertical coordinate: MetaData/pressure
+              model vertical coordinate: air_pressure_levels
+    expectExceptionWithMessage: Group variables configuration is empty
 
-- obs space:
-    name: Extended ObsSpace is not used, throwing an exception
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_profileaverageobs_out3.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs_geovals.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-      - name: DerivedMetaData/pressure
-        type: float
-        function:
-          name: ObsFunction/ProfileAverageObsPressure
-          options:
-            observation vertical coordinate: MetaData/pressure
-            model vertical coordinate: air_pressure_levels
-  expectExceptionWithMessage: The extended obs space has not been produced
+  - obs space:
+      name: Extended ObsSpace is not used, throwing an exception
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_profileaverageobs_out3.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_profileaverageobs_geovals.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+        - name: DerivedMetaData/pressure
+          type: float
+          function:
+            name: ObsFunction/ProfileAverageObsPressure
+            options:
+              observation vertical coordinate: MetaData/pressure
+              model vertical coordinate: air_pressure_levels
+    expectExceptionWithMessage: The extended obs space has not been produced

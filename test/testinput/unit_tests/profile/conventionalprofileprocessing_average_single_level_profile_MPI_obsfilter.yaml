@@ -10,99 +10,100 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-# Temperature
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_obs.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature]
-    extension:
-      allocate companion records with length: 71
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_average_single_profile_temperature_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_geovals.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: airTemperature
-    Checks: ["Basic", "AveragePressure", "AverageTemperature"]
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    PrintStationID: true
-    alternativeVerticalCoordinate: {"air_pressure_levels_minus_one": "air_pressure_levels_minus_one"}
-  HofX: HofX
-  passedBenchmark: 0
-# Wind speed
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_obs.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [windEastward, windNorthward]
-    extension:
-      allocate companion records with length: 71
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_average_single_profile_windspeed_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_geovals.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: windEastward
-    - name: windNorthward
-    Checks: ["Basic", "AveragePressure", "AverageWindSpeed"]
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    PrintStationID: true
-    alternativeVerticalCoordinate: {"air_pressure_levels_minus_one": "air_pressure_levels_minus_one"}
-  HofX: HofX
-  passedBenchmark: 0
-# Relative humidity
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_obs.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature, relativeHumidity]
-    extension:
-      allocate companion records with length: 71
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_average_single_profile_humidity_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_geovals.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: airTemperature
-    - name: relativeHumidity
-    Checks: ["Basic", "AveragePressure", "AverageTemperature", "AverageRelativeHumidity"]
-    observation relative humidity units: percentage
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    PrintStationID: true
-    alternativeVerticalCoordinate: {"air_pressure_levels_minus_one": "air_pressure_levels_minus_one"}
-  HofX: HofX
-  passedBenchmark: 0
+  observers:
+  # Temperature
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_obs.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature]
+      extension:
+        allocate companion records with length: 71
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_average_single_profile_temperature_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_geovals.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: airTemperature
+      Checks: ["Basic", "AveragePressure", "AverageTemperature"]
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      PrintStationID: true
+      alternativeVerticalCoordinate: {"air_pressure_levels_minus_one": "air_pressure_levels_minus_one"}
+    HofX: HofX
+    passedBenchmark: 0
+  # Wind speed
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_obs.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [windEastward, windNorthward]
+      extension:
+        allocate companion records with length: 71
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_average_single_profile_windspeed_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_geovals.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: windEastward
+      - name: windNorthward
+      Checks: ["Basic", "AveragePressure", "AverageWindSpeed"]
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      PrintStationID: true
+      alternativeVerticalCoordinate: {"air_pressure_levels_minus_one": "air_pressure_levels_minus_one"}
+    HofX: HofX
+    passedBenchmark: 0
+  # Relative humidity
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_obs.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature, relativeHumidity]
+      extension:
+        allocate companion records with length: 71
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_average_single_profile_humidity_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_average_single_profile_geovals.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: airTemperature
+      - name: relativeHumidity
+      Checks: ["Basic", "AveragePressure", "AverageTemperature", "AverageRelativeHumidity"]
+      observation relative humidity units: percentage
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      PrintStationID: true
+      alternativeVerticalCoordinate: {"air_pressure_levels_minus_one": "air_pressure_levels_minus_one"}
+    HofX: HofX
+    passedBenchmark: 0

@@ -3,46 +3,47 @@ time window:
   end: 2018-04-15T03:00:00Z
 
 observations:
-- obs space:
-    name: test_assign_with_where_clause
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small.nc
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/test_obserror_where.nc
-    simulated variables: [stationPressure]
+  observers:
+  - obs space:
+      name: test_assign_with_where_clause
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small.nc
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/test_obserror_where.nc
+      simulated variables: [stationPressure]
 
-  obs filters:
-  #..Start by assigning ObsError constant for all locations.
-  - filter: Perform Action
-    filter variables:
-    - name: stationPressure
-    action:
-      name: assign error
-      error parameter: 100             # 100 Pa = 1.0 mb
-  #..On top of that, change/increase ObsError for some higher altitude locations using where clause.
-  - filter: Perform Action
-    filter variables:
-    - name: stationPressure
-    where:
-    - variable:
-        name: ObsValue/stationPressure
-      maxvalue: 97500
-    action:
-      name: assign error
-      error parameter: 140             # 140 Pa = 1.4 mb
-  passedBenchmark: 33
+    obs filters:
+    #..Start by assigning ObsError constant for all locations.
+    - filter: Perform Action
+      filter variables:
+      - name: stationPressure
+      action:
+        name: assign error
+        error parameter: 100             # 100 Pa = 1.0 mb
+    #..On top of that, change/increase ObsError for some higher altitude locations using where clause.
+    - filter: Perform Action
+      filter variables:
+      - name: stationPressure
+      where:
+      - variable:
+          name: ObsValue/stationPressure
+        maxvalue: 97500
+      action:
+        name: assign error
+        error parameter: 140             # 140 Pa = 1.4 mb
+    passedBenchmark: 33
 
-  #..In the end, there should be a blend of some points with the larger value mixed with the orig value.
-  compareVariables:                #  test output matches precalculated values
-    - reference:
-        name: TestReference/air_pressure_at_surface_obserr
-      test:
-        name: EffectiveError/stationPressure
-      absTol: 1.0e-4
+    #..In the end, there should be a blend of some points with the larger value mixed with the orig value.
+    compareVariables:                #  test output matches precalculated values
+      - reference:
+          name: TestReference/air_pressure_at_surface_obserr
+        test:
+          name: EffectiveError/stationPressure
+        absTol: 1.0e-4
 
 #  stationPressure = 83609.25, 98709.63, 102467, 101375.6, 99413.74, 
 #     102131.1, 97782.37, 101754, 100164.1, 94506.44, 101100.3, 100185.3, 

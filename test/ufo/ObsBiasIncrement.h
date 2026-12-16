@@ -36,7 +36,8 @@ void testObsBiasIncrementReadWrite() {
 
   util::TimeWindow timeWindow(conf.getSubConfiguration("time window"));
 
-  std::vector<eckit::LocalConfiguration> obsconfs = conf.getSubConfigurations("observations");
+  std::vector<eckit::LocalConfiguration> obsconfs =
+    conf.getSubConfigurations("observations.observers");
 
   for (auto & oconf : obsconfs) {
     ioda::ObsTopLevelParameters obsparams;

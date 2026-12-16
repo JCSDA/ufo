@@ -4,28 +4,29 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: test_sfcp_inflation
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/2020100106_metars_small.nc
-    simulated variables: [stationPressure]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/2020100106_metars_small_SfcCorrected_out.nc
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sfcobs_geovals_gfsC48_2020100106_small.nc
-  obs operator:
-    name: SfcCorrected
-    correction scheme to use: UKMO
-  obs function:
-    name: ObsFunction/ObsErrorFactorSfcPressure
-    options:
-      original_obserr: ObsError
-      error_min: 100         # 1 mb
-      error_max: 300         # 3 mb
-      error_gross: 360       # 3.6 mb
-    variables: [air_pressure_at_surface_obserr]
-    tolerance: 1.0
+  observers:
+  - obs space:
+      name: test_sfcp_inflation
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/2020100106_metars_small.nc
+      simulated variables: [stationPressure]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/2020100106_metars_small_SfcCorrected_out.nc
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sfcobs_geovals_gfsC48_2020100106_small.nc
+    obs operator:
+      name: SfcCorrected
+      correction scheme to use: UKMO
+    obs function:
+      name: ObsFunction/ObsErrorFactorSfcPressure
+      options:
+        original_obserr: ObsError
+        error_min: 100         # 1 mb
+        error_max: 300         # 3 mb
+        error_gross: 360       # 3.6 mb
+      variables: [air_pressure_at_surface_obserr]
+      tolerance: 1.0

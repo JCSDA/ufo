@@ -3,304 +3,305 @@ time window:
   end: 2018-04-15T03:00:00Z
 
 observations:
-- obs space:
-    name: test_specificHumidity1
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity   # calculate specific humidity from relative humidity
-                                  # using Default method and default Formulation (Roger 1989)
-    observation relative humidity units: fraction
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-  compareVariables:               # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_NOAA
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 99
+  observers:
+  - obs space:
+      name: test_specificHumidity1
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity   # calculate specific humidity from relative humidity
+                                    # using Default method and default Formulation (Roger 1989)
+      observation relative humidity units: fraction
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+    compareVariables:               # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_NOAA
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 99
 
-- obs space:
-    name: test_specificHumidity2
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity   # calculate specific humidity from relative humidity
-    Method: UKMO                  # Using UKMO method
-    observation relative humidity units: fraction
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-  compareVariables:               # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_UKMO
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 99
+  - obs space:
+      name: test_specificHumidity2
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity   # calculate specific humidity from relative humidity
+      Method: UKMO                  # Using UKMO method
+      observation relative humidity units: fraction
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+    compareVariables:               # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_UKMO
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 99
 
-- obs space:
-    name: test_specificHumidity3
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity   # calculate specific humidity from relative humidity
-    Method: Sonntag                  # Using UKMO method and UKMO default formulation
-    observation relative humidity units: fraction
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-  compareVariables:               # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_UKMO
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 99
+  - obs space:
+      name: test_specificHumidity3
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity   # calculate specific humidity from relative humidity
+      Method: Sonntag                  # Using UKMO method and UKMO default formulation
+      observation relative humidity units: fraction
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+    compareVariables:               # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_UKMO
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 99
 
-- obs space:
-    name: test_specificHumidity4
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity    # calculate specific humidity from relative humidity
-    Method: Walko
-    observation relative humidity units: fraction
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-  compareVariables:                # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_Walko
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 99
+  - obs space:
+      name: test_specificHumidity4
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity    # calculate specific humidity from relative humidity
+      Method: Walko
+      observation relative humidity units: fraction
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+    compareVariables:                # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_Walko
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 99
 
-- obs space:
-    name: test_specificHumidity5
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity
-    Method: Murphy
-    observation relative humidity units: fraction
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-  compareVariables:                   # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_Murphy
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 99
+  - obs space:
+      name: test_specificHumidity5
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity
+      Method: Murphy
+      observation relative humidity units: fraction
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+    compareVariables:                   # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_Murphy
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 99
 
-- obs space:
-    name: test_specificHumidity6
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_apply.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity   # calculate specific humidity from relative humidity
-                                  # using Default method and default Formulation (Roger 1989)
-    observation relative humidity units: fraction
-    where:
-    - variable:
-        name: DiagnosticFlags/PermanentStationRejection/stationPressure
-      value: is_true # apply transform only where stationPressure is not permanently rejected
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
+  - obs space:
+      name: test_specificHumidity6
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_apply.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity   # calculate specific humidity from relative humidity
+                                    # using Default method and default Formulation (Roger 1989)
+      observation relative humidity units: fraction
+      where:
+      - variable:
+          name: DiagnosticFlags/PermanentStationRejection/stationPressure
+        value: is_true # apply transform only where stationPressure is not permanently rejected
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
 
-  compareVariables:               # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_NOAA_err
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 99
+    compareVariables:               # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_NOAA_err
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 99
 
-- obs space:
-    name: specific humidity calculation, single observation (for execution on multiple MPI ranks)
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2_oneob.nc4
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity   # calculate specific humidity from relative humidity
-                                  # using Default method and default Formulation (Roger 1989)
-    observation relative humidity units: fraction
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-    SkipWhenNoObs: false
-  compareVariables:               # test output matches precalculated values
-    - reference:
-        name: TestReference/specificHumidity_NOAA
-      test:
-        name: DerivedObsValue/specificHumidity
-      absTol: 1.0e-7
-  passedBenchmark: 3
+  - obs space:
+      name: specific humidity calculation, single observation (for execution on multiple MPI ranks)
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2_oneob.nc4
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity   # calculate specific humidity from relative humidity
+                                    # using Default method and default Formulation (Roger 1989)
+      observation relative humidity units: fraction
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+      SkipWhenNoObs: false
+    compareVariables:               # test output matches precalculated values
+      - reference:
+          name: TestReference/specificHumidity_NOAA
+        test:
+          name: DerivedObsValue/specificHumidity
+        absTol: 1.0e-7
+    passedBenchmark: 3
 
-- obs space:
-    name: test_specificHumidity_UKMOQsatWater
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat.nc4
-    simulated variables: [relativeHumidity, airTemperature, surfacePressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity
-    Method: UKMOQsatWater
-    observation relative humidity units: fraction
-    pressure group variable: "ObsValue"
-    pressure variable: "surfacePressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-  compareVariables:
-    - reference:
-        name: TestReference/specificHumidity_UKMOQSatWater
-      test:
-        name: ObsValue/specificHumidity
-      absTol: 1.0e-7
+  - obs space:
+      name: test_specificHumidity_UKMOQsatWater
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat.nc4
+      simulated variables: [relativeHumidity, airTemperature, surfacePressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity
+      Method: UKMOQsatWater
+      observation relative humidity units: fraction
+      pressure group variable: "ObsValue"
+      pressure variable: "surfacePressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+    compareVariables:
+      - reference:
+          name: TestReference/specificHumidity_UKMOQSatWater
+        test:
+          name: ObsValue/specificHumidity
+        absTol: 1.0e-7
 
-- obs space:
-    name: test_specificHumidity_UKMOQsatIceWater
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat.nc4
-    simulated variables: [relativeHumidity, airTemperature, surfacePressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity
-    Method: UKMOQsatIceWater
-    observation relative humidity units: fraction
-    pressure group variable: "ObsValue"
-    pressure variable: "surfacePressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-  compareVariables:
-    - reference:
-        name: TestReference/specificHumidity_UKMOQSatIceWater
-      test:
-        name: ObsValue/specificHumidity
-      absTol: 1.0e-7
+  - obs space:
+      name: test_specificHumidity_UKMOQsatIceWater
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat.nc4
+      simulated variables: [relativeHumidity, airTemperature, surfacePressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity
+      Method: UKMOQsatIceWater
+      observation relative humidity units: fraction
+      pressure group variable: "ObsValue"
+      pressure variable: "surfacePressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+    compareVariables:
+      - reference:
+          name: TestReference/specificHumidity_UKMOQSatIceWater
+        test:
+          name: ObsValue/specificHumidity
+        absTol: 1.0e-7
 
-- obs space:
-    name: test_specificHumidity_UKMOQsatWater 1 ob
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat_1ob.nc4
-    simulated variables: [relativeHumidity, airTemperature, surfacePressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity
-    Method: UKMOQsatWater
-    observation relative humidity units: fraction
-    pressure group variable: "ObsValue"
-    pressure variable: "surfacePressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-  compareVariables:
-    - reference:
-        name: TestReference/specificHumidity_UKMOQSatWater
-      test:
-        name: ObsValue/specificHumidity
-      absTol: 1.0e-7
+  - obs space:
+      name: test_specificHumidity_UKMOQsatWater 1 ob
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat_1ob.nc4
+      simulated variables: [relativeHumidity, airTemperature, surfacePressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity
+      Method: UKMOQsatWater
+      observation relative humidity units: fraction
+      pressure group variable: "ObsValue"
+      pressure variable: "surfacePressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+    compareVariables:
+      - reference:
+          name: TestReference/specificHumidity_UKMOQSatWater
+        test:
+          name: ObsValue/specificHumidity
+        absTol: 1.0e-7
 
-- obs space:
-    name: test_specificHumidity_UKMOQsatIceWater 1 ob
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat_1ob.nc4
-    simulated variables: [relativeHumidity, airTemperature, surfacePressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity
-    Method: UKMOQsatIceWater
-    observation relative humidity units: fraction
-    pressure group variable: "ObsValue"
-    pressure variable: "surfacePressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-  compareVariables:
-    - reference:
-        name: TestReference/specificHumidity_UKMOQSatIceWater
-      test:
-        name: ObsValue/specificHumidity
-      absTol: 1.0e-7
+  - obs space:
+      name: test_specificHumidity_UKMOQsatIceWater 1 ob
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/specific_humidity_UKMOQsat_1ob.nc4
+      simulated variables: [relativeHumidity, airTemperature, surfacePressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity
+      Method: UKMOQsatIceWater
+      observation relative humidity units: fraction
+      pressure group variable: "ObsValue"
+      pressure variable: "surfacePressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+    compareVariables:
+      - reference:
+          name: TestReference/specificHumidity_UKMOQSatIceWater
+        test:
+          name: ObsValue/specificHumidity
+        absTol: 1.0e-7
 
-- obs space:
-    name: test_specificHumidity raises exception without observation relative humidity units
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
-    simulated variables: [relativeHumidity, airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: SpecificHumidity   # calculate specific humidity from relative humidity
-                                  # using Default method and default Formulation (Roger 1989)
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    pressure at 2m variable: "stationPressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    specific humidity variable: "specificHumidity"
-  expectExceptionWithMessage: Missing required parameter 'observation relative humidity units'
+  - obs space:
+      name: test_specificHumidity raises exception without observation relative humidity units
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small2.nc
+      simulated variables: [relativeHumidity, airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: SpecificHumidity   # calculate specific humidity from relative humidity
+                                    # using Default method and default Formulation (Roger 1989)
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      pressure at 2m variable: "stationPressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      specific humidity variable: "specificHumidity"
+    expectExceptionWithMessage: Missing required parameter 'observation relative humidity units'
 
 # The following test is commented out because the HDF5 error causes a significant
 # increase in ctest time, can be added back once that is fixed

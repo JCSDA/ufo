@@ -4,22 +4,23 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    obs options:
-      Sensor_ID: mhs_metop-c
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: mhs_metop-c
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/instruments/radiance/mhs_metop-c_obs_2020110112_m.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-5
-  geovals:
-    filename: Data/ufo/testinput_tier_1/instruments/radiance/mhs_metop-c_geoval_2020110112_m.nc4
-  vector ref: GsiHofX
-  tolerance: 1.5e-5
+  observers:
+  - obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3,CO2]
+      obs options:
+        Sensor_ID: mhs_metop-c
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: mhs_metop-c
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/instruments/radiance/mhs_metop-c_obs_2020110112_m.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-5
+    geovals:
+      filename: Data/ufo/testinput_tier_1/instruments/radiance/mhs_metop-c_geoval_2020110112_m.nc4
+    vector ref: GsiHofX
+    tolerance: 1.5e-5

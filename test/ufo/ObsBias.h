@@ -37,7 +37,7 @@ void testObsBiasReadWrite() {
   util::TimeWindow timeWindow(conf.getSubConfiguration("time window"));
 
   std::vector<eckit::LocalConfiguration> obsconfs
-    = conf.getSubConfigurations("observations");
+    = conf.getSubConfigurations("observations.observers");
 
   for (auto & oconf : obsconfs) {
     eckit::LocalConfiguration ospconf(oconf, "obs space");
@@ -100,7 +100,7 @@ void produceTestReferenceFiles() {
   util::TimeWindow timeWindow(conf.getSubConfiguration("time window"));
 
   std::vector<eckit::LocalConfiguration> obsconfs
-    = conf.getSubConfigurations("observations");
+    = conf.getSubConfigurations("observations.observers");
 
   for (auto & oconf : obsconfs) {
     eckit::LocalConfiguration ospconf(oconf, "obs space");

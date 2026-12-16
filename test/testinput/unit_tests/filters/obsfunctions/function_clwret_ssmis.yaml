@@ -4,26 +4,27 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: ssmis_f17
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/instruments/radiance/ssmis_f17_obs_2020110112_m.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-24 
-  geovals:
-    filename: Data/ufo/testinput_tier_1/instruments/radiance/ssmis_f17_geoval_2020110112_m.nc4
-  obs function:
-    name: ObsFunction/CLWRetMW_SSMIS 
-    options:
-        ch19h: 12 
-        ch19v: 13 
-        ch22v: 14 
-        ch37h: 15 
-        ch37v: 16 
-        ch91v: 17 
-        ch91h: 18 
-        varGroup: ObsValue
-    variables: [cloudWaterContent]
-    tolerance: 1.0e-6
+  observers:
+  - obs space:
+      name: ssmis_f17
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/instruments/radiance/ssmis_f17_obs_2020110112_m.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-24 
+    geovals:
+      filename: Data/ufo/testinput_tier_1/instruments/radiance/ssmis_f17_geoval_2020110112_m.nc4
+    obs function:
+      name: ObsFunction/CLWRetMW_SSMIS 
+      options:
+          ch19h: 12 
+          ch19v: 13 
+          ch22v: 14 
+          ch37h: 15 
+          ch37v: 16 
+          ch91v: 17 
+          ch91h: 18 
+          varGroup: ObsValue
+      variables: [cloudWaterContent]
+      tolerance: 1.0e-6

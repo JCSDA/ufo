@@ -8,35 +8,36 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_oneprofile.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature, height]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_oneprofile_mpi_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_oneprofile_geovals.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: airTemperature
-    - name: height
-    Checks: ["Basic", "SamePDiffT", "Sign", "UnstableLayer", "Interpolation", "Hydrostatic"]
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    where:
-    - variable:
-        name: MetaData/test_id
-      is_in: 0
-  HofX: HofX
-  benchmarkFlag: 24
-  flaggedBenchmark: 69
+  observers:
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_oneprofile.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature, height]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_oneprofile_mpi_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_oneprofile_geovals.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: airTemperature
+      - name: height
+      Checks: ["Basic", "SamePDiffT", "Sign", "UnstableLayer", "Interpolation", "Hydrostatic"]
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      where:
+      - variable:
+          name: MetaData/test_id
+        is_in: 0
+    HofX: HofX
+    benchmarkFlag: 24
+    flaggedBenchmark: 69

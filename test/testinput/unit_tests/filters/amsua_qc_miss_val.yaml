@@ -4,35 +4,36 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice]
-    Cloud_Fraction: 1.0
-    SurfaceWindGeoVars: uv
-    obs options:
-      Sensor_ID: amsua_n19
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: amsua_n19
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_miss_val.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/amsua_n19_obs_2018041500_m_miss_val_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/amsua_n19_geoval_2018041500_m.nc4
-  obs filters:
-  - filter: Bounds Check
-    filter variables:
-    - name: brightnessTemperature
+  observers:
+  - obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3,CO2]
+      Clouds: [Water, Ice]
+      Cloud_Fraction: 1.0
+      SurfaceWindGeoVars: uv
+      obs options:
+        Sensor_ID: amsua_n19
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: amsua_n19
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_miss_val.nc4
+      simulated variables: [brightnessTemperature]
       channels: 1
-    minvalue:  50.0
-    maxvalue: 400.0
-  passedBenchmark: 99      # number of passed obs
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/amsua_n19_obs_2018041500_m_miss_val_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/amsua_n19_geoval_2018041500_m.nc4
+    obs filters:
+    - filter: Bounds Check
+      filter variables:
+      - name: brightnessTemperature
+        channels: 1
+      minvalue:  50.0
+      maxvalue: 400.0
+    passedBenchmark: 99      # number of passed obs

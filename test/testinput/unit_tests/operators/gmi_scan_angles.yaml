@@ -4,38 +4,39 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice]
-    Cloud_Fraction: 1.0
-    linear obs operator:
+  observers:
+  - obs operator:
+      name: CRTM
       Absorbers: [H2O,O3,CO2]
-      Clouds: [Water]
-    obs options:
-      Sensor_ID: gmi_gpm
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: GMI GPM
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/gmi_gpm_obs_2020111500.nc4
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/gmi_gpm_obs_2020111500_scan_angles_out.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-13
-  geovals:
-    filename: Data/ufo/testinput_tier_1/gmi_gpm_geoval_2020111500.nc4
-# One scan angle
-# rms ref: 218.10222468021257
-# Two scan angles (ch 1-9 & 10-13)
-  rms ref: 218.18594709373238
-  tolerance: 1.e-6
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 9.4e-3
-    tolerance AD: 1.0e-11
+      Clouds: [Water, Ice]
+      Cloud_Fraction: 1.0
+      linear obs operator:
+        Absorbers: [H2O,O3,CO2]
+        Clouds: [Water]
+      obs options:
+        Sensor_ID: gmi_gpm
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: GMI GPM
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gmi_gpm_obs_2020111500.nc4
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/gmi_gpm_obs_2020111500_scan_angles_out.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-13
+    geovals:
+      filename: Data/ufo/testinput_tier_1/gmi_gpm_geoval_2020111500.nc4
+  # One scan angle
+  # rms ref: 218.10222468021257
+  # Two scan angles (ch 1-9 & 10-13)
+    rms ref: 218.18594709373238
+    tolerance: 1.e-6
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 9.4e-3
+      tolerance AD: 1.0e-11

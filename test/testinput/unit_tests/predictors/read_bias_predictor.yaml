@@ -26,66 +26,67 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Read the bias for a hyperspectal instrument
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500.nc4
-    simulated variables: [brightnessTemperature]
-    channels: *all_channels
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/iasi_metopb_obs_2021011500_readbiadpredictor.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z.nc4
-  obs bias:
-    static bc:
-      predictors:
-      - name: read_bias
-  tolerance: 1.0e-6
+  observers:
+  - obs space:
+      name: Read the bias for a hyperspectal instrument
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500.nc4
+      simulated variables: [brightnessTemperature]
+      channels: *all_channels
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/iasi_metopb_obs_2021011500_readbiadpredictor.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z.nc4
+    obs bias:
+      static bc:
+        predictors:
+        - name: read_bias
+    tolerance: 1.0e-6
 
-- obs space:
-    name: Read the bias for a hyperspectal instrument
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500.nc4
-    simulated variables: [brightnessTemperature]
-    channels: *all_channels
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/iasi_metopb_obs_2021011500_readbiadpredictor.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z.nc4
-  obs bias:
-    static bc:
-      predictors:
-      - name: read_bias
-        group name: ObsFail
-  expectExceptionWithMessage: Attempting to read bias from ObsFail/brightnessTemperature_16 either the group or variable isn't in the ObsSpace.
+  - obs space:
+      name: Read the bias for a hyperspectal instrument
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500.nc4
+      simulated variables: [brightnessTemperature]
+      channels: *all_channels
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/iasi_metopb_obs_2021011500_readbiadpredictor.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z.nc4
+    obs bias:
+      static bc:
+        predictors:
+        - name: read_bias
+          group name: ObsFail
+    expectExceptionWithMessage: Attempting to read bias from ObsFail/brightnessTemperature_16 either the group or variable isn't in the ObsSpace.
 
-- obs space:
-    name: Read the bias from ObsValue for Aod
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/aod_obs_2018041500_m_predictors.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/aod_obs_2018041500_m_predictors_out.nc4
-    simulated variables: [aerosolOpticalDepth]
-    channels: &channels 4
-  # ObsValue/aerosolOpticalDepth (and the matching TestReference) is missing at location 0,
-  # valid at the other 99 locations, should come out missing at location 0 rather than 0
-  geovals:
-    filename: Data/ufo/testinput_tier_1/aod_geoval_2018041500_m.nc4
-  obs bias:
-    variational bc:
-      predictors:
-      - name: read_bias
-        group name: ObsValue
-  tolerance: 1.0e-6
+  - obs space:
+      name: Read the bias from ObsValue for Aod
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/aod_obs_2018041500_m_predictors.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/aod_obs_2018041500_m_predictors_out.nc4
+      simulated variables: [aerosolOpticalDepth]
+      channels: &channels 4
+    # ObsValue/aerosolOpticalDepth (and the matching TestReference) is missing at location 0,
+    # valid at the other 99 locations, should come out missing at location 0 rather than 0
+    geovals:
+      filename: Data/ufo/testinput_tier_1/aod_geoval_2018041500_m.nc4
+    obs bias:
+      variational bc:
+        predictors:
+        - name: read_bias
+          group name: ObsValue
+    tolerance: 1.0e-6

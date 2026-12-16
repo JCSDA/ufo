@@ -3,229 +3,230 @@ time window:
   end: 2030-10-01T09:00:00Z
 
 observations:
-- obs space:
-    name: Ocean Profile, Average Obs to Model Levels
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: oceanprofileaverage_testout.nc4
-    simulated variables: [salinity, waterPotentialTemperature, depthBelowWaterSurface]
-    observed variables: [salinity]
-    derived variables: [waterConservativeTemperature, waterPotentialTemperature, depthBelowWaterSurface]
-  HofX: HofX
+  observers:
+  - obs space:
+      name: Ocean Profile, Average Obs to Model Levels
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: oceanprofileaverage_testout.nc4
+      simulated variables: [salinity, waterPotentialTemperature, depthBelowWaterSurface]
+      observed variables: [salinity]
+      derived variables: [waterConservativeTemperature, waterPotentialTemperature, depthBelowWaterSurface]
+    HofX: HofX
 
-  obs post filters:
-  - filter: Create Diagnostic Flags
-    filter variables: [waterPotentialTemperature, salinity]
-    flags:
-    - name: BayBgCheckReject
-      initial value: false
-  - filter: Perform Action
-    filter variables: [waterPotentialTemperature]
-    where:
-    - variable:
-        name: GrossErrorProbability/waterPotentialTemperature
-      minvalue: 0.5 # to emulate Bayesian BG check already performed
-    action:
-      name: set
-      flag: BayBgCheckReject
-  - filter: Perform Action
-    filter variables: [salinity]
-    where:
-    - variable:
-        name: GrossErrorProbability/salinity
-      minvalue: 0.5 # to emulate Bayesian BG check already performed
-    action:
-      name: set
-      flag: BayBgCheckReject
-### Average profile obs on to model levels
-  - filter: Average Observations To Model Levels
-    where:
-    - variable:
-        name: DiagnosticFlags/BayBgCheckReject/waterPotentialTemperature
-      value: is_false
-    filter variables:
-    - name: waterPotentialTemperature
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
-    model vertical coordinate: HofX/depthBelowWaterSurface  # as if ProfileAverage already performed
-  - filter: Average Observations To Model Levels
-    where:
-    - variable:
-        name: DiagnosticFlags/BayBgCheckReject/salinity
-      value: is_false
-    filter variables:
-    - name: salinity
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
-    model vertical coordinate: HofX/depthBelowWaterSurface
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedObsValue/waterConservativeTemperature
-      type: float
-      value: 0.0
-  compareVariables:
-    - reference:
-        name: TestReference/waterPotentialTemperature
-      test:
-        name: DerivedObsValue/waterPotentialTemperature
-      relTol: 1e-8
-    - reference:
-        name: TestReference/salinity
-      test:
-        name: DerivedObsValue/salinity
-      relTol: 1e-8
-#---------------------------------------------------
-- obs space:
-    name: Ocean Profile, Average Obs to Model Levels, depth inverted
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: oceanprofileaverage_testout_minus.nc4
-    simulated variables: [salinity, waterPotentialTemperature, depthBelowWaterSurface_minus]
-    observed variables: [salinity]
-    derived variables: [waterPotentialTemperature, depthBelowWaterSurface_minus]
-  HofX: HofX
+    obs post filters:
+    - filter: Create Diagnostic Flags
+      filter variables: [waterPotentialTemperature, salinity]
+      flags:
+      - name: BayBgCheckReject
+        initial value: false
+    - filter: Perform Action
+      filter variables: [waterPotentialTemperature]
+      where:
+      - variable:
+          name: GrossErrorProbability/waterPotentialTemperature
+        minvalue: 0.5 # to emulate Bayesian BG check already performed
+      action:
+        name: set
+        flag: BayBgCheckReject
+    - filter: Perform Action
+      filter variables: [salinity]
+      where:
+      - variable:
+          name: GrossErrorProbability/salinity
+        minvalue: 0.5 # to emulate Bayesian BG check already performed
+      action:
+        name: set
+        flag: BayBgCheckReject
+  ### Average profile obs on to model levels
+    - filter: Average Observations To Model Levels
+      where:
+      - variable:
+          name: DiagnosticFlags/BayBgCheckReject/waterPotentialTemperature
+        value: is_false
+      filter variables:
+      - name: waterPotentialTemperature
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
+      model vertical coordinate: HofX/depthBelowWaterSurface  # as if ProfileAverage already performed
+    - filter: Average Observations To Model Levels
+      where:
+      - variable:
+          name: DiagnosticFlags/BayBgCheckReject/salinity
+        value: is_false
+      filter variables:
+      - name: salinity
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
+      model vertical coordinate: HofX/depthBelowWaterSurface
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedObsValue/waterConservativeTemperature
+        type: float
+        value: 0.0
+    compareVariables:
+      - reference:
+          name: TestReference/waterPotentialTemperature
+        test:
+          name: DerivedObsValue/waterPotentialTemperature
+        relTol: 1e-8
+      - reference:
+          name: TestReference/salinity
+        test:
+          name: DerivedObsValue/salinity
+        relTol: 1e-8
+  #---------------------------------------------------
+  - obs space:
+      name: Ocean Profile, Average Obs to Model Levels, depth inverted
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: oceanprofileaverage_testout_minus.nc4
+      simulated variables: [salinity, waterPotentialTemperature, depthBelowWaterSurface_minus]
+      observed variables: [salinity]
+      derived variables: [waterPotentialTemperature, depthBelowWaterSurface_minus]
+    HofX: HofX
 
-  obs post filters:
-  - filter: Create Diagnostic Flags
-    filter variables: [waterPotentialTemperature, salinity]
-    flags:
-    - name: BayBgCheckReject
-      initial value: false
-  - filter: Perform Action
-    filter variables: [waterPotentialTemperature]
-    where:
-    - variable:
-        name: GrossErrorProbability/waterPotentialTemperature
-      minvalue: 0.5 # to emulate Bayesian BG check already performed
-    action:
-      name: set
-      flag: BayBgCheckReject
-  - filter: Perform Action
-    filter variables: [salinity]
-    where:
-    - variable:
-        name: GrossErrorProbability/salinity
-      minvalue: 0.5 # to emulate Bayesian BG check already performed
-    action:
-      name: set
-      flag: BayBgCheckReject
-### Average profile obs on to model levels
-  - filter: Average Observations To Model Levels
-    where:
-    - variable:
-        name: DiagnosticFlags/BayBgCheckReject/waterPotentialTemperature
-      value: is_false
-    filter variables:
-    - name: waterPotentialTemperature
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface_minus
-    model vertical coordinate: HofX/depthBelowWaterSurface_minus  # as if ProfileAverage already performed
-  - filter: Average Observations To Model Levels
-    where:
-    - variable:
-        name: DiagnosticFlags/BayBgCheckReject/salinity
-      value: is_false
-    filter variables:
-    - name: salinity
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface_minus
-    model vertical coordinate: HofX/depthBelowWaterSurface_minus
-  compareVariables:
-    - reference:
-        name: TestReference/waterPotentialTemperature
-      test:
-        name: DerivedObsValue/waterPotentialTemperature
-      relTol: 1e-8
-    - reference:
-        name: TestReference/salinity
-      test:
-        name: DerivedObsValue/salinity
-      relTol: 1e-8
-#---------------------------------------------------
-- obs space:
-    name: Ocean Profile, ProfileAverage not performed on depth
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: oceanprofileaverage_testout_exception1.nc4
-    simulated variables: [waterPotentialTemperature, depthBelowWaterSurface]
-    observed variables: []
-    derived variables: [waterPotentialTemperature, depthBelowWaterSurface]
-  HofX: HofX
+    obs post filters:
+    - filter: Create Diagnostic Flags
+      filter variables: [waterPotentialTemperature, salinity]
+      flags:
+      - name: BayBgCheckReject
+        initial value: false
+    - filter: Perform Action
+      filter variables: [waterPotentialTemperature]
+      where:
+      - variable:
+          name: GrossErrorProbability/waterPotentialTemperature
+        minvalue: 0.5 # to emulate Bayesian BG check already performed
+      action:
+        name: set
+        flag: BayBgCheckReject
+    - filter: Perform Action
+      filter variables: [salinity]
+      where:
+      - variable:
+          name: GrossErrorProbability/salinity
+        minvalue: 0.5 # to emulate Bayesian BG check already performed
+      action:
+        name: set
+        flag: BayBgCheckReject
+  ### Average profile obs on to model levels
+    - filter: Average Observations To Model Levels
+      where:
+      - variable:
+          name: DiagnosticFlags/BayBgCheckReject/waterPotentialTemperature
+        value: is_false
+      filter variables:
+      - name: waterPotentialTemperature
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface_minus
+      model vertical coordinate: HofX/depthBelowWaterSurface_minus  # as if ProfileAverage already performed
+    - filter: Average Observations To Model Levels
+      where:
+      - variable:
+          name: DiagnosticFlags/BayBgCheckReject/salinity
+        value: is_false
+      filter variables:
+      - name: salinity
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface_minus
+      model vertical coordinate: HofX/depthBelowWaterSurface_minus
+    compareVariables:
+      - reference:
+          name: TestReference/waterPotentialTemperature
+        test:
+          name: DerivedObsValue/waterPotentialTemperature
+        relTol: 1e-8
+      - reference:
+          name: TestReference/salinity
+        test:
+          name: DerivedObsValue/salinity
+        relTol: 1e-8
+  #---------------------------------------------------
+  - obs space:
+      name: Ocean Profile, ProfileAverage not performed on depth
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: oceanprofileaverage_testout_exception1.nc4
+      simulated variables: [waterPotentialTemperature, depthBelowWaterSurface]
+      observed variables: []
+      derived variables: [waterPotentialTemperature, depthBelowWaterSurface]
+    HofX: HofX
 
-  obs post filters:
-### Average profile obs on to model levels
-  - filter: Average Observations To Model Levels
-    filter variables:
-    - name: waterPotentialTemperature
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
-    model vertical coordinate: DerivedObsValue/depthBelowWaterSurface  # has all-zero extended space
-  expectExceptionWithMessage: "when applying the ProfileAverage obsOperator"
-#---------------------------------------------------
-- obs space:
-    name: Ocean Profile, model vertical coord increasing but obs vert coord decreasing
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: oceanprofileaverage_testout_exception2.nc4
-    simulated variables: [waterPotentialTemperature, depthBelowWaterSurface_minus]
-    observed variables: []
-    derived variables: [waterPotentialTemperature, depthBelowWaterSurface_minus]
-  HofX: HofX
+    obs post filters:
+  ### Average profile obs on to model levels
+    - filter: Average Observations To Model Levels
+      filter variables:
+      - name: waterPotentialTemperature
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
+      model vertical coordinate: DerivedObsValue/depthBelowWaterSurface  # has all-zero extended space
+    expectExceptionWithMessage: "when applying the ProfileAverage obsOperator"
+  #---------------------------------------------------
+  - obs space:
+      name: Ocean Profile, model vertical coord increasing but obs vert coord decreasing
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: oceanprofileaverage_testout_exception2.nc4
+      simulated variables: [waterPotentialTemperature, depthBelowWaterSurface_minus]
+      observed variables: []
+      derived variables: [waterPotentialTemperature, depthBelowWaterSurface_minus]
+    HofX: HofX
 
-  obs post filters:
-### Average profile obs on to model levels
-  - filter: Average Observations To Model Levels
-    filter variables:
-    - name: waterPotentialTemperature
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface_minus
-    model vertical coordinate: HofX/depthBelowWaterSurface
-  expectExceptionWithMessage: "The model vertical coordinate is increasing"
-#---------------------------------------------------
-- obs space:
-    name: Ocean Profile, model vertical coord decreasing but obs vert coord increasing
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
-    # obsdataout:
-    #   engine:
-    #     type: H5File
-    #     obsfile: oceanprofileaverage_testout_exception3.nc4
-    simulated variables: [waterPotentialTemperature, depthBelowWaterSurface]
-    observed variables: []
-    derived variables: [waterPotentialTemperature, depthBelowWaterSurface]
-  HofX: HofX
+    obs post filters:
+  ### Average profile obs on to model levels
+    - filter: Average Observations To Model Levels
+      filter variables:
+      - name: waterPotentialTemperature
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface_minus
+      model vertical coordinate: HofX/depthBelowWaterSurface
+    expectExceptionWithMessage: "The model vertical coordinate is increasing"
+  #---------------------------------------------------
+  - obs space:
+      name: Ocean Profile, model vertical coord decreasing but obs vert coord increasing
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_averageobs_testdata.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime", "latitude", "longitude", "extendedObsSpace"]
+      # obsdataout:
+      #   engine:
+      #     type: H5File
+      #     obsfile: oceanprofileaverage_testout_exception3.nc4
+      simulated variables: [waterPotentialTemperature, depthBelowWaterSurface]
+      observed variables: []
+      derived variables: [waterPotentialTemperature, depthBelowWaterSurface]
+    HofX: HofX
 
-  obs post filters:
-### Average profile obs on to model levels
-  - filter: Average Observations To Model Levels
-    filter variables:
-    - name: waterPotentialTemperature
-    observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
-    model vertical coordinate: HofX/depthBelowWaterSurface_minus
-  expectExceptionWithMessage: "The model vertical coordinate is decreasing"
+    obs post filters:
+  ### Average profile obs on to model levels
+    - filter: Average Observations To Model Levels
+      filter variables:
+      - name: waterPotentialTemperature
+      observation vertical coordinate: DerivedObsValue/depthBelowWaterSurface
+      model vertical coordinate: HofX/depthBelowWaterSurface_minus
+    expectExceptionWithMessage: "The model vertical coordinate is decreasing"

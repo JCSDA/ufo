@@ -5,91 +5,93 @@ time window:
 
 # Test Thompson microphysics reflectivity operator with variational method (option 108)
 observations:
-- obs operator:
-    name: DirectZDA
-    microphysics option: Thompson
-    use variational method: true
-    vertical coordinate: geopotential_height
-    var_rain_mixing_ratio: mixing_ratio_of_rain
-    var_snow_mixing_ratio: mixing_ratio_of_snow
-    var_graupel_mixing_ratio: mixing_ratio_of_graupel
-    var_rain_number_concentration: rain_number_concentration
-    #observation alias file: obsop_name_map.yaml
+  observers:
+  - obs operator:
+      name: DirectZDA
+      microphysics option: Thompson
+      use variational method: true
+      vertical coordinate: geopotential_height
+      var_rain_mixing_ratio: mixing_ratio_of_rain
+      var_snow_mixing_ratio: mixing_ratio_of_snow
+      var_graupel_mixing_ratio: mixing_ratio_of_graupel
+      var_rain_number_concentration: rain_number_concentration
+      #observation alias file: obsop_name_map.yaml
 
-  obs space:
-    name: Radar_Reflectivity
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/obs_radar_oucaps_2023033120.nc
-    obsdataout:
-      engine:
-        type: H5File
-        obsfile: hofx_radar_thompson_var_oucaps.nc
-    simulated variables: [reflectivity]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_radar_oucaps_2023033120.nc
-  vector ref: Reference_TM_VarOP
-  tolerance: 1.e-6
-  linear obs operator test:
-    coef TL: 1.e-6
-    iterations TL: 3
-    tolerance TL: 1.0e-9
-    tolerance AD: 1.0e-9
+    obs space:
+      name: Radar_Reflectivity
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/obs_radar_oucaps_2023033120.nc
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: hofx_radar_thompson_var_oucaps.nc
+      simulated variables: [reflectivity]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_radar_oucaps_2023033120.nc
+    vector ref: Reference_TM_VarOP
+    tolerance: 1.e-6
+    linear obs operator test:
+      coef TL: 1.e-6
+      iterations TL: 3
+      tolerance TL: 1.0e-9
+      tolerance AD: 1.0e-9
 
-# Now test the option of disabling variational method (option 109)
-- obs operator:
-    name: DirectZDA
-    microphysics option: Thompson
-    use variational method: False
-    vertical coordinate: geopotential_height
-    var_rain_mixing_ratio: mixing_ratio_of_rain
-    var_snow_mixing_ratio: mixing_ratio_of_snow
-    var_graupel_mixing_ratio: mixing_ratio_of_graupel
-    var_rain_number_concentration: rain_number_concentration
-    observation alias file: obsop_name_map.yaml
+  # Now test the option of disabling variational method (option 109)
+  - obs operator:
+      name: DirectZDA
+      microphysics option: Thompson
+      use variational method: False
+      vertical coordinate: geopotential_height
+      var_rain_mixing_ratio: mixing_ratio_of_rain
+      var_snow_mixing_ratio: mixing_ratio_of_snow
+      var_graupel_mixing_ratio: mixing_ratio_of_graupel
+      var_rain_number_concentration: rain_number_concentration
+      observation alias file: obsop_name_map.yaml
 
-  obs space:
-    name: Radar_Reflectivity2
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/obs_radar_oucaps_2023033120.nc
-    obsdataout:
-      engine:
-        type: H5File
-        obsfile: hofx_radar_thompson_enkf_oucaps.nc
-    simulated variables: [reflectivity]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_radar_oucaps_2023033120.nc
-  vector ref: Reference_TM_EnKFOP
-  tolerance: 1.e-6
+    obs space:
+      name: Radar_Reflectivity2
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/obs_radar_oucaps_2023033120.nc
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: hofx_radar_thompson_enkf_oucaps.nc
+      simulated variables: [reflectivity]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_radar_oucaps_2023033120.nc
+    vector ref: Reference_TM_EnKFOP
+    tolerance: 1.e-6
 
 
 # Test GFDL microphysics reflectivity operator
 observations:
-- obs operator:
-    name: DirectZDA
-    #microphysics option: Thompson
-    microphysics option: GFDL
-    use variational method: false
-    vertical coordinate: geopotential_height
-    var_rain_mixing_ratio: mixing_ratio_of_rain
-    var_snow_mixing_ratio: mixing_ratio_of_snow
-    var_graupel_mixing_ratio: mixing_ratio_of_graupel
-  obs space:
-    name: Radar_Reflectivity3
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/obs_radar_oucaps_2023033120.nc
-    #obsdataout:
-    #  engine:
-    #    type: H5File
-    #    obsfile: hofx-mpas.mrms_reflectivity.202202160000.nc
-    simulated variables: [reflectivity]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_radar_oucaps_2023033120.nc
-  vector ref: Reference_GFDL
-  tolerance: 1.e-6
+  observers:
+  - obs operator:
+      name: DirectZDA
+      #microphysics option: Thompson
+      microphysics option: GFDL
+      use variational method: false
+      vertical coordinate: geopotential_height
+      var_rain_mixing_ratio: mixing_ratio_of_rain
+      var_snow_mixing_ratio: mixing_ratio_of_snow
+      var_graupel_mixing_ratio: mixing_ratio_of_graupel
+    obs space:
+      name: Radar_Reflectivity3
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/obs_radar_oucaps_2023033120.nc
+      #obsdataout:
+      #  engine:
+      #    type: H5File
+      #    obsfile: hofx-mpas.mrms_reflectivity.202202160000.nc
+      simulated variables: [reflectivity]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_radar_oucaps_2023033120.nc
+    vector ref: Reference_GFDL
+    tolerance: 1.e-6
 

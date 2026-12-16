@@ -4,39 +4,40 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Surface
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_obs_20210521T1200Z.nc4
-    simulated variables: [windEastwardAt10M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_geovals_20210521T1200Z.nc4
+  observers:
+  - obs space:
+      name: Surface
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_obs_20210521T1200Z.nc4
+      simulated variables: [windEastwardAt10M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_geovals_20210521T1200Z.nc4
 
-  obs function:
-    name: ObsFunction/ModelHeightAdjustedEastwardWind
-    options:
-      elevation:
-        name: MetaData/stationElevation
-    variables: [windEastwardAt10M]
-    tolerance: 1.0e-6
+    obs function:
+      name: ObsFunction/ModelHeightAdjustedEastwardWind
+      options:
+        elevation:
+          name: MetaData/stationElevation
+      variables: [windEastwardAt10M]
+      tolerance: 1.0e-6
 
-- obs space:
-    name: Surface
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_obs_20210521T1200Z.nc4
-    simulated variables: [windNorthwardAt10M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_geovals_20210521T1200Z.nc4
+  - obs space:
+      name: Surface
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_obs_20210521T1200Z.nc4
+      simulated variables: [windNorthwardAt10M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_geovals_20210521T1200Z.nc4
 
-  obs function:
-    name: ObsFunction/ModelHeightAdjustedNorthwardWind
-    options:
-      elevation:
-        name: MetaData/stationElevation
-    variables: [windNorthwardAt10M]
-    tolerance: 1.0e-6
+    obs function:
+      name: ObsFunction/ModelHeightAdjustedNorthwardWind
+      options:
+        elevation:
+          name: MetaData/stationElevation
+      variables: [windNorthwardAt10M]
+      tolerance: 1.0e-6
 

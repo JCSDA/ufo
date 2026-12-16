@@ -3,28 +3,29 @@ time window:
   end: 2019-12-30T03:00:00Z
 
 observations:
-- obs space:
-    name: atms_n20
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/atms_n20_obs_20191230T0000_rttov.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 16, 17
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/atms_n20_obs_20191230T0000_rttov_BennartzScatIndex_out.nc4
-  obs function:
-    name: ObsFunction/BennartzScatIndex
-    options:
-      channel_89ghz: 16
-      channel_150ghz: 17
-      bennartz_coeff_1: 0.158   # example coeffients over land
-      bennartz_coeff_2: 0.0163
-      apply_bias: ObsBias
-    variables: [bennartz_scattering_index]
-    tolerance: 1.0e-7
+  observers:
+  - obs space:
+      name: atms_n20
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/atms_n20_obs_20191230T0000_rttov.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 16, 17
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/atms_n20_obs_20191230T0000_rttov_BennartzScatIndex_out.nc4
+    obs function:
+      name: ObsFunction/BennartzScatIndex
+      options:
+        channel_89ghz: 16
+        channel_150ghz: 17
+        bennartz_coeff_1: 0.158   # example coeffients over land
+        bennartz_coeff_2: 0.0163
+        apply_bias: ObsBias
+      variables: [bennartz_scattering_index]
+      tolerance: 1.0e-7
 
 
 

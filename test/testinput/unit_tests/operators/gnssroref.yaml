@@ -4,24 +4,25 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-   name: GnssroRefNCEP
-  obs space:
-   name: GnssroRef
-   obsdatain:
-     engine:
-       type: H5File
-       obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_s.nc4
-   simulated variables: [atmosphericRefractivity]
-#  obsdataout:
-#    engine:
-#      type: H5File
-#      obsfile: Data/gnssro_obs_2018041500_s_refncep_opr_out.nc4
-  geovals:
-   filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_s.nc4
-  rms ref: 128.48111309077711
-  tolerance: 1.0e-13
-  linear obs operator test:
-    coef TL:  1.0e-6
-    tolerance TL: 1.0e-4
-    tolerance AD: 1.0e-13
+  observers:
+  - obs operator:
+     name: GnssroRefNCEP
+    obs space:
+     name: GnssroRef
+     obsdatain:
+       engine:
+         type: H5File
+         obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_s.nc4
+     simulated variables: [atmosphericRefractivity]
+  #  obsdataout:
+  #    engine:
+  #      type: H5File
+  #      obsfile: Data/gnssro_obs_2018041500_s_refncep_opr_out.nc4
+    geovals:
+     filename: Data/ufo/testinput_tier_1/gnssro_geoval_2018041500_s.nc4
+    rms ref: 128.48111309077711
+    tolerance: 1.0e-13
+    linear obs operator test:
+      coef TL:  1.0e-6
+      tolerance TL: 1.0e-4
+      tolerance AD: 1.0e-13

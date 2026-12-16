@@ -3,57 +3,58 @@ time window:
   end: 2030-01-01T00:00:00Z
 
 observations:
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s_interpolate_data_from_file_predictors.nc4
-    simulated variables: [airTemperature, windEastward, windNorthward, specificHumidity]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_s_interpolate_data_from_file_predictors_out.nc4
-  obs bias:
-    static bc:
-      predictors:
-      - name: interpolate_data_from_file
-        corrected variables:
-        - name: airTemperature
-          file: Data/ufo/testinput_tier_1/bias_interpolation_air_temperature.nc4
-          interpolation:
-          - name: MetaData/stationIdentification
-            method: exact
-        - name: specificHumidity
-          file: Data/ufo/testinput_tier_1/bias_interpolation_specific_humidity.nc4
-          interpolation:
-          - name: MetaData/stationIdentification
-            method: exact
-  tolerance: 1.0e-16
-- obs space:
-    name: Satellite
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/mhs_metop-b_obs_2018041500_m_interpolate_date_from_file_predictors.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 2-4
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/mhs_metop-b_obs_2018041500_m_interpolate_date_from_file_predictors_out.nc4
-  obs bias:
-    static bc:
-      predictors:
-      - name: interpolate_data_from_file
-        corrected variables:
-        - name: brightnessTemperature
-          channels: *channels
-          file: Data/ufo/testinput_tier_1/bias_interpolation_brightness_temperature.nc4
-          interpolation:
-          - name: MetaData/sensorScanPosition
-            method: nearest  # In practice, 'exact' would probably be used. 'nearest' is used
-                             # here to reduce the size of the NetCDF file used by this test.
-                             # The predictor's output will depend on the scan position and also (because the
-                             # 'channels' option is set) on the channel number
-  tolerance: 1.0e-16
+  observers:
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s_interpolate_data_from_file_predictors.nc4
+      simulated variables: [airTemperature, windEastward, windNorthward, specificHumidity]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_s_interpolate_data_from_file_predictors_out.nc4
+    obs bias:
+      static bc:
+        predictors:
+        - name: interpolate_data_from_file
+          corrected variables:
+          - name: airTemperature
+            file: Data/ufo/testinput_tier_1/bias_interpolation_air_temperature.nc4
+            interpolation:
+            - name: MetaData/stationIdentification
+              method: exact
+          - name: specificHumidity
+            file: Data/ufo/testinput_tier_1/bias_interpolation_specific_humidity.nc4
+            interpolation:
+            - name: MetaData/stationIdentification
+              method: exact
+    tolerance: 1.0e-16
+  - obs space:
+      name: Satellite
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/mhs_metop-b_obs_2018041500_m_interpolate_date_from_file_predictors.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 2-4
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/mhs_metop-b_obs_2018041500_m_interpolate_date_from_file_predictors_out.nc4
+    obs bias:
+      static bc:
+        predictors:
+        - name: interpolate_data_from_file
+          corrected variables:
+          - name: brightnessTemperature
+            channels: *channels
+            file: Data/ufo/testinput_tier_1/bias_interpolation_brightness_temperature.nc4
+            interpolation:
+            - name: MetaData/sensorScanPosition
+              method: nearest  # In practice, 'exact' would probably be used. 'nearest' is used
+                               # here to reduce the size of the NetCDF file used by this test.
+                               # The predictor's output will depend on the scan position and also (because the
+                               # 'channels' option is set) on the channel number
+    tolerance: 1.0e-16

@@ -4,37 +4,38 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: ExtinctionCoefficientProfileCRTM
-    Absorbers: [H2O,O3]
-    obs options:
-      Sensor_ID: v.caliop
-      EndianType: little_endian
-      CoefficientPath: Data/
-      SpcCoeff_Format: netCDF
-      TauCoeff_Format: netCDF
-      AerosolCoeff_File: AerosolCoeff.GOCART-GEOS5.nc4
-      AerosolCoeff_Format: netCDF
-      AerosolOption: aerosols_gocart_gefs
-      model units coeff: 1e9
-  obs space:
-    name: caliop_extcoeffprof
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/caliop_l2_extcoeff_obs_20190722_0217.nc4
-      obsgrouping:
-        group variables: ["sequenceNumber"]
-    simulated variables: [extinctionCoefficient]
-    channels: 1-2
-    #obsdataout:
-    #  engine:
-    #    type: H5File
-    #    obsfile: Data/ufo/hofx.caliop_l2_APro.20190722_0217.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/caliop_l2_extcoeff_geovals_20190722_0217.nc4
-  vector ref: TestReference
-  tolerance: 1.0e-3
+  observers:
+  - obs operator:
+      name: ExtinctionCoefficientProfileCRTM
+      Absorbers: [H2O,O3]
+      obs options:
+        Sensor_ID: v.caliop
+        EndianType: little_endian
+        CoefficientPath: Data/
+        SpcCoeff_Format: netCDF
+        TauCoeff_Format: netCDF
+        AerosolCoeff_File: AerosolCoeff.GOCART-GEOS5.nc4
+        AerosolCoeff_Format: netCDF
+        AerosolOption: aerosols_gocart_gefs
+        model units coeff: 1e9
+    obs space:
+      name: caliop_extcoeffprof
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/caliop_l2_extcoeff_obs_20190722_0217.nc4
+        obsgrouping:
+          group variables: ["sequenceNumber"]
+      simulated variables: [extinctionCoefficient]
+      channels: 1-2
+      #obsdataout:
+      #  engine:
+      #    type: H5File
+      #    obsfile: Data/ufo/hofx.caliop_l2_APro.20190722_0217.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/caliop_l2_extcoeff_geovals_20190722_0217.nc4
+    vector ref: TestReference
+    tolerance: 1.0e-3
   #linear obs operator test:
   #  coef TL: 1.0e-3
   #  tolerance TL: 1.0e-5

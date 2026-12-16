@@ -4,63 +4,64 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: ATOVS
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/obs_atovs_lwpguess_20210701T1200Z.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: &outfile Data/atovs_lwpfirstguess_20210701T1200Z_out.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &all_channels 1-20
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_atovs_lwpguess_20210701T1200Z.nc4
-  obs prior filters:
-#---------------------------------------------------
-#set surface type
-#---------------------------------------------------
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/surfaceQualifier
-      type: int
-      function:
-        name: ObsFunction/SetSurfaceType
-        options:
-          UseReportSurface: false
-#---------------------------------------------------
-# calculate first guess lwp
-#---------------------------------------------------
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/lwp_back
-      type: float
-      function:
-        name: ObsFunction/LiquidWaterPathGuess
-#---------------------------------------------------------------
-# test on max lwp over land
-#---------------------------------------------------------------
-  - filter: Bounds Check
-    where:
-    - variable:
-        name: MetaData/surfaceQualifier
-      is_in: 0
-    filter variables:
-    - name: brightnessTemperature
-      channels: 1-5
-    test variables:
-    - name: MetaData/lwp_back
-    maxvalue: 0.05
-    minvalue: 0.0
-  passedBenchmark: 37605
-#---------------------------------------------------------------
-# check first guess lwp with reference values
-#---------------------------------------------------------------
-  compareVariables:
-    - reference:
-        name: TestReference/lwp_back
-      test:
-        name: MetaData/lwp_back
-      absTol: 1.0e-6
+  observers:
+  - obs space:
+      name: ATOVS
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/obs_atovs_lwpguess_20210701T1200Z.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: &outfile Data/atovs_lwpfirstguess_20210701T1200Z_out.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &all_channels 1-20
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_atovs_lwpguess_20210701T1200Z.nc4
+    obs prior filters:
+  #---------------------------------------------------
+  #set surface type
+  #---------------------------------------------------
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/surfaceQualifier
+        type: int
+        function:
+          name: ObsFunction/SetSurfaceType
+          options:
+            UseReportSurface: false
+  #---------------------------------------------------
+  # calculate first guess lwp
+  #---------------------------------------------------
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/lwp_back
+        type: float
+        function:
+          name: ObsFunction/LiquidWaterPathGuess
+  #---------------------------------------------------------------
+  # test on max lwp over land
+  #---------------------------------------------------------------
+    - filter: Bounds Check
+      where:
+      - variable:
+          name: MetaData/surfaceQualifier
+        is_in: 0
+      filter variables:
+      - name: brightnessTemperature
+        channels: 1-5
+      test variables:
+      - name: MetaData/lwp_back
+      maxvalue: 0.05
+      minvalue: 0.0
+    passedBenchmark: 37605
+  #---------------------------------------------------------------
+  # check first guess lwp with reference values
+  #---------------------------------------------------------------
+    compareVariables:
+      - reference:
+          name: TestReference/lwp_back
+        test:
+          name: MetaData/lwp_back
+        absTol: 1.0e-6

@@ -3,26 +3,27 @@ time window:
   end: 2018-04-15T03:00:00Z
 
 observations:
-- obs space:
-    name: TestObsError
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small.nc
-    simulated variables: [windEastward]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sfc_obs_2018041500_metars_small_obserr_stepwiselinear_out.nc
-  obs function:
-    name: ObsFunction/ObsErrorModelStepwiseLinear
-    options:
-      xvar:
-        name: ObsValue/stationPressure
-      xvals: [100000, 95000, 80000, 65000, 60000, 55000, 50000, 45000, 40000, 35000, 30000, 25000, 20000, 15000, 10000]   #Pressure (Pa)
-      errors: [1.4, 1.5, 1.6, 1.8, 1.9, 2.0, 2.1, 2.3, 2.6, 2.8, 3.0, 3.2, 2.7, 2.4, 2.1]
-    variables: [eastward_wind_obserr]
-    tolerance: 1.e-6
+  observers:
+  - obs space:
+      name: TestObsError
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_metars_small.nc
+      simulated variables: [windEastward]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sfc_obs_2018041500_metars_small_obserr_stepwiselinear_out.nc
+    obs function:
+      name: ObsFunction/ObsErrorModelStepwiseLinear
+      options:
+        xvar:
+          name: ObsValue/stationPressure
+        xvals: [100000, 95000, 80000, 65000, 60000, 55000, 50000, 45000, 40000, 35000, 30000, 25000, 20000, 15000, 10000]   #Pressure (Pa)
+        errors: [1.4, 1.5, 1.6, 1.8, 1.9, 2.0, 2.1, 2.3, 2.6, 2.8, 3.0, 3.2, 2.7, 2.4, 2.1]
+      variables: [eastward_wind_obserr]
+      tolerance: 1.e-6
 
 #- obs space:
 #    name: TestObsError

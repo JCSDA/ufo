@@ -3,22 +3,23 @@ time window:
   end: 2018-04-15T03:00:00Z
 
 observations:
-- obs space:
-    name: windDirAngleDiff
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_2018041500_m.nc4
-    simulated variables: [windEastward, windNorthward]
-  obs filters:
-# If obs minus model difference of wind direction is more than 50 degrees, reject obs.
-  - filter: Bounds Check
-    filter variables:
-    - name: windEastward
-    - name: windNorthward
-    test variables:
-    - name: ObsFunction/WindDirAngleDiff
-      options:
-        test_hofx: GsiHofX
-    maxvalue: 50.0
-  passedBenchmark: 136     # 25 obs missing, 7 rejected by filter, leaving 68x2.
+  observers:
+  - obs space:
+      name: windDirAngleDiff
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_2018041500_m.nc4
+      simulated variables: [windEastward, windNorthward]
+    obs filters:
+  # If obs minus model difference of wind direction is more than 50 degrees, reject obs.
+    - filter: Bounds Check
+      filter variables:
+      - name: windEastward
+      - name: windNorthward
+      test variables:
+      - name: ObsFunction/WindDirAngleDiff
+        options:
+          test_hofx: GsiHofX
+      maxvalue: 50.0
+    passedBenchmark: 136     # 25 obs missing, 7 rejected by filter, leaving 68x2.

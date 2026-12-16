@@ -3,214 +3,215 @@ time window:
   end: 2030-01-01T00:01:00Z
 
 observations:
-- obs space:
-    name: Ocean Profile
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/ocean_vertical_stability_testdata.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification", "dateTime", "latitude", "longitude" ]
-    obsdataout:
-      engine:
-        type: H5File
-        obsfile: Data/oceanverticalstability_testout.nc4
-    simulated variables: [waterTemperature, salinity, waterPressure, depthBelowWaterSurface]
-    observed variables: [waterTemperature, salinity]
-    derived variables: [waterPressure, depthBelowWaterSurface]
-  obs pre filters:
-### get pressure from depth
-  - filter: Variable Transforms
-    Transform: OceanDepthToPressure
-    ocean depth variable: depthBelowWaterSurface
-    ocean depth group: DerivedObsValue
-### ocean depth will be the filter variable associated with density inversion flags
-  - filter: Create Diagnostic Flags
-    filter variables:
-      - name: DerivedObsValue/depthBelowWaterSurface
-    flags:
-    - name: DensitySpike
-      initial value: false
-    - name: DensityStep
-      initial value: false
-    - name: SuperadiabatCheckRejection
-      initial value: false
-###
-  - filter: Ocean Vertical Stability Check
-    where:
-    - variable:
-        name: ObsValue/waterTemperature
-      value: is_valid
-    filter variables:
-      - name: DerivedObsValue/depthBelowWaterSurface  # density spikes/steps --> flag d
-    variables:
-      temperature: ObsValue/waterTemperature
-      salinity: ObsValue/salinity
-      pressure: DerivedObsValue/waterPressure
-    count spikes: true
-    count steps: true
-    nominal tolerance: -0.05
-    threshold: 0.25
-    actions:
-    - name: set
-      flag: SuperadiabatCheckRejection
-    - name: reject
-### where there are any density inversions, reject temperature only:
-  - filter: Perform Action
-    filter variables:
-      - name: ObsValue/waterTemperature
-    where:
-    - variable:
-        name: DiagnosticFlags/SuperadiabatCheckRejection/depthBelowWaterSurface
-      value: is_true
-    action:
-      name: reject
-### where density spikes, reject all vars (temperature and salinity):
-  - filter: Perform Action
-    filter variables:
-      - name: ObsValue/waterTemperature
-      - name: ObsValue/salinity
-    where:
-    - variable:
-        name: DiagnosticFlags/DensitySpike/depthBelowWaterSurface
-      value: is_true
-    action:
-      name: reject
-# create derived metadata counting levels:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/number_of_levels
-      type: int
-      function:
-        name: IntObsFunction/ProfileLevelCount
-        options:
-          where:
-            - variable:
-                name: ObsValue/waterTemperature
-              value: is_valid
-# create derived metadata counting spikes and steps:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/ocean_density_inversions
-      type: int
-      function:
-        name: IntObsFunction/ProfileLevelCount
-        options:
-          where:
-            - variable:
-                name: DiagnosticFlags/DensitySpike/depthBelowWaterSurface
-              value: is_true
-            - variable:
-                name: DiagnosticFlags/DensityStep/depthBelowWaterSurface
-              value: is_true
-          where operator: or
-# whole profile is rejected if spikes+steps >= numlev/4, so compute
-#  4*( sum spikes+steps ) minus numlev
-#  in order to check it against 0:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/ocean_density_rejections
-      type: int
-      function:
-        name: IntObsFunction/LinearCombination
-        options:
-          variables: [DerivedMetaData/ocean_density_inversions, DerivedMetaData/number_of_levels]
-          coefs: [4, -1]
-# reject whole profile if spikes+steps >= numlev/4 AND >= 2:
-  - filter: Perform Action
-    filter variables:
-      - name: ObsValue/waterTemperature
-      - name: ObsValue/salinity
-    where:
-    - variable:
-        name: DerivedMetaData/ocean_density_rejections
-      minvalue: 0
-    - variable:
-        name: DerivedMetaData/ocean_density_inversions
-      minvalue: 2
-    where operator: and
-    action:
-      name: reject
-  flaggedObservationsBenchmark:
-    - 11
-    - 12
-    - 13
-    - 14
-    - 15
-    - 406
-    - 407
-    - 408
-    - 409
-    - 410
-    - 411
-    - 412
-    - 413
-    - 1124
-    - 1125
-    - 1180
-    - 1203
-    - 1204
-    - 1205
-    - 1206
-    - 1207
-    - 1208
-    - 1209
-    - 1210
-    - 1211
-    - 1212
-    - 1213
-    - 1214
-    - 1215
-    - 1216
-    - 1217
-    - 1218
-    - 1219
-    - 2004
-    - 2005
-    - 2006
-    - 2007
-    - 2008
-    - 2009
-    - 2010
-    - 2011
-    - 2012
-    - 2013
-    - 2014
-    - 2015
-    - 2016
-    - 2017
-    - 2018
-    - 2019
-    - 2020
-    - 2021
-    - 2022
-    - 2023
-    - 2473
-    - 2474
-    - 2489
-    - 2490
-    - 2491
-    - 2492
-    - 2493
-    - 2494
-    - 2495
-    - 2496
-    - 2497
-    - 2498
-    - 2499
-    - 2500
-    - 2501
-    - 2502
-    - 2503
-    - 2504
-    - 2505
-    - 2506
-    - 2507
-    - 2508
-    - 2509
-    - 2510
-  benchmarkFlag: 21 # track, i.e. density spike/step reject
-  passedBenchmark: 1638   # temp: 378 (profile 2: 1 spike and 1 step out of 381)
+  observers:
+  - obs space:
+      name: Ocean Profile
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/ocean_vertical_stability_testdata.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification", "dateTime", "latitude", "longitude" ]
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/oceanverticalstability_testout.nc4
+      simulated variables: [waterTemperature, salinity, waterPressure, depthBelowWaterSurface]
+      observed variables: [waterTemperature, salinity]
+      derived variables: [waterPressure, depthBelowWaterSurface]
+    obs pre filters:
+  ### get pressure from depth
+    - filter: Variable Transforms
+      Transform: OceanDepthToPressure
+      ocean depth variable: depthBelowWaterSurface
+      ocean depth group: DerivedObsValue
+  ### ocean depth will be the filter variable associated with density inversion flags
+    - filter: Create Diagnostic Flags
+      filter variables:
+        - name: DerivedObsValue/depthBelowWaterSurface
+      flags:
+      - name: DensitySpike
+        initial value: false
+      - name: DensityStep
+        initial value: false
+      - name: SuperadiabatCheckRejection
+        initial value: false
+  ###
+    - filter: Ocean Vertical Stability Check
+      where:
+      - variable:
+          name: ObsValue/waterTemperature
+        value: is_valid
+      filter variables:
+        - name: DerivedObsValue/depthBelowWaterSurface  # density spikes/steps --> flag d
+      variables:
+        temperature: ObsValue/waterTemperature
+        salinity: ObsValue/salinity
+        pressure: DerivedObsValue/waterPressure
+      count spikes: true
+      count steps: true
+      nominal tolerance: -0.05
+      threshold: 0.25
+      actions:
+      - name: set
+        flag: SuperadiabatCheckRejection
+      - name: reject
+  ### where there are any density inversions, reject temperature only:
+    - filter: Perform Action
+      filter variables:
+        - name: ObsValue/waterTemperature
+      where:
+      - variable:
+          name: DiagnosticFlags/SuperadiabatCheckRejection/depthBelowWaterSurface
+        value: is_true
+      action:
+        name: reject
+  ### where density spikes, reject all vars (temperature and salinity):
+    - filter: Perform Action
+      filter variables:
+        - name: ObsValue/waterTemperature
+        - name: ObsValue/salinity
+      where:
+      - variable:
+          name: DiagnosticFlags/DensitySpike/depthBelowWaterSurface
+        value: is_true
+      action:
+        name: reject
+  # create derived metadata counting levels:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/number_of_levels
+        type: int
+        function:
+          name: IntObsFunction/ProfileLevelCount
+          options:
+            where:
+              - variable:
+                  name: ObsValue/waterTemperature
+                value: is_valid
+  # create derived metadata counting spikes and steps:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/ocean_density_inversions
+        type: int
+        function:
+          name: IntObsFunction/ProfileLevelCount
+          options:
+            where:
+              - variable:
+                  name: DiagnosticFlags/DensitySpike/depthBelowWaterSurface
+                value: is_true
+              - variable:
+                  name: DiagnosticFlags/DensityStep/depthBelowWaterSurface
+                value: is_true
+            where operator: or
+  # whole profile is rejected if spikes+steps >= numlev/4, so compute
+  #  4*( sum spikes+steps ) minus numlev
+  #  in order to check it against 0:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/ocean_density_rejections
+        type: int
+        function:
+          name: IntObsFunction/LinearCombination
+          options:
+            variables: [DerivedMetaData/ocean_density_inversions, DerivedMetaData/number_of_levels]
+            coefs: [4, -1]
+  # reject whole profile if spikes+steps >= numlev/4 AND >= 2:
+    - filter: Perform Action
+      filter variables:
+        - name: ObsValue/waterTemperature
+        - name: ObsValue/salinity
+      where:
+      - variable:
+          name: DerivedMetaData/ocean_density_rejections
+        minvalue: 0
+      - variable:
+          name: DerivedMetaData/ocean_density_inversions
+        minvalue: 2
+      where operator: and
+      action:
+        name: reject
+    flaggedObservationsBenchmark:
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 406
+      - 407
+      - 408
+      - 409
+      - 410
+      - 411
+      - 412
+      - 413
+      - 1124
+      - 1125
+      - 1180
+      - 1203
+      - 1204
+      - 1205
+      - 1206
+      - 1207
+      - 1208
+      - 1209
+      - 1210
+      - 1211
+      - 1212
+      - 1213
+      - 1214
+      - 1215
+      - 1216
+      - 1217
+      - 1218
+      - 1219
+      - 2004
+      - 2005
+      - 2006
+      - 2007
+      - 2008
+      - 2009
+      - 2010
+      - 2011
+      - 2012
+      - 2013
+      - 2014
+      - 2015
+      - 2016
+      - 2017
+      - 2018
+      - 2019
+      - 2020
+      - 2021
+      - 2022
+      - 2023
+      - 2473
+      - 2474
+      - 2489
+      - 2490
+      - 2491
+      - 2492
+      - 2493
+      - 2494
+      - 2495
+      - 2496
+      - 2497
+      - 2498
+      - 2499
+      - 2500
+      - 2501
+      - 2502
+      - 2503
+      - 2504
+      - 2505
+      - 2506
+      - 2507
+      - 2508
+      - 2509
+      - 2510
+    benchmarkFlag: 21 # track, i.e. density spike/step reject
+    passedBenchmark: 1638   # temp: 378 (profile 2: 1 spike and 1 step out of 381)
                           #      + 23 (profile 4: no inversions out of 23)
                           #     + 100 (profile 6: 0 spikes and 24 steps out of 124) +
                           # sal.: 380 (profile 2: 1 spike out of 381)

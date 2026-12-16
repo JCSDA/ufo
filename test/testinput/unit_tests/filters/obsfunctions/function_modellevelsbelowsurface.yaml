@@ -14,28 +14,29 @@ time window:
   bound to include: begin
 
 observations:
-- obs space:
-    name: Model levels below surface
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/model_levels_below_surface_obs.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/model_levels_below_surface_geovals.nc
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/modelLevelsBelowSurface
-      type: float
-      function:
-        name: ObsFunction/ModelLevelsBelowSurface
-        options:
-          observation pressure:
-            name: MetaData/pressure
-  compareVariables:
-  - test:
-      name: DerivedMetaData/modelLevelsBelowSurface
-    reference:
-      name: TestReference/modelLevelsBelowSurface
-    absTol: 1.0e-5
+  observers:
+  - obs space:
+      name: Model levels below surface
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/model_levels_below_surface_obs.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/model_levels_below_surface_geovals.nc
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/modelLevelsBelowSurface
+        type: float
+        function:
+          name: ObsFunction/ModelLevelsBelowSurface
+          options:
+            observation pressure:
+              name: MetaData/pressure
+    compareVariables:
+    - test:
+        name: DerivedMetaData/modelLevelsBelowSurface
+      reference:
+        name: TestReference/modelLevelsBelowSurface
+      absTol: 1.0e-5

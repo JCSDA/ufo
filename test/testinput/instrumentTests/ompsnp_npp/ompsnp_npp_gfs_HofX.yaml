@@ -4,27 +4,28 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: OzoneLayer
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/instruments/conventional/ompsnp_npp_obs_2020121500.nc
-      obsgrouping:
-        group variables: ["latitude"]
-        sort variable: "pressure"
-        sort order: "ascending"
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/ompsnp_npp_hofx_2020121500.nc
-    simulated variables: [ozoneTotal]
-  obs operator:
-    name: AtmVertInterpLay
-    geovals: [mole_fraction_of_ozone_in_air]
-    coefficients: [0.007886131] # convert from ppmv to DU
-    nlevels: [22]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/instruments/conventional/ompsnp_npp_geoval_2020121500.nc
-  vector ref: GsiHofX
-  tolerance: 1.0e-5
+  observers:
+  - obs space:
+      name: OzoneLayer
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/instruments/conventional/ompsnp_npp_obs_2020121500.nc
+        obsgrouping:
+          group variables: ["latitude"]
+          sort variable: "pressure"
+          sort order: "ascending"
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/ompsnp_npp_hofx_2020121500.nc
+      simulated variables: [ozoneTotal]
+    obs operator:
+      name: AtmVertInterpLay
+      geovals: [mole_fraction_of_ozone_in_air]
+      coefficients: [0.007886131] # convert from ppmv to DU
+      nlevels: [22]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/instruments/conventional/ompsnp_npp_geoval_2020121500.nc
+    vector ref: GsiHofX
+    tolerance: 1.0e-5

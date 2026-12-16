@@ -3,114 +3,115 @@ time window:
   end: 2018-06-19T03:00:00Z
 
 observations:
-- obs space:
-    name: Relative humidity calculation, surface variables
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_surface.nc4
-      obsgrouping:
-        group variables: ["stationIdentification"]
-        sort variable: "dateTime"
-        sort order: "descending"
-    simulated variables: [dewPointTemperatureAt2M, airTemperatureAt2M, surfacePressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: RelativeHumidity
-    Method: UKMO
-    observation relative humidity units: percentage
-    AllowSuperSaturation: true
-    pressure at 2m variable: "surfacePressure"
-    temperature at 2m variable: "airTemperatureAt2M"
-    relative humidity at 2m variable: "relativeHumidityAt2M"
-    dew point temperature at 2m variable: "dewPointTemperatureAt2M"
-  compareVariables:
-    - reference:
-        name: TestReference/relativeHumidity
-      test:
-        name: DerivedObsValue/relativeHumidityAt2M
-      relTol: 1.0e-5
-- obs space:
-    name: Relative humidity calculation, upper-air variables
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_upperair.nc4
-      obsgrouping:
-        group variables: ["stationIdentification"]
-        sort variable: "dateTime"
-        sort order: "descending"
-    simulated variables: [dewPointTemperature, airTemperature]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: RelativeHumidity
-    Method: UKMO
-    observation relative humidity units: percentage
-    AllowSuperSaturation: true
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    dew point temperature variable: "dewPointTemperature"
-  compareVariables:
-    - reference:
-        name: TestReference/relativeHumidity
-      test:
-        name: DerivedObsValue/relativeHumidity
-      relTol: 1.0e-5
-- obs space:
-    name: Relative humidity calculation, RH initially missing
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_missing_rh.nc4
-      obsgrouping:
-        group variables: ["stationIdentification"]
-        sort variable: "dateTime"
-        sort order: "descending"
-    simulated variables: [dewPointTemperature, airTemperature]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: RelativeHumidity
-    Method: UKMO
-    observation relative humidity units: percentage
-    AllowSuperSaturation: true
-    pressure group variable: "MetaData"
-    pressure variable: "pressure"
-    temperature variable: "airTemperature"
-    relative humidity variable: "relativeHumidity"
-    dew point temperature variable: "dewPointTemperature"
-  compareVariables:
-    - reference:
-        name: TestReference/relativeHumidity
-      test:
-        name: DerivedObsValue/relativeHumidity
-      relTol: 1.0e-5
-- obs space:
-    name: RH calculation, single observation (for execution on multiple MPI ranks)
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_surface_oneob.nc4
-      obsgrouping:
-        group variables: ["stationIdentification"]
-        sort variable: "dateTime"
-        sort order: "descending"
-    simulated variables: [dewPointTemperatureAt2M, airTemperatureAt2M, surfacePressure]
-  obs filters:
-  - filter: Variable Transforms
-    Transform: RelativeHumidity
-    Method: UKMO
-    observation relative humidity units: percentage
-    AllowSuperSaturation: true
-    pressure at 2m variable: "surfacePressure"
-    temperature at 2m variable: "airTemperatureAt2M"
-    relative humidity at 2m variable: "relativeHumidityAt2M"
-    dew point temperature at 2m variable: "dewPointTemperatureAt2M"
-    SkipWhenNoObs: false
-  compareVariables:
-    - reference:
-        name: TestReference/relativeHumidity
-      test:
-        name: DerivedObsValue/relativeHumidityAt2M
-      relTol: 1.0e-5
+  observers:
+  - obs space:
+      name: Relative humidity calculation, surface variables
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_surface.nc4
+        obsgrouping:
+          group variables: ["stationIdentification"]
+          sort variable: "dateTime"
+          sort order: "descending"
+      simulated variables: [dewPointTemperatureAt2M, airTemperatureAt2M, surfacePressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: RelativeHumidity
+      Method: UKMO
+      observation relative humidity units: percentage
+      AllowSuperSaturation: true
+      pressure at 2m variable: "surfacePressure"
+      temperature at 2m variable: "airTemperatureAt2M"
+      relative humidity at 2m variable: "relativeHumidityAt2M"
+      dew point temperature at 2m variable: "dewPointTemperatureAt2M"
+    compareVariables:
+      - reference:
+          name: TestReference/relativeHumidity
+        test:
+          name: DerivedObsValue/relativeHumidityAt2M
+        relTol: 1.0e-5
+  - obs space:
+      name: Relative humidity calculation, upper-air variables
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_upperair.nc4
+        obsgrouping:
+          group variables: ["stationIdentification"]
+          sort variable: "dateTime"
+          sort order: "descending"
+      simulated variables: [dewPointTemperature, airTemperature]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: RelativeHumidity
+      Method: UKMO
+      observation relative humidity units: percentage
+      AllowSuperSaturation: true
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      dew point temperature variable: "dewPointTemperature"
+    compareVariables:
+      - reference:
+          name: TestReference/relativeHumidity
+        test:
+          name: DerivedObsValue/relativeHumidity
+        relTol: 1.0e-5
+  - obs space:
+      name: Relative humidity calculation, RH initially missing
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_missing_rh.nc4
+        obsgrouping:
+          group variables: ["stationIdentification"]
+          sort variable: "dateTime"
+          sort order: "descending"
+      simulated variables: [dewPointTemperature, airTemperature]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: RelativeHumidity
+      Method: UKMO
+      observation relative humidity units: percentage
+      AllowSuperSaturation: true
+      pressure group variable: "MetaData"
+      pressure variable: "pressure"
+      temperature variable: "airTemperature"
+      relative humidity variable: "relativeHumidity"
+      dew point temperature variable: "dewPointTemperature"
+    compareVariables:
+      - reference:
+          name: TestReference/relativeHumidity
+        test:
+          name: DerivedObsValue/relativeHumidity
+        relTol: 1.0e-5
+  - obs space:
+      name: RH calculation, single observation (for execution on multiple MPI ranks)
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conversion_td2Rh_surface_oneob.nc4
+        obsgrouping:
+          group variables: ["stationIdentification"]
+          sort variable: "dateTime"
+          sort order: "descending"
+      simulated variables: [dewPointTemperatureAt2M, airTemperatureAt2M, surfacePressure]
+    obs filters:
+    - filter: Variable Transforms
+      Transform: RelativeHumidity
+      Method: UKMO
+      observation relative humidity units: percentage
+      AllowSuperSaturation: true
+      pressure at 2m variable: "surfacePressure"
+      temperature at 2m variable: "airTemperatureAt2M"
+      relative humidity at 2m variable: "relativeHumidityAt2M"
+      dew point temperature at 2m variable: "dewPointTemperatureAt2M"
+      SkipWhenNoObs: false
+    compareVariables:
+      - reference:
+          name: TestReference/relativeHumidity
+        test:
+          name: DerivedObsValue/relativeHumidityAt2M
+        relTol: 1.0e-5

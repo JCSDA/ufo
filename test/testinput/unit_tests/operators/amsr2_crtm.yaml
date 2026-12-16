@@ -4,36 +4,37 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice, Rain, Snow]
-    Cloud_Fraction: 1.0
-    linear obs operator:
+  observers:
+  - obs operator:
+      name: CRTM
       Absorbers: [H2O,O3,CO2]
-      Clouds: [Water]
-    obs options:
-      Sensor_ID: amsr2_gcom-w1
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: amsr2_gcom-w1
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsr2_gcom-w1_obs_2020120100_m.nc4
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/amsr2_gcom-w1_obs_2020120100_m_out.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-14
-  geovals:
-    filename: Data/ufo/testinput_tier_1/amsr2_gcom-w1_geoval_2020120100_m.nc4
-  rms ref: 168.98922412145518
-# rms_ref: 172.16660000870766
-  tolerance: 1.e-6
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 1.0e-2
-    tolerance AD: 1.0e-11
+      Clouds: [Water, Ice, Rain, Snow]
+      Cloud_Fraction: 1.0
+      linear obs operator:
+        Absorbers: [H2O,O3,CO2]
+        Clouds: [Water]
+      obs options:
+        Sensor_ID: amsr2_gcom-w1
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: amsr2_gcom-w1
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsr2_gcom-w1_obs_2020120100_m.nc4
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/amsr2_gcom-w1_obs_2020120100_m_out.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-14
+    geovals:
+      filename: Data/ufo/testinput_tier_1/amsr2_gcom-w1_geoval_2020120100_m.nc4
+    rms ref: 168.98922412145518
+  # rms_ref: 172.16660000870766
+    tolerance: 1.e-6
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 1.0e-2
+      tolerance AD: 1.0e-11

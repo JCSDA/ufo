@@ -56,467 +56,468 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator: &ObsOperator
-    name: RTTOV
-    Absorbers: &rttov_absorbers [Ozone]
-    obs options: &rttov_options
-      RTTOV_default_opts: UKMO_PS45
-      SatRad_compatibility: true
-      WMO_ID: &wmo_id [3]
-      Sat_ID: &sat_id [metop_1]
-      Instrument_Name: &instrument_id IASI
-      CoefficientPath: &coefpath Data/
-      RTTOV_GasUnitConv: &gasunitconv true
-      UseRHwaterForQC: &UseRHwaterForQC true
-      RTTOV_ScaleRefOzone: &RTTOV_ScaleRefOzone true
-      RTTOV_clw_data: false
-      RTTOV_profile_checkinput: true
-  obs space: &ObsSpace
-    name: Test the hyperspectral retrievals
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500_v14.nc4
-    simulated variables: [brightnessTemperature]
-    channels: *all_channels
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_out.nc4
-  geovals: &GeoVaLs
-    filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z.nc4
-  obs bias: &ObsBias
-    static bc:
-      predictors:
-      - name: read_bias
-  obs filters:
-### No Channels ###
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *all_channels
-    where:
-    - variable:
-        name: MetaData/qcf_NoChannels
-      is_in: 1
-### BlackList ###
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvar_not_used
-### Remove channels over land
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *land_not_used
-    where:
-    - variable:
-        name: MetaData/surfaceQualifier
-      is_in: 0
-### Save ozone to the ObsSpace to
-### show the rttov ObsDiags works
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/ozoneTotal
-      type: float
-      source variable:
-        name: ObsDiag/ozoneTotal
-### 1D-Var check ###
-  - filter: RTTOV OneDVar Check
-    ModOptions:
-      Absorbers: *rttov_absorbers
-      obs options:
+  observers:
+  - obs operator: &ObsOperator
+      name: RTTOV
+      Absorbers: &rttov_absorbers [Ozone]
+      obs options: &rttov_options
         RTTOV_default_opts: UKMO_PS45
-        SatRad_compatibility: false # done in filter
-        RTTOV_GasUnitConv: *gasunitconv
-        UseRHwaterForQC: false
-        RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
-        WMO_ID: *wmo_id
-        Sat_ID: *sat_id
-        Instrument_Name: *instrument_id
-        CoefficientPath: *coefpath
+        SatRad_compatibility: true
+        WMO_ID: &wmo_id [3]
+        Sat_ID: &sat_id [metop_1]
+        Instrument_Name: &instrument_id IASI
+        CoefficientPath: &coefpath Data/
+        RTTOV_GasUnitConv: &gasunitconv true
+        UseRHwaterForQC: &UseRHwaterForQC true
+        RTTOV_ScaleRefOzone: &RTTOV_ScaleRefOzone true
         RTTOV_clw_data: false
-    BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
-    RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvarchannels
-    retrieval variables from geovals:
-    - air_temperature # 1
-    - water_vapor_mixing_ratio_wrt_moist_air  # 2
-    - air_temperature_at_2m # 3
-    - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
-    - skin_temperature_at_surface # 5
-    - air_pressure_at_surface # 6
-    retrieval variables not from geovals:
-    - cloud_top_pressure # 16
-    - cloud_fraction # 17
-    - emissivity_pc # 18
-    nlevels: 70
-    UseMLMinimization: true
-    DoCloudyChannelRejection: true
-    defer to post: true
-    Max1DVarIterations: 10
-    MaxMLIterations: 10
-    SkinTempErrorLand: 5.0
-    surface emissivity:
-      type: principalcomponent
-      EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
-    RecalculateBT: true
-  passedBenchmark: 471
-  compareVariables:
-    - reference:
-        name: TestReference/numberOfIterations
-      test:
-        name: OneDVar/numberOfIterations
-    - reference:
-        name: TestReference/pressureAtTopOfCloud
-      test:
-        name: OneDVar/pressureAtTopOfCloud
-      absTol: 1.0e-2
-    - reference:
-        name: TestReference/skinTemperature_onedvar
-      test:
-        name: OneDVar/skinTemperature
-      absTol: 1.0e-2
-    - reference:
-        name: TestReference/pressureAtTopOfCloudError
-      test:
-        name: OneDVar/pressureAtTopOfCloudError
-      relTol: 1.0e-2
-# Test the filter where one MPI task has zero observations
-- obs operator:
-    <<: *ObsOperator
-  obs space:
-    name: Test one observation file with two MPI threads
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500_oneob_v14.nc4
-    simulated variables: [brightnessTemperature]
-    channels: *all_channels
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_oneob_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z_oneob.nc4
-  obs bias:
-    <<: *ObsBias
-  obs filters:
-### No Channels ###
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
+        RTTOV_profile_checkinput: true
+    obs space: &ObsSpace
+      name: Test the hyperspectral retrievals
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500_v14.nc4
+      simulated variables: [brightnessTemperature]
       channels: *all_channels
-    where:
-    - variable:
-        name: MetaData/qcf_NoChannels
-      is_in: 1
-### BlackList ###
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvar_not_used
-### Remove channels over land
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *land_not_used
-    where:
-    - variable:
-        name: MetaData/surfaceQualifier
-      is_in: 0
-### 1D-Var check ###
-  - filter: RTTOV OneDVar Check
-    ModOptions:
-      Absorbers: *rttov_absorbers
-      obs options:
-        RTTOV_default_opts: UKMO_PS45
-        SatRad_compatibility: false # done in filter
-        RTTOV_GasUnitConv: *gasunitconv
-        UseRHwaterForQC: false
-        RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
-        WMO_ID: *wmo_id
-        Sat_ID: *sat_id
-        Instrument_Name: *instrument_id
-        CoefficientPath: *coefpath
-        RTTOV_clw_data: false
-    BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
-    RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvarchannels
-    retrieval variables from geovals:
-    - air_temperature # 1
-    - water_vapor_mixing_ratio_wrt_moist_air  # 2
-    - air_temperature_at_2m # 3
-    - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
-    - skin_temperature_at_surface # 5
-    - air_pressure_at_surface # 6
-    retrieval variables not from geovals:
-    - cloud_top_pressure # 16
-    - cloud_fraction # 17
-    - emissivity_pc # 18
-    nlevels: 70
-    UseMLMinimization: true
-    DoCloudyChannelRejection: true
-    defer to post: true
-    Max1DVarIterations: 10
-    MaxMLIterations: 10
-    SkinTempErrorLand: 5.0
-    surface emissivity:
-      type: principalcomponent
-      EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
-    RecalculateBT: true
-  compareVariables:
-    - reference:
-        name: TestReference/skinTemperature_onedvar
-      test:
-        name: OneDVar/skinTemperature
-      absTol: 1.0e-2
-# Test the hyperspectral IR with skin T read from the obsspace
-- obs operator:
-    <<: *ObsOperator
-  obs space:
-    <<: *ObsSpace
-    name: Test with skin T from the ObsSpace
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_skinTobsspace_out.nc4
-  geovals:
-    <<: *GeoVaLs
-  obs bias:
-    <<: *ObsBias
-  obs filters:
-### No Channels ###
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *all_channels
-    where:
-    - variable:
-        name: MetaData/qcf_NoChannels
-      is_in: 1
-### BlackList ###
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvar_not_used
-### Remove channels over land
-  - filter: BlackList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *land_not_used
-    where:
-    - variable:
-        name: MetaData/surfaceQualifier
-      is_in: 0
-### Create a fixed skin T bias
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/skinTemperatureBias
-      type: float
-      value: 0.7
-### Create a corrected skin T
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/skinTemperature
-      type: float
-      function:
-        name: ObsFunction/LinearCombination
-        options:
-          variables:
-          - name: GeoVaLs/skin_temperature_at_surface
-          - name: MetaData/skinTemperatureBias
-          coefs: [1, 1]
-### 1D-Var check ###
-  - filter: RTTOV OneDVar Check
-    ModOptions:
-      Absorbers: *rttov_absorbers
-      obs options:
-        RTTOV_default_opts: UKMO_PS45
-        SatRad_compatibility: false # done in filter
-        RTTOV_GasUnitConv: *gasunitconv
-        UseRHwaterForQC: false
-        RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
-        WMO_ID: *wmo_id
-        Sat_ID: *sat_id
-        Instrument_Name: *instrument_id
-        CoefficientPath: *coefpath
-        RTTOV_clw_data: false
-    BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
-    RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvarchannels
-    retrieval variables from geovals:
-    - air_temperature # 1
-    - water_vapor_mixing_ratio_wrt_moist_air  # 2
-    - air_temperature_at_2m # 3
-    - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
-    - skin_temperature_at_surface # 5
-    - air_pressure_at_surface # 6
-    retrieval variables not from geovals:
-    - cloud_top_pressure # 16
-    - cloud_fraction # 17
-    - emissivity_pc # 18
-    set the initial skin temperature from the obsspace: true
-    nlevels: 70
-    UseMLMinimization: true
-    DoCloudyChannelRejection: true
-    defer to post: true
-    Max1DVarIterations: 10
-    MaxMLIterations: 10
-    SkinTempErrorLand: 5.0
-    surface emissivity:
-      type: principalcomponent
-      EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
-    RecalculateBT: true
-  passedBenchmark: 468
-  compareVariables:
-    - reference:
-        name: TestReference/skinTemperature_onedvar_biasTskin
-      test:
-        name: OneDVar/skinTemperature
-      absTol: 1.0e-2
-# Test the hyperspectral IR with skin T read from the obsspace
-- obs operator:
-    <<: *ObsOperator
-  obs space:
-    <<: *ObsSpace
-    name: Test for error when skin T from the ObsSpace is requested but not there
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_skinTobsspace_out.nc4
-  geovals:
-    <<: *GeoVaLs
-  obs bias:
-    <<: *ObsBias
-  obs filters:
-### 1D-Var check ###
-  - filter: RTTOV OneDVar Check
-    ModOptions:
-      Absorbers: *rttov_absorbers
-      obs options:
-        RTTOV_default_opts: UKMO_PS45
-        SatRad_compatibility: false # done in filter
-        RTTOV_GasUnitConv: *gasunitconv
-        UseRHwaterForQC: false
-        RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
-        WMO_ID: *wmo_id
-        Sat_ID: *sat_id
-        Instrument_Name: *instrument_id
-        CoefficientPath: *coefpath
-        RTTOV_clw_data: false
-        UseSurfaceEmissivityAtlas: false
-    BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
-    RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvarchannels
-    retrieval variables from geovals:
-    - air_temperature # 1
-    - water_vapor_mixing_ratio_wrt_moist_air  # 2
-    - air_temperature_at_2m # 3
-    - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
-    - skin_temperature_at_surface # 5
-    - air_pressure_at_surface # 6
-    retrieval variables not from geovals:
-    - cloud_top_pressure # 16
-    - cloud_fraction # 17
-    - emissivity_pc # 18
-    set the initial skin temperature from the obsspace: true
-    nlevels: 70
-    UseMLMinimization: true
-    DoCloudyChannelRejection: true
-    defer to post: true
-    Max1DVarIterations: 10
-    MaxMLIterations: 10
-    SkinTempErrorLand: 5.0
-    surface emissivity:
-      type: principalcomponent
-      EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
-    RecalculateBT: true
-  expectExceptionWithMessage: You have requested the initial skin temperature from the ObsSpace but the array MetaData/skinTemperature is not present => aborting.
-# Test the hyperspectral IR with surface emissivity read from the CAMEL atlas
-- obs operator:
-    name: RTTOV
-    Absorbers: *rttov_absorbers
-    obs options:
-      <<: *rttov_options
-      UseSurfaceEmissivityAtlas: true
-      SurfaceEmissivityAtlasName: CAMELClim
-      SurfaceEmissivityAtlasPath: &emisatlaspath Data/
-  obs space:
-    <<: *ObsSpace
-    name: Test surface emissivity from CAMEL atlas
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_camelatlas_out.nc4
-  geovals:
-    <<: *GeoVaLs
-  obs bias:
-    <<: *ObsBias
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: AtlasEmiss/emissivity
-      type: float
-      channels: *all_channels
-      source variable:
-        name: ObsDiag/surface_emissivity
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_out.nc4
+    geovals: &GeoVaLs
+      filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z.nc4
+    obs bias: &ObsBias
+      static bc:
+        predictors:
+        - name: read_bias
+    obs filters:
+  ### No Channels ###
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
         channels: *all_channels
-### 1D-Var check ###
-  - filter: RTTOV OneDVar Check
-    ModOptions:
+      where:
+      - variable:
+          name: MetaData/qcf_NoChannels
+        is_in: 1
+  ### BlackList ###
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvar_not_used
+  ### Remove channels over land
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *land_not_used
+      where:
+      - variable:
+          name: MetaData/surfaceQualifier
+        is_in: 0
+  ### Save ozone to the ObsSpace to
+  ### show the rttov ObsDiags works
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/ozoneTotal
+        type: float
+        source variable:
+          name: ObsDiag/ozoneTotal
+  ### 1D-Var check ###
+    - filter: RTTOV OneDVar Check
+      ModOptions:
+        Absorbers: *rttov_absorbers
+        obs options:
+          RTTOV_default_opts: UKMO_PS45
+          SatRad_compatibility: false # done in filter
+          RTTOV_GasUnitConv: *gasunitconv
+          UseRHwaterForQC: false
+          RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
+          WMO_ID: *wmo_id
+          Sat_ID: *sat_id
+          Instrument_Name: *instrument_id
+          CoefficientPath: *coefpath
+          RTTOV_clw_data: false
+      BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
+      RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvarchannels
+      retrieval variables from geovals:
+      - air_temperature # 1
+      - water_vapor_mixing_ratio_wrt_moist_air  # 2
+      - air_temperature_at_2m # 3
+      - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
+      - skin_temperature_at_surface # 5
+      - air_pressure_at_surface # 6
+      retrieval variables not from geovals:
+      - cloud_top_pressure # 16
+      - cloud_fraction # 17
+      - emissivity_pc # 18
+      nlevels: 70
+      UseMLMinimization: true
+      DoCloudyChannelRejection: true
+      defer to post: true
+      Max1DVarIterations: 10
+      MaxMLIterations: 10
+      SkinTempErrorLand: 5.0
+      surface emissivity:
+        type: principalcomponent
+        EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
+      RecalculateBT: true
+    passedBenchmark: 471
+    compareVariables:
+      - reference:
+          name: TestReference/numberOfIterations
+        test:
+          name: OneDVar/numberOfIterations
+      - reference:
+          name: TestReference/pressureAtTopOfCloud
+        test:
+          name: OneDVar/pressureAtTopOfCloud
+        absTol: 1.0e-2
+      - reference:
+          name: TestReference/skinTemperature_onedvar
+        test:
+          name: OneDVar/skinTemperature
+        absTol: 1.0e-2
+      - reference:
+          name: TestReference/pressureAtTopOfCloudError
+        test:
+          name: OneDVar/pressureAtTopOfCloudError
+        relTol: 1.0e-2
+  # Test the filter where one MPI task has zero observations
+  - obs operator:
+      <<: *ObsOperator
+    obs space:
+      name: Test one observation file with two MPI threads
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/iasi_metopb_obs_2021011500_oneob_v14.nc4
+      simulated variables: [brightnessTemperature]
+      channels: *all_channels
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_oneob_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_iasi_2021011500Z_oneob.nc4
+    obs bias:
+      <<: *ObsBias
+    obs filters:
+  ### No Channels ###
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *all_channels
+      where:
+      - variable:
+          name: MetaData/qcf_NoChannels
+        is_in: 1
+  ### BlackList ###
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvar_not_used
+  ### Remove channels over land
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *land_not_used
+      where:
+      - variable:
+          name: MetaData/surfaceQualifier
+        is_in: 0
+  ### 1D-Var check ###
+    - filter: RTTOV OneDVar Check
+      ModOptions:
+        Absorbers: *rttov_absorbers
+        obs options:
+          RTTOV_default_opts: UKMO_PS45
+          SatRad_compatibility: false # done in filter
+          RTTOV_GasUnitConv: *gasunitconv
+          UseRHwaterForQC: false
+          RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
+          WMO_ID: *wmo_id
+          Sat_ID: *sat_id
+          Instrument_Name: *instrument_id
+          CoefficientPath: *coefpath
+          RTTOV_clw_data: false
+      BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
+      RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvarchannels
+      retrieval variables from geovals:
+      - air_temperature # 1
+      - water_vapor_mixing_ratio_wrt_moist_air  # 2
+      - air_temperature_at_2m # 3
+      - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
+      - skin_temperature_at_surface # 5
+      - air_pressure_at_surface # 6
+      retrieval variables not from geovals:
+      - cloud_top_pressure # 16
+      - cloud_fraction # 17
+      - emissivity_pc # 18
+      nlevels: 70
+      UseMLMinimization: true
+      DoCloudyChannelRejection: true
+      defer to post: true
+      Max1DVarIterations: 10
+      MaxMLIterations: 10
+      SkinTempErrorLand: 5.0
+      surface emissivity:
+        type: principalcomponent
+        EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
+      RecalculateBT: true
+    compareVariables:
+      - reference:
+          name: TestReference/skinTemperature_onedvar
+        test:
+          name: OneDVar/skinTemperature
+        absTol: 1.0e-2
+  # Test the hyperspectral IR with skin T read from the obsspace
+  - obs operator:
+      <<: *ObsOperator
+    obs space:
+      <<: *ObsSpace
+      name: Test with skin T from the ObsSpace
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_skinTobsspace_out.nc4
+    geovals:
+      <<: *GeoVaLs
+    obs bias:
+      <<: *ObsBias
+    obs filters:
+  ### No Channels ###
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *all_channels
+      where:
+      - variable:
+          name: MetaData/qcf_NoChannels
+        is_in: 1
+  ### BlackList ###
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvar_not_used
+  ### Remove channels over land
+    - filter: BlackList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *land_not_used
+      where:
+      - variable:
+          name: MetaData/surfaceQualifier
+        is_in: 0
+  ### Create a fixed skin T bias
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/skinTemperatureBias
+        type: float
+        value: 0.7
+  ### Create a corrected skin T
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/skinTemperature
+        type: float
+        function:
+          name: ObsFunction/LinearCombination
+          options:
+            variables:
+            - name: GeoVaLs/skin_temperature_at_surface
+            - name: MetaData/skinTemperatureBias
+            coefs: [1, 1]
+  ### 1D-Var check ###
+    - filter: RTTOV OneDVar Check
+      ModOptions:
+        Absorbers: *rttov_absorbers
+        obs options:
+          RTTOV_default_opts: UKMO_PS45
+          SatRad_compatibility: false # done in filter
+          RTTOV_GasUnitConv: *gasunitconv
+          UseRHwaterForQC: false
+          RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
+          WMO_ID: *wmo_id
+          Sat_ID: *sat_id
+          Instrument_Name: *instrument_id
+          CoefficientPath: *coefpath
+          RTTOV_clw_data: false
+      BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
+      RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvarchannels
+      retrieval variables from geovals:
+      - air_temperature # 1
+      - water_vapor_mixing_ratio_wrt_moist_air  # 2
+      - air_temperature_at_2m # 3
+      - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
+      - skin_temperature_at_surface # 5
+      - air_pressure_at_surface # 6
+      retrieval variables not from geovals:
+      - cloud_top_pressure # 16
+      - cloud_fraction # 17
+      - emissivity_pc # 18
+      set the initial skin temperature from the obsspace: true
+      nlevels: 70
+      UseMLMinimization: true
+      DoCloudyChannelRejection: true
+      defer to post: true
+      Max1DVarIterations: 10
+      MaxMLIterations: 10
+      SkinTempErrorLand: 5.0
+      surface emissivity:
+        type: principalcomponent
+        EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
+      RecalculateBT: true
+    passedBenchmark: 468
+    compareVariables:
+      - reference:
+          name: TestReference/skinTemperature_onedvar_biasTskin
+        test:
+          name: OneDVar/skinTemperature
+        absTol: 1.0e-2
+  # Test the hyperspectral IR with skin T read from the obsspace
+  - obs operator:
+      <<: *ObsOperator
+    obs space:
+      <<: *ObsSpace
+      name: Test for error when skin T from the ObsSpace is requested but not there
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_skinTobsspace_out.nc4
+    geovals:
+      <<: *GeoVaLs
+    obs bias:
+      <<: *ObsBias
+    obs filters:
+  ### 1D-Var check ###
+    - filter: RTTOV OneDVar Check
+      ModOptions:
+        Absorbers: *rttov_absorbers
+        obs options:
+          RTTOV_default_opts: UKMO_PS45
+          SatRad_compatibility: false # done in filter
+          RTTOV_GasUnitConv: *gasunitconv
+          UseRHwaterForQC: false
+          RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
+          WMO_ID: *wmo_id
+          Sat_ID: *sat_id
+          Instrument_Name: *instrument_id
+          CoefficientPath: *coefpath
+          RTTOV_clw_data: false
+          UseSurfaceEmissivityAtlas: false
+      BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
+      RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvarchannels
+      retrieval variables from geovals:
+      - air_temperature # 1
+      - water_vapor_mixing_ratio_wrt_moist_air  # 2
+      - air_temperature_at_2m # 3
+      - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
+      - skin_temperature_at_surface # 5
+      - air_pressure_at_surface # 6
+      retrieval variables not from geovals:
+      - cloud_top_pressure # 16
+      - cloud_fraction # 17
+      - emissivity_pc # 18
+      set the initial skin temperature from the obsspace: true
+      nlevels: 70
+      UseMLMinimization: true
+      DoCloudyChannelRejection: true
+      defer to post: true
+      Max1DVarIterations: 10
+      MaxMLIterations: 10
+      SkinTempErrorLand: 5.0
+      surface emissivity:
+        type: principalcomponent
+        EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec.dat
+      RecalculateBT: true
+    expectExceptionWithMessage: You have requested the initial skin temperature from the ObsSpace but the array MetaData/skinTemperature is not present => aborting.
+  # Test the hyperspectral IR with surface emissivity read from the CAMEL atlas
+  - obs operator:
+      name: RTTOV
       Absorbers: *rttov_absorbers
       obs options:
-        RTTOV_default_opts: UKMO_PS45
-        SatRad_compatibility: false # done in filter
-        RTTOV_GasUnitConv: *gasunitconv
-        UseRHwaterForQC: false
-        RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
-        WMO_ID: *wmo_id
-        Sat_ID: *sat_id
-        Instrument_Name: *instrument_id
-        CoefficientPath: *coefpath
-        RTTOV_clw_data: false
-    BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
-    RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvarchannels
-    retrieval variables from geovals:
-    - air_temperature # 1
-    - water_vapor_mixing_ratio_wrt_moist_air  # 2
-    - air_temperature_at_2m # 3
-    - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
-    - skin_temperature_at_surface # 5
-    - air_pressure_at_surface # 6
-    retrieval variables not from geovals:
-    - cloud_top_pressure # 16
-    - cloud_fraction # 17
-    - emissivity_pc # 18
-    nlevels: 70
-    UseMLMinimization: true
-    DoCloudyChannelRejection: true
-    defer to post: true
-    Max1DVarIterations: 10
-    MaxMLIterations: 10
-    SkinTempErrorLand: 5.0
-    surface emissivity:
-      type: principalcomponent
-      group in obs space: AtlasEmiss
-      EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec_v2.dat
-    RecalculateBT: true
-  passedBenchmark: 1305
-  compareVariables:
-    - reference:
-        name: TestReference/emissivity_AtlasEmiss
-      test:
-        name: AtlasEmiss/emissivity
-      absTol: 1.0e-2
+        <<: *rttov_options
+        UseSurfaceEmissivityAtlas: true
+        SurfaceEmissivityAtlasName: CAMELClim
+        SurfaceEmissivityAtlasPath: &emisatlaspath Data/
+    obs space:
+      <<: *ObsSpace
+      name: Test surface emissivity from CAMEL atlas
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/iasi_metopb_obs_2021011500_qc_rttovonedvarcheck_camelatlas_out.nc4
+    geovals:
+      <<: *GeoVaLs
+    obs bias:
+      <<: *ObsBias
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: AtlasEmiss/emissivity
+        type: float
+        channels: *all_channels
+        source variable:
+          name: ObsDiag/surface_emissivity
+          channels: *all_channels
+  ### 1D-Var check ###
+    - filter: RTTOV OneDVar Check
+      ModOptions:
+        Absorbers: *rttov_absorbers
+        obs options:
+          RTTOV_default_opts: UKMO_PS45
+          SatRad_compatibility: false # done in filter
+          RTTOV_GasUnitConv: *gasunitconv
+          UseRHwaterForQC: false
+          RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
+          WMO_ID: *wmo_id
+          Sat_ID: *sat_id
+          Instrument_Name: *instrument_id
+          CoefficientPath: *coefpath
+          RTTOV_clw_data: false
+      BMatrix: Data/ufo/testinput_tier_1/resources/bmatrix/rttov/iasi_bmatrix_70_test.dat
+      RMatrix: Data/ufo/testinput_tier_1/resources/rmatrix/rttov/iasi_metopb_rmatrix_test.nc4
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvarchannels
+      retrieval variables from geovals:
+      - air_temperature # 1
+      - water_vapor_mixing_ratio_wrt_moist_air  # 2
+      - air_temperature_at_2m # 3
+      - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
+      - skin_temperature_at_surface # 5
+      - air_pressure_at_surface # 6
+      retrieval variables not from geovals:
+      - cloud_top_pressure # 16
+      - cloud_fraction # 17
+      - emissivity_pc # 18
+      nlevels: 70
+      UseMLMinimization: true
+      DoCloudyChannelRejection: true
+      defer to post: true
+      Max1DVarIterations: 10
+      MaxMLIterations: 10
+      SkinTempErrorLand: 5.0
+      surface emissivity:
+        type: principalcomponent
+        group in obs space: AtlasEmiss
+        EmisEigVecPath: Data/ufo/testinput_tier_1/resources/auxillary/IASI_EmisEigenVec_v2.dat
+      RecalculateBT: true
+    passedBenchmark: 1305
+    compareVariables:
+      - reference:
+          name: TestReference/emissivity_AtlasEmiss
+        test:
+          name: AtlasEmiss/emissivity
+        absTol: 1.0e-2

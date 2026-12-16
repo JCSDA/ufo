@@ -6,25 +6,26 @@ time window:
   end: 9999-01-01T00:00:00Z
 
 observations:
-- obs space: &ObsSpace
-    name: Zenith 1
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/solar_zenith.nc4
-    simulated variables: [airTemperature, stationPressure]
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/solarZenithAngle
-      type: float
-      function:
-        name: ObsFunction/SolarZenith
-        options:
-          skip rejected: true
-  compareVariables:
-  - test:
-      name: MetaData/solarZenithAngle
-    reference:
-      name: TestReference/zenith_skip_rejected
-    relTol: 1e-6
+  observers:
+  - obs space: &ObsSpace
+      name: Zenith 1
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/solar_zenith.nc4
+      simulated variables: [airTemperature, stationPressure]
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/solarZenithAngle
+        type: float
+        function:
+          name: ObsFunction/SolarZenith
+          options:
+            skip rejected: true
+    compareVariables:
+    - test:
+        name: MetaData/solarZenithAngle
+      reference:
+        name: TestReference/zenith_skip_rejected
+      relTol: 1e-6

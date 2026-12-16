@@ -4,24 +4,25 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Surface
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/surface_obs_20210521T1200Z.nc4
-    simulated variables: [relativeHumidityAt2M]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/surface_geovals_20210521T1200Z.nc4
+  observers:
+  - obs space:
+      name: Surface
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/surface_obs_20210521T1200Z.nc4
+      simulated variables: [relativeHumidityAt2M]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/surface_geovals_20210521T1200Z.nc4
 
-  obs function:
-    name: ObsFunction/ModelHeightAdjustedRelativeHumidity
-    options:
-      elevation:
-        name: MetaData/stationElevation
-      temperature:
-        name: TestReference/airTemperatureAt2M
-      observation relative humidity units: percentage
-    variables: [relativeHumidityAt2M]
-    tolerance: 1.0e-6
+    obs function:
+      name: ObsFunction/ModelHeightAdjustedRelativeHumidity
+      options:
+        elevation:
+          name: MetaData/stationElevation
+        temperature:
+          name: TestReference/airTemperatureAt2M
+        observation relative humidity units: percentage
+      variables: [relativeHumidityAt2M]
+      tolerance: 1.0e-6
 

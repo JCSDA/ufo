@@ -3,126 +3,127 @@ time window:
   end: 2030-01-01T00:00:00Z
 
 observations:
-- obs space:
-    name: Profile level count
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/function_profilelevelcount_out1.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/numberOfLevels
-      type: int
-      function:
-        name: IntObsFunction/ProfileLevelCount
-        options:
-          where:
-            - variable:
-                name: MetaData/apply
-              is_in: 1
-  compareVariables:
-  - test:
-      name: DerivedMetaData/numberOfLevels
-    reference:
-      name: TestReference/numberOfLevels
+  observers:
+  - obs space:
+      name: Profile level count
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/function_profilelevelcount_out1.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/numberOfLevels
+        type: int
+        function:
+          name: IntObsFunction/ProfileLevelCount
+          options:
+            where:
+              - variable:
+                  name: MetaData/apply
+                is_in: 1
+    compareVariables:
+    - test:
+        name: DerivedMetaData/numberOfLevels
+      reference:
+        name: TestReference/numberOfLevels
 
-- obs space:
-    name: Profile level count, where clause not used
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/function_profilelevelcount_out2.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/numberOfLevels
-      type: int
-      function:
-        name: IntObsFunction/ProfileLevelCount
-  compareVariables:
-  - test:
-      name: DerivedMetaData/numberOfLevels
-    reference:
-      name: TestReference/number_of_levels_without_where
+  - obs space:
+      name: Profile level count, where clause not used
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/function_profilelevelcount_out2.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/numberOfLevels
+        type: int
+        function:
+          name: IntObsFunction/ProfileLevelCount
+    compareVariables:
+    - test:
+        name: DerivedMetaData/numberOfLevels
+      reference:
+        name: TestReference/number_of_levels_without_where
 
-- obs space:
-    name: Grouping not performed, throwing an exception
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
-    simulated variables: [airTemperature]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/function_profilelevelcount_out3.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/numberOfLevels
-      type: int
-      function:
-        name: IntObsFunction/ProfileLevelCount
-        options:
-          where:
-            - variable:
-                name: MetaData/apply
-              is_in: 1
-  expectExceptionWithMessage: Group variables configuration is empty
+  - obs space:
+      name: Grouping not performed, throwing an exception
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
+      simulated variables: [airTemperature]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/function_profilelevelcount_out3.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/numberOfLevels
+        type: int
+        function:
+          name: IntObsFunction/ProfileLevelCount
+          options:
+            where:
+              - variable:
+                  name: MetaData/apply
+                is_in: 1
+    expectExceptionWithMessage: Group variables configuration is empty
 
-- obs space:
-    name: Profile level count, where clause using logical `or`
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [airTemperature]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/function_profilelevelcount_out4.nc4
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: DerivedMetaData/numberOfLevels
-      type: int
-      function:
-        name: IntObsFunction/ProfileLevelCount
-        options:
-          where:
-            - variable:
-                name: MetaData/apply
-              is_in: 1
-            - variable:
-                name: MetaData/apply
-              is_in: 0
-          where operator: or
-  compareVariables:
-  - test:
-      name: DerivedMetaData/numberOfLevels
-    reference:
-      # expect all locations to be selected
-      name: TestReference/number_of_levels_without_where
+  - obs space:
+      name: Profile level count, where clause using logical `or`
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/function_profilelevelcount.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [airTemperature]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/function_profilelevelcount_out4.nc4
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/numberOfLevels
+        type: int
+        function:
+          name: IntObsFunction/ProfileLevelCount
+          options:
+            where:
+              - variable:
+                  name: MetaData/apply
+                is_in: 1
+              - variable:
+                  name: MetaData/apply
+                is_in: 0
+            where operator: or
+    compareVariables:
+    - test:
+        name: DerivedMetaData/numberOfLevels
+      reference:
+        # expect all locations to be selected
+        name: TestReference/number_of_levels_without_where

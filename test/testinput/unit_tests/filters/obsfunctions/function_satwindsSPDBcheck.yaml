@@ -3,50 +3,51 @@ time window:
   end: 2018-04-15T03:00:00Z
 
 observations:
-- obs space:
-    name: satwindsSPDBtest
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_2018041500_m.nc4
-    simulated variables: [windEastward, windNorthward]
-  obs filters:
-  - filter: Background Check
-    filter variables:
-    - name: windEastward
-    function absolute threshold:
-    - name: ObsFunction/WindsSPDBCheck
-      options:
-        wndtype: [240,  241,  242,  243,  244,  245,  246,  247,  248,  249,
-                  250,  251,  252,  253,  254,  256,  257,  258,  259,  260]
-        cgross: [1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75,
-                 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75]
-        error_min: [1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,
-                    1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4]
-        error_max: [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0,
-                    20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
-        variable: windEastward
-        test_hofx: GsiHofX
-    action:
-      name: reject
-  - filter: Background Check
-    filter variables:
-    - name: windNorthward
-    function absolute threshold:
-    - name: ObsFunction/WindsSPDBCheck
-      options:
-        wndtype: [240,  241,  242,  243,  244,  245,  246,  247,  248,  249,
-                  250,  251,  252,  253,  254,  256,  257,  258,  259,  260]
-        cgross: [1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75,
-                 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75]
-        error_min: [1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,
-                    1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4]
-        error_max: [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0,
-                    20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
-        variable: windNorthward
-        test_hofx: GsiHofX
-    action:
-      name: reject
-  passedBenchmark: 148
+  observers:
+  - obs space:
+      name: satwindsSPDBtest
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_2018041500_m.nc4
+      simulated variables: [windEastward, windNorthward]
+    obs filters:
+    - filter: Background Check
+      filter variables:
+      - name: windEastward
+      function absolute threshold:
+      - name: ObsFunction/WindsSPDBCheck
+        options:
+          wndtype: [240,  241,  242,  243,  244,  245,  246,  247,  248,  249,
+                    250,  251,  252,  253,  254,  256,  257,  258,  259,  260]
+          cgross: [1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75,
+                   1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75]
+          error_min: [1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,
+                      1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4]
+          error_max: [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0,
+                      20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+          variable: windEastward
+          test_hofx: GsiHofX
+      action:
+        name: reject
+    - filter: Background Check
+      filter variables:
+      - name: windNorthward
+      function absolute threshold:
+      - name: ObsFunction/WindsSPDBCheck
+        options:
+          wndtype: [240,  241,  242,  243,  244,  245,  246,  247,  248,  249,
+                    250,  251,  252,  253,  254,  256,  257,  258,  259,  260]
+          cgross: [1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75,
+                   1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75]
+          error_min: [1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,
+                      1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4,  1.4]
+          error_max: [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0,
+                      20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+          variable: windNorthward
+          test_hofx: GsiHofX
+      action:
+        name: reject
+    passedBenchmark: 148
 #  In the test data set of 100 possible values, 1 ob is 2100UTC exactly since time test is (2100-0300].
 #  There are 74 valid (non-missing) observed winds (times 2 wind components making 148 possible).

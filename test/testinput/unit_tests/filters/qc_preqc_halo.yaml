@@ -4,49 +4,50 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: VertInterp
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    interpolation method: log-linear
-  obs space:
-    name: Radiosonde
-    distribution:
-      name: Halo
-      halo size: 0
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_m_preqc_halo_out.nc4
-    simulated variables: [airTemperature]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
-  obs filters:
-  - filter: PreQC
-    maxvalue: 3
-  passedBenchmark: 155
-- obs space:
-    name: amsua_n19
-    distribution:
-      name: Halo
-      halo size: 0
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/amsua_n19_obs_2018041500_m_preqc_halo_out.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 4-8
-  obs filters:
-  - filter: PreQC
-    minvalue: -2
-    maxvalue:  8
-  passedBenchmark: 377
+  observers:
+  - obs operator:
+      name: VertInterp
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      interpolation method: log-linear
+    obs space:
+      name: Radiosonde
+      distribution:
+        name: Halo
+        halo size: 0
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_m_preqc_halo_out.nc4
+      simulated variables: [airTemperature]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_m.nc4
+    obs filters:
+    - filter: PreQC
+      maxvalue: 3
+    passedBenchmark: 155
+  - obs space:
+      name: amsua_n19
+      distribution:
+        name: Halo
+        halo size: 0
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/amsua_n19_obs_2018041500_m_preqc_halo_out.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 4-8
+    obs filters:
+    - filter: PreQC
+      minvalue: -2
+      maxvalue:  8
+    passedBenchmark: 377

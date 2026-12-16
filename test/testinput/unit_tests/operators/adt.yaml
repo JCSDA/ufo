@@ -4,24 +4,25 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: ADT
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/Jason-2-2018-04-15.nc
-    simulated variables: [absoluteDynamicTopography]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/Jason-2-2018-04-15_adt_out.nc
-  obs operator:
-    name: ADT
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-10
-    tolerance AD: 1.0e-12
-  geovals:
-    filename: Data/ufo/testinput_tier_1/Jason-2-2018-04-15_geovals.nc
-  rms ref: 0.21685900483627527  # for testing with bogus geoval data
-  tolerance: 1.0e-10
+  observers:
+  - obs space:
+      name: ADT
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/Jason-2-2018-04-15.nc
+      simulated variables: [absoluteDynamicTopography]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/Jason-2-2018-04-15_adt_out.nc
+    obs operator:
+      name: ADT
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-10
+      tolerance AD: 1.0e-12
+    geovals:
+      filename: Data/ufo/testinput_tier_1/Jason-2-2018-04-15_geovals.nc
+    rms ref: 0.21685900483627527  # for testing with bogus geoval data
+    tolerance: 1.0e-10

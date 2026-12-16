@@ -3,89 +3,90 @@ time window:
   end: 2020-10-01T09:00:00Z
 
 observations:
-- obs space:
-    name: Satwind
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_noinv_qiODB.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/satwind_obs_1d_2020100106_noinv_awvqiODB_out.nc4
-    simulated variables: [windDirection]
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/temporary_input_QI_recursive_filter_function
-      type: float
-      source variable: MetaData/qiRecursiveFilterFunction
-  - filter: Process AMV QI
-    number of generating apps: 4
-    # Test file contains GOES-16 data with generating applications=[2,4,5,6]
-    # Percent_confidence_1 => 6 => qiWithForecast
-    # Percent_confidence_2 => 5 => qiWithoutForecast
-    # QI_with_/without_forecast are also present in input data,
-    # dummy_input_... have been added to input to compare with modified
-    # QI_with/without_forecast variables.
-    # Percent_confidence_3 => 4 => qiCommon
-    # Percent_confidence_4 => 2 => qiWeightedMixtureWithoutForecast
-    # qiRecursiveFilterFunction is unmodified from input data
-  compareVariables:
-    - reference:
-        name: MetaData/temporary_input_QI_recursive_filter_function
-      test:
-        name: MetaData/qiRecursiveFilterFunction
-    - reference:
-        name: TestReference/dummy_input_QI_with_forecast
-      test:
-        name: MetaData/qiWithForecast
-    - reference:
-        name: TestReference/dummy_input_QI_without_forecast
-      test:
-        name: MetaData/qiWithoutForecast
-    - reference:
-        name: MetaData/windPercentConfidence3
-      test:
-        name: MetaData/qiCommon
-    - reference:
-        name: MetaData/windPercentConfidence4
-      test:
-        name: MetaData/qiWeightedMixtureWithoutForecast
-# Test one observation with 2 MPI ranks
-- obs space:
-    name: Satwind, one observation
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_noinv_qiODB_1ob.nc4
-    simulated variables: [windDirection]
-  obs filters:
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/temporary_input_QI_recursive_filter_function
-      type: float
-      source variable: MetaData/qiRecursiveFilterFunction
-  - filter: Process AMV QI
-    number of generating apps: 4
-  compareVariables:
-    - reference:
-        name: MetaData/temporary_input_QI_recursive_filter_function
-      test:
-        name: MetaData/qiRecursiveFilterFunction
-    - reference:
-        name: TestReference/dummy_input_QI_with_forecast
-      test:
-        name: MetaData/qiWithForecast
-    - reference:
-        name: TestReference/dummy_input_QI_without_forecast
-      test:
-        name: MetaData/qiWithoutForecast
-    - reference:
-        name: MetaData/windPercentConfidence3
-      test:
-        name: MetaData/qiCommon
-    - reference:
-        name: MetaData/windPercentConfidence4
-      test:
-        name: MetaData/qiWeightedMixtureWithoutForecast
+  observers:
+  - obs space:
+      name: Satwind
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_noinv_qiODB.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/satwind_obs_1d_2020100106_noinv_awvqiODB_out.nc4
+      simulated variables: [windDirection]
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/temporary_input_QI_recursive_filter_function
+        type: float
+        source variable: MetaData/qiRecursiveFilterFunction
+    - filter: Process AMV QI
+      number of generating apps: 4
+      # Test file contains GOES-16 data with generating applications=[2,4,5,6]
+      # Percent_confidence_1 => 6 => qiWithForecast
+      # Percent_confidence_2 => 5 => qiWithoutForecast
+      # QI_with_/without_forecast are also present in input data,
+      # dummy_input_... have been added to input to compare with modified
+      # QI_with/without_forecast variables.
+      # Percent_confidence_3 => 4 => qiCommon
+      # Percent_confidence_4 => 2 => qiWeightedMixtureWithoutForecast
+      # qiRecursiveFilterFunction is unmodified from input data
+    compareVariables:
+      - reference:
+          name: MetaData/temporary_input_QI_recursive_filter_function
+        test:
+          name: MetaData/qiRecursiveFilterFunction
+      - reference:
+          name: TestReference/dummy_input_QI_with_forecast
+        test:
+          name: MetaData/qiWithForecast
+      - reference:
+          name: TestReference/dummy_input_QI_without_forecast
+        test:
+          name: MetaData/qiWithoutForecast
+      - reference:
+          name: MetaData/windPercentConfidence3
+        test:
+          name: MetaData/qiCommon
+      - reference:
+          name: MetaData/windPercentConfidence4
+        test:
+          name: MetaData/qiWeightedMixtureWithoutForecast
+  # Test one observation with 2 MPI ranks
+  - obs space:
+      name: Satwind, one observation
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_noinv_qiODB_1ob.nc4
+      simulated variables: [windDirection]
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/temporary_input_QI_recursive_filter_function
+        type: float
+        source variable: MetaData/qiRecursiveFilterFunction
+    - filter: Process AMV QI
+      number of generating apps: 4
+    compareVariables:
+      - reference:
+          name: MetaData/temporary_input_QI_recursive_filter_function
+        test:
+          name: MetaData/qiRecursiveFilterFunction
+      - reference:
+          name: TestReference/dummy_input_QI_with_forecast
+        test:
+          name: MetaData/qiWithForecast
+      - reference:
+          name: TestReference/dummy_input_QI_without_forecast
+        test:
+          name: MetaData/qiWithoutForecast
+      - reference:
+          name: MetaData/windPercentConfidence3
+        test:
+          name: MetaData/qiCommon
+      - reference:
+          name: MetaData/windPercentConfidence4
+        test:
+          name: MetaData/qiWeightedMixtureWithoutForecast

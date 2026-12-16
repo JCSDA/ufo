@@ -4,20 +4,21 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations: 
-- obs operator: 
-    name: GroundgnssROPP
-  obs space: 
-    name: Groundgnss
-    obsdatain: 
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/groundgnss_obs_2019123006_obs.nc
-    simulated variables: [zenithTotalDelay] 
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/groundgnss_obs_2019123006_ropp_opr_out.nc
-  geovals: 
-    filename: Data/ufo/testinput_tier_1/groundgnss_geovals_20191230T0600Z.nc4
-  norm ref: HofX
-  tolerance: 1.0e-3
+  observers:
+  - obs operator: 
+      name: GroundgnssROPP
+    obs space: 
+      name: Groundgnss
+      obsdatain: 
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/groundgnss_obs_2019123006_obs.nc
+      simulated variables: [zenithTotalDelay] 
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/groundgnss_obs_2019123006_ropp_opr_out.nc
+    geovals: 
+      filename: Data/ufo/testinput_tier_1/groundgnss_geovals_20191230T0600Z.nc4
+    norm ref: HofX
+    tolerance: 1.0e-3

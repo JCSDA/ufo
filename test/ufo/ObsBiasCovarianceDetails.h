@@ -37,7 +37,7 @@ void testObsBiasCovarianceDetails() {
   //  Setup ObsSpace
   const util::TimeWindow timeWindow(conf.getSubConfiguration("time window"));
   std::vector<eckit::LocalConfiguration> obsconfs
-    = conf.getSubConfigurations("observations");
+    = conf.getSubConfigurations("observations.observers");
 
   for (auto & oconf : obsconfs) {
     const double tolerance = oconf.getDouble("tolerance");

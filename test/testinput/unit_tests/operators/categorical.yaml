@@ -19,804 +19,805 @@ time window:
 # categorical operator is performing as expected.
 
 observations:
+  observers:
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/sequenceNumber.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: sequenceNumber
-    fallback operator: "Composite"
-    categorised operators: {"261": "Composite",
-    "159": "Composite",
-    "637": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/sequenceNumber.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: sequenceNumber
+      fallback operator: "Composite"
+      categorised operators: {"261": "Composite",
+      "159": "Composite",
+      "637": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# No operators assigned to values of the categorical variable, so the fallback will be used everywhere.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {}
-    operator configurations:
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
-
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Identity operator used for one value of the categorical variable.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Identity"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # No operators assigned to values of the categorical variable, so the fallback will be used everywhere.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.58276494804048
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {}
+      operator configurations:
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Identity operator used for all values of the categorical variable.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Identity",
-    "54857": "Identity",
-    "94332": "Identity",
-    "96935": "Identity"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Identity operator used for one value of the categorical variable.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.29086384535719
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Identity"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.58276494804048
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite and Identity operators used for different values of the categorical variable.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Identity",
-    "54857": "Composite",
-    "94332": "Identity",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Identity operator used for all values of the categorical variable.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.37753256777677
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Identity",
+      "54857": "Identity",
+      "94332": "Identity",
+      "96935": "Identity"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.29086384535719
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# Duplicate entry in categorised operators list (expect this to have no effect).
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite",
-    "54857": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite and Identity operators used for different values of the categorical variable.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Identity",
+      "54857": "Composite",
+      "94332": "Identity",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.37753256777677
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# The 'operator labels' section is used to differentiate between duplicate component operators.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite1"
-    categorised operators: {"47418": "Composite1",
-    "54857": "Composite1",
-    "94332": "Composite2",
-    "96935": "Composite2"}
-    operator labels: ["Identity", "Composite1", "Composite2"]
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # Duplicate entry in categorised operators list (expect this to have no effect).
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite",
+      "54857": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# The 'operator labels' section is used but has no effect.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator labels: ["Identity", "Composite"]
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # The 'operator labels' section is used to differentiate between duplicate component operators.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite1"
+      categorised operators: {"47418": "Composite1",
+      "54857": "Composite1",
+      "94332": "Composite2",
+      "96935": "Composite2"}
+      operator labels: ["Identity", "Composite1", "Composite2"]
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# The 'operator labels' section is used but is the incorrect length, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator labels: ["Identity"]
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # The 'operator labels' section is used but has no effect.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: Incorrect number of operator labels specified
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator labels: ["Identity", "Composite"]
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# The 'operator labels' section is used but has an incorrect entry, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator labels: ["Identity", "Nonexistent"]
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # The 'operator labels' section is used but is the incorrect length, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: The operator Composite has not been configured
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator labels: ["Identity"]
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: Incorrect number of operator labels specified
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# The 'operator labels' section is used but is incorrectly filled, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator labels: ["Identity", "Identity"]
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # The 'operator labels' section is used but has an incorrect entry, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: The operator Composite has not been configured
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator labels: ["Identity", "Nonexistent"]
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: The operator Composite has not been configured
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Categorical variable is MetaData/stationIdentification.
-# Composite operator used as fallback.
-# Composite operator used for all values of the categorical variable.
-# Duplicate entry in operator configurations list and the 'operator labels' section is not used, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # The 'operator labels' section is used but is incorrectly filled, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: There are at least two duplicate component operators. Consider using the 'operator labels' configuration option to differentiate between them
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator labels: ["Identity", "Identity"]
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: The operator Composite has not been configured
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# An invalid operator is provided for the fallback operator, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Nonexistent"
-    categorised operators: {"47418": "Composite",
-    "54857": "Composite",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Categorical variable is MetaData/stationIdentification.
+  # Composite operator used as fallback.
+  # Composite operator used for all values of the categorical variable.
+  # Duplicate entry in operator configurations list and the 'operator labels' section is not used, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: The operator Nonexistent has not been configured
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: There are at least two duplicate component operators. Consider using the 'operator labels' configuration option to differentiate between them
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# An invalid operator is provided for one of the categorised operators, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: stationIdentification
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Nonexistent",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # An invalid operator is provided for the fallback operator, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: The operator Nonexistent has not been configured
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Nonexistent"
+      categorised operators: {"47418": "Composite",
+      "54857": "Composite",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: The operator Nonexistent has not been configured
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# Incorrect type of categorical variable, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: pressure
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Nonexistent",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # An invalid operator is provided for one of the categorised operators, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: The categorical variable must be a vector of either strings or integers
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: stationIdentification
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Nonexistent",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: The operator Nonexistent has not been configured
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
 
-# A nonexistent categorical variable is provided, so expect an exception to be thrown.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
-    simulated variables: [windEastward, windNorthward, airTemperature]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/sondes_obs_2018041500_s_categorical_out.nc4
-  obs operator:
-    name: Categorical
-    observation alias file: ../resources/namemap/test_name_map.yaml
-    categorical variable: Nonexistent
-    fallback operator: "Composite"
-    categorised operators: {"47418": "Composite",
-    "54857": "Nonexistent",
-    "94332": "Composite",
-    "96935": "Composite"}
-    operator configurations:
-    - name: Identity
+  # Incorrect type of categorical variable, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+    obs operator:
+      name: Categorical
       observation alias file: ../resources/namemap/test_name_map.yaml
-    - name: Composite
-      components:
-       - name: Identity
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: airTemperature
-       - name: VertInterp
-         observation alias file: ../resources/namemap/test_name_map.yaml
-         variables:
-         - name: windNorthward
-         - name: windEastward
-         vertical coordinate: air_pressure
-         observation vertical coordinate: pressure
-         interpolation method: log-linear
-  expect constructor to throw exception with message: The categorical variable Nonexistent does not exist
-  geovals:
-    filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
-  linear obs operator test:
-    coef TL: 0.1
-    tolerance TL: 1.0e-11
-    tolerance AD: 1.0e-13
-  rms ref: 170.81126924331446
-  tolerance: 1.0e-06
+      categorical variable: pressure
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Nonexistent",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: The categorical variable must be a vector of either strings or integers
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06
+
+  # A nonexistent categorical variable is provided, so expect an exception to be thrown.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_s.nc4
+      simulated variables: [windEastward, windNorthward, airTemperature]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/sondes_obs_2018041500_s_categorical_out.nc4
+    obs operator:
+      name: Categorical
+      observation alias file: ../resources/namemap/test_name_map.yaml
+      categorical variable: Nonexistent
+      fallback operator: "Composite"
+      categorised operators: {"47418": "Composite",
+      "54857": "Nonexistent",
+      "94332": "Composite",
+      "96935": "Composite"}
+      operator configurations:
+      - name: Identity
+        observation alias file: ../resources/namemap/test_name_map.yaml
+      - name: Composite
+        components:
+         - name: Identity
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: airTemperature
+         - name: VertInterp
+           observation alias file: ../resources/namemap/test_name_map.yaml
+           variables:
+           - name: windNorthward
+           - name: windEastward
+           vertical coordinate: air_pressure
+           observation vertical coordinate: pressure
+           interpolation method: log-linear
+    expect constructor to throw exception with message: The categorical variable Nonexistent does not exist
+    geovals:
+      filename: Data/ufo/testinput_tier_1/sondes_geoval_2018041500_s.nc4
+    linear obs operator test:
+      coef TL: 0.1
+      tolerance TL: 1.0e-11
+      tolerance AD: 1.0e-13
+    rms ref: 170.81126924331446
+    tolerance: 1.0e-06

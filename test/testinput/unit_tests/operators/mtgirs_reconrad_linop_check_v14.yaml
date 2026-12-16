@@ -31,50 +31,51 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator: &ObsOperator
-    name: RTTOV
-    Absorbers: [Ozone]
-    linear obs operator:
-      increment variables: [air_temperature, water_vapor_mixing_ratio_wrt_moist_air]
-    obs options: &rttov_options
-      RTTOV_default_opts: UKMO_PS45
-      SatRad_compatibility: true
-      WMO_ID: &wmo_id [72]
-      Sat_ID: &sat_id [mtg_2]
-      Instrument_Name: &instrument_id IRS
-      CoefficientPath: &coefpath Data/
-      RTTOV_GasUnitConv: &gasunitconv true
-      UseRHwaterForQC: &UseRHwaterForQC true
-      RTTOV_ScaleRefOzone: &RTTOV_ScaleRefOzone true
-      RTTOV_clw_data: false
-      RTTOV_profile_checkinput: true
-      # use CAMEL emissivity atlas:
-      UseSurfaceEmissivityAtlas: true
-      SurfaceEmissivityAtlasName: CAMELClim
-      SurfaceEmissivityAtlasPath: Data/
-      ReconstructedRadianceCorrection: true
-      CMatrixPath:  Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_cmatrix_and_bias
-      RTTOV_switchrad: false # use radiance as input
-  obs space:
-    name: Test the bespoke operator for MTGIRS reconstructed radiances
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/mtgirs_202106241200_5obs.nc4
-    observed variables: [radiance]
-    simulated variables: [brightnessTemperature]
-    derived variables: [brightnessTemperature]
-    channels: *all_channels
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/mtgirs_202106241200_linop_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/mtgirs_geovals_202106241200_5locs.nc4
-  rms ref: 281.74644073
-  tolerance: 1.e-7
-  linear obs operator test:
-    coef TL: 1.e-4
-    tolerance TL: 1.0e-2
-    tolerance AD: 1.0e-11
+  observers:
+  - obs operator: &ObsOperator
+      name: RTTOV
+      Absorbers: [Ozone]
+      linear obs operator:
+        increment variables: [air_temperature, water_vapor_mixing_ratio_wrt_moist_air]
+      obs options: &rttov_options
+        RTTOV_default_opts: UKMO_PS45
+        SatRad_compatibility: true
+        WMO_ID: &wmo_id [72]
+        Sat_ID: &sat_id [mtg_2]
+        Instrument_Name: &instrument_id IRS
+        CoefficientPath: &coefpath Data/
+        RTTOV_GasUnitConv: &gasunitconv true
+        UseRHwaterForQC: &UseRHwaterForQC true
+        RTTOV_ScaleRefOzone: &RTTOV_ScaleRefOzone true
+        RTTOV_clw_data: false
+        RTTOV_profile_checkinput: true
+        # use CAMEL emissivity atlas:
+        UseSurfaceEmissivityAtlas: true
+        SurfaceEmissivityAtlasName: CAMELClim
+        SurfaceEmissivityAtlasPath: Data/
+        ReconstructedRadianceCorrection: true
+        CMatrixPath:  Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_cmatrix_and_bias
+        RTTOV_switchrad: false # use radiance as input
+    obs space:
+      name: Test the bespoke operator for MTGIRS reconstructed radiances
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/mtgirs_202106241200_5obs.nc4
+      observed variables: [radiance]
+      simulated variables: [brightnessTemperature]
+      derived variables: [brightnessTemperature]
+      channels: *all_channels
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/mtgirs_202106241200_linop_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/mtgirs_geovals_202106241200_5locs.nc4
+    rms ref: 281.74644073
+    tolerance: 1.e-7
+    linear obs operator test:
+      coef TL: 1.e-4
+      tolerance TL: 1.0e-2
+      tolerance AD: 1.0e-11
 

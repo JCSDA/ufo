@@ -7,30 +7,31 @@ time window:
   end: 2019-06-15T03:30:00Z
 
 observations:
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_winproflags.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [windEastward]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_winproflags_obsfilter_out.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: windEastward
-    Checks: ["Basic", "WinProFlags"]
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    PrintStationID: true
-  HofX: HofX
-  passedBenchmark: 59
-  benchmarkFlag: 24
-  flaggedBenchmark: 77
+  observers:
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_winproflags.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [windEastward]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_winproflags_obsfilter_out.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: windEastward
+      Checks: ["Basic", "WinProFlags"]
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      PrintStationID: true
+    HofX: HofX
+    passedBenchmark: 59
+    benchmarkFlag: 24
+    flaggedBenchmark: 77

@@ -4,26 +4,27 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: ADT
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/synthetic-adt-2018041500.nc
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/synthetic-adt-2018041500_function_output.nc
-    simulated variables: [absoluteDynamicTopography]
-    observed variables: [absoluteDynamicTopography]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/synthetic-adt-2018041500-geovals.nc
-  obs function:
-    name: ObsFunction/LinearCombination
-    options:
-      variables: [GeoVaLs/representation_error,
-                  ObsError/absoluteDynamicTopography]
-      coefs: [0.1,
-              1.0]
-    variables: [ObsError]
-    tolerance: 1.0e-8
+  observers:
+  - obs space:
+      name: ADT
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/synthetic-adt-2018041500.nc
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/synthetic-adt-2018041500_function_output.nc
+      simulated variables: [absoluteDynamicTopography]
+      observed variables: [absoluteDynamicTopography]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/synthetic-adt-2018041500-geovals.nc
+    obs function:
+      name: ObsFunction/LinearCombination
+      options:
+        variables: [GeoVaLs/representation_error,
+                    ObsError/absoluteDynamicTopography]
+        coefs: [0.1,
+                1.0]
+      variables: [ObsError]
+      tolerance: 1.0e-8

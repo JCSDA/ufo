@@ -4,25 +4,26 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice]
-    Cloud_Fraction: 1.0
-    obs options:
-      Sensor_ID: amsua_aqua
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: amsua_aqua
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/instruments/radiance/amsua_aqua_obs_2020110112_m.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-15
-  geovals:
-    filename: Data/ufo/testinput_tier_1/instruments/radiance/amsua_aqua_geoval_2020110112_m.nc4
-  vector ref: ObsValue
-  tolerance: 1.e-1
+  observers:
+  - obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3,CO2]
+      Clouds: [Water, Ice]
+      Cloud_Fraction: 1.0
+      obs options:
+        Sensor_ID: amsua_aqua
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: amsua_aqua
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/instruments/radiance/amsua_aqua_obs_2020110112_m.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-15
+    geovals:
+      filename: Data/ufo/testinput_tier_1/instruments/radiance/amsua_aqua_geoval_2020110112_m.nc4
+    vector ref: ObsValue
+    tolerance: 1.e-1
 

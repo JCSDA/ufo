@@ -5,58 +5,59 @@ time window:
   end: 2024-12-01T15:00:00Z
 
 observations:
-- obs space:
-    name: Test PC scores to radiance (and then brightness temperature) conversion
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/PCscores_transform_iasi_2024120112.nc4
-    observed variables: []
-    simulated variables: [brightnessTemperature]
-    derived variables: [brightnessTemperature]
-    channels: *all_channels
-  obs pre filters:
-### PC scores to spectral radiance (W / (m^2.sr.m^-1))
-  - filter: Variable Transforms
-    Transform: SatRadianceFromPCScores
-    destination variable:
-      name: radiance
+  observers:
+  - obs space:
+      name: Test PC scores to radiance (and then brightness temperature) conversion
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/PCscores_transform_iasi_2024120112.nc4
+      observed variables: []
+      simulated variables: [brightnessTemperature]
+      derived variables: [brightnessTemperature]
       channels: *all_channels
-    reconstruction operator file: Data/ufo/testinput_tier_1/resources/auxillary/iasi_pcscores_reconstructor.nc4
-    operator data group: PCScores # default
-    operator channel group: MetaData # default
-    number of principal components: 300
-    principal component scores variable: MetaData/principalComponentScore
-    reconstruction scaling factor: 0.5 # default
-### Assign channel wavenumbers in m-1
-  - filter: Variable Assignment
-    assignments:
-    - name: MetaData/wavenumber
-      type: float
-      channels: *all_channels
-      function:
-        name: ObsFunction/LinearCombination
-        options:
-          variables:
-          - name: DerivedObsValue/radiance
-            channels: *all_channels
-          coefs: [25.0]
-          intercept: 64475.0
-          use channel numbers: true
-### Radiance to brightness temperature (K)
-  - filter: Variable Transforms
-    Transform: SatBrightnessTempFromRad
-    transform from:
-      name: DerivedObsValue/radiance
-      channels: *all_channels
-    spectral variable:
-      name: MetaData/wavenumber
-      channels: *all_channels
-    radiance units: wavenumber
-### Compare variables output
-  compareVariables:
-  - reference:
-      name: DerivedObsValue/brightnessTemperature
-    test:
-      name: TestReference/brightnessTemperature
-    absTol: 2.0e-4
+    obs pre filters:
+  ### PC scores to spectral radiance (W / (m^2.sr.m^-1))
+    - filter: Variable Transforms
+      Transform: SatRadianceFromPCScores
+      destination variable:
+        name: radiance
+        channels: *all_channels
+      reconstruction operator file: Data/ufo/testinput_tier_1/resources/auxillary/iasi_pcscores_reconstructor.nc4
+      operator data group: PCScores # default
+      operator channel group: MetaData # default
+      number of principal components: 300
+      principal component scores variable: MetaData/principalComponentScore
+      reconstruction scaling factor: 0.5 # default
+  ### Assign channel wavenumbers in m-1
+    - filter: Variable Assignment
+      assignments:
+      - name: MetaData/wavenumber
+        type: float
+        channels: *all_channels
+        function:
+          name: ObsFunction/LinearCombination
+          options:
+            variables:
+            - name: DerivedObsValue/radiance
+              channels: *all_channels
+            coefs: [25.0]
+            intercept: 64475.0
+            use channel numbers: true
+  ### Radiance to brightness temperature (K)
+    - filter: Variable Transforms
+      Transform: SatBrightnessTempFromRad
+      transform from:
+        name: DerivedObsValue/radiance
+        channels: *all_channels
+      spectral variable:
+        name: MetaData/wavenumber
+        channels: *all_channels
+      radiance units: wavenumber
+  ### Compare variables output
+    compareVariables:
+    - reference:
+        name: DerivedObsValue/brightnessTemperature
+      test:
+        name: TestReference/brightnessTemperature
+      absTol: 2.0e-4

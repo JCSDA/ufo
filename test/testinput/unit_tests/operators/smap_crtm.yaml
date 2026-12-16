@@ -4,39 +4,40 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: CRTM
-    Absorbers: [H2O,O3,CO2]
-    Clouds: [Water, Ice]
-    Cloud_Fraction: 1.0
-    Salinity: on
-    SurfaceWindGeoVars: uv
-    linear obs operator:
+  observers:
+  - obs operator:
+      name: CRTM
       Absorbers: [H2O,O3,CO2]
       Clouds: [Water, Ice]
-      Surfaces: [Water_Temperature, Salinity]
-    obs options:
-      Sensor_ID: radiometer_smap
-      EndianType: little_endian
-      CoefficientPath: Data/
-  obs space:
-    name: radiometer_smap
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/smap_obs_2018041500_m.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/smap_obs_2018041500_m_crtm_opr_out.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 1-2
-  geovals:
-    filename: Data/ufo/testinput_tier_1/smap_geoval_2018041500_m.nc4
-  rms ref: 216.57286586298164
-  tolerance: 1.e-2
-  linear obs operator test:
-    coef TL: 1.e-3
-    tolerance TL: 1.0e-3
-    tolerance AD: 1.0e-11
+      Cloud_Fraction: 1.0
+      Salinity: on
+      SurfaceWindGeoVars: uv
+      linear obs operator:
+        Absorbers: [H2O,O3,CO2]
+        Clouds: [Water, Ice]
+        Surfaces: [Water_Temperature, Salinity]
+      obs options:
+        Sensor_ID: radiometer_smap
+        EndianType: little_endian
+        CoefficientPath: Data/
+    obs space:
+      name: radiometer_smap
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/smap_obs_2018041500_m.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/smap_obs_2018041500_m_crtm_opr_out.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 1-2
+    geovals:
+      filename: Data/ufo/testinput_tier_1/smap_geoval_2018041500_m.nc4
+    rms ref: 216.57286586298164
+    tolerance: 1.e-2
+    linear obs operator test:
+      coef TL: 1.e-3
+      tolerance TL: 1.0e-3
+      tolerance AD: 1.0e-11
 

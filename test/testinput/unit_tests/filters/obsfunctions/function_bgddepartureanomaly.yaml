@@ -4,27 +4,28 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: amsr2
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsr2_obs_20191230T0000Z_100subset.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 7-9,11-13
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/amsr2_obs_20191230T0000Z_100subset_BgdDepartureAnomaly_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/amsr2_geovals_20191230T0000Z_100subset.nc4
-  obs function:
-    name: ObsFunction/BgdDepartureAnomaly
-    options:
-      channel_low_freq: 11
-      channel_high_freq: 13
-      test_hofx: MetOfficeHofX
-      ObsBias: ObsBias
-    variables: [mwicloud]
-    tolerance: 1.0e-6
+  observers:
+  - obs space:
+      name: amsr2
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsr2_obs_20191230T0000Z_100subset.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 7-9,11-13
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/amsr2_obs_20191230T0000Z_100subset_BgdDepartureAnomaly_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/amsr2_geovals_20191230T0000Z_100subset.nc4
+    obs function:
+      name: ObsFunction/BgdDepartureAnomaly
+      options:
+        channel_low_freq: 11
+        channel_high_freq: 13
+        test_hofx: MetOfficeHofX
+        ObsBias: ObsBias
+      variables: [mwicloud]
+      tolerance: 1.0e-6
 

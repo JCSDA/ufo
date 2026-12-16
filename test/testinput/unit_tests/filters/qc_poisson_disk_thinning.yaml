@@ -7,531 +7,532 @@ time window:
   end: 2030-12-31T23:59:59Z
 
 observations:
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_poisson_disk_thinning_out1.nc4
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Domain Check
-    filter variables:
-    - name: airTemperature
-    where:
-    - variable:
-        name: MetaData/superObservation
-      is_in: 1
-  - filter: Poisson Disk Thinning
-    min_horizontal_spacing: { "0": 2000, "1": 1000 }
-    exclusion_volume_shape: ellipsoid
-    shuffle: false # visit observations in the same order as the Met Office function did
-    category_variable:
-      name: MetaData/scan_index
-    priority_variable:
-      name: MetaData/thinningPriority
-  passedBenchmark: 34
-  passedObservationsBenchmark: &referencePassedObsIds
-      - 2500
-      - 2501
-      - 2502
-      - 2503
-      - 2510
-      - 2511
-      - 2514
-      - 2529
-      - 2545
-      - 3333
-      - 3334
-      - 3335
-      - 3336
-      - 3339
-      - 3341
-      - 3343
-      - 3353
-      - 3400
-      - 7500
-      - 7501
-      - 7502
-      - 7503
-      - 7504
-      - 7505
-      - 7506
-      - 7510
-      - 7511
-      - 7513
-      - 7514
-      - 7515
-      - 7590
-      - 7597
-      - 7603
-      - 7635
-# Same as above, but with records grouped by the category variable
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_poisson_disk_thinning_out2.nc4
-      obsgrouping:
-        group variables: [ "scan_index" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Domain Check
-    filter variables:
-    - name: airTemperature
-    where:
-    - variable:
-        name: MetaData/superObservation
-      is_in: 1
-  - filter: Poisson Disk Thinning
-    min_horizontal_spacing: { "0": 2000, "1": 1000 }
-    exclusion_volume_shape: ellipsoid
-    shuffle: false # visit observations in the same order as the Met Office function did
-    category_variable:
-      name: MetaData/scan_index
-    priority_variable:
-      name: MetaData/thinningPriority
-  passedBenchmark: 34
-  passedObservationsBenchmark: *referencePassedObsIds
-# Same as above, but with records grouped by something else than the category variable
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_poisson_disk_thinning_out3.nc4
-      obsgrouping:
-        group variables: [ "thinningPriority" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Domain Check
-    filter variables:
-    - name: airTemperature
-    where:
-    - variable:
-        name: MetaData/superObservation
-      is_in: 1
-  - filter: Poisson Disk Thinning
-    min_horizontal_spacing: { "0": 2000, "1": 1000 }
-    exclusion_volume_shape: ellipsoid
-    shuffle: false # visit observations in the same order as the Met Office function did
-    category_variable:
-      name: MetaData/scan_index
-    priority_variable:
-      name: MetaData/thinningPriority
-  passedBenchmark: 34
-  passedObservationsBenchmark: *referencePassedObsIds
-# Same as above, but with records not grouped, and 'account for where' used
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_poisson_disk_thinning_out2.nc4
-      obsgrouping:
-        group variables: [ "scan_index" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Domain Check
-    filter variables:
-    - name: airTemperature
-    where:
-    - variable:
-        name: MetaData/superObservation
-      is_in: 1
-  - filter: Poisson Disk Thinning
-    min_horizontal_spacing: { "0": 2000, "1": 1000 }
-    exclusion_volume_shape: ellipsoid
-    shuffle: false # visit observations in the same order as the Met Office function did
-    account_for_where_in_gather: true
-    priority_variable:
-      name: MetaData/thinningPriority
-  passedBenchmark: 34
-- obs space:
-    name: Aircraft
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_poisson_disk_thinning_out1.nc4
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Domain Check
-    filter variables:
-    - name: airTemperature
-    where:
-    - variable:
-        name: MetaData/superObservation
-      is_in: 1
-  - filter: Poisson Disk Thinning
-    min_latitude_spacing: { "0": 50, "1": 40 }
-    min_longitude_spacing: { "0": 50, "1": 40 }
-    exclusion_volume_shape: box
-    shuffle: false # visit observations in the same order as the Met Office function did
-    category_variable:
-      name: MetaData/scan_index
-    priority_variable:
-      name: MetaData/thinningPriority
-  passedBenchmark: 20
-  passedObservationsBenchmark:
-      - 2500
-      - 2501
-      - 2502
-      - 2507
-      - 2509
-      - 2514
-      - 3333
-      - 3334
-      - 3335
-      - 3336
-      - 3712
-      - 7500
-      - 7501
-      - 7503
-      - 7504
-      - 7506
-      - 7511
-      - 7513
-      - 7514
-      - 7884
-- obs space:
-    name: Ocean Profile, sort vertical descending (bottom to surface)
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime"]
-        sort variable: "depthBelowWaterSurface"
-        sort order: "ascending"
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/oceanprofile_levelsubsample_testout.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning # Thinning bottom to surface on data sorted surface to bottom
-    min_vertical_spacing: 99.999
-    shuffle: false
-    sort_vertical: "descending"
-    pressure_coordinate: depthBelowWaterSurface
-    pressure_group: MetaData
-    category_variable:
-      name: MetaData/stationIdentification
-  passedBenchmark: 16
-  passedObservationsBenchmark:
-      - 2
-      - 6
-      - 10
-      - 11
-      - 15
-      - 19
-      - 23
-      - 27
-      - 30
-      - 33
-      - 36
-      - 39
-      - 42
-      - 45
-      - 49
-      - 50
-- obs space:
-    name: Ocean Profile, sort vertical descending (bottom to surface), use the group_by_record_id option
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime"]
-        sort variable: "depthBelowWaterSurface"
-        sort order: "ascending"
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/oceanprofile_levelsubsample_testout.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning # Thinning bottom to surface on data sorted surface to bottom
-    min_vertical_spacing: 99.999
-    shuffle: false
-    sort_vertical: "descending"
-    pressure_coordinate: depthBelowWaterSurface
-    pressure_group: MetaData
-    group_by_record_id: true
-  passedBenchmark: 16
-  passedObservationsBenchmark:
-      - 2
-      - 6
-      - 10
-      - 11
-      - 15
-      - 19
-      - 23
-      - 27
-      - 30
-      - 33
-      - 36
-      - 39
-      - 42
-      - 45
-      - 49
-      - 50
+  observers:
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_poisson_disk_thinning_out1.nc4
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Domain Check
+      filter variables:
+      - name: airTemperature
+      where:
+      - variable:
+          name: MetaData/superObservation
+        is_in: 1
+    - filter: Poisson Disk Thinning
+      min_horizontal_spacing: { "0": 2000, "1": 1000 }
+      exclusion_volume_shape: ellipsoid
+      shuffle: false # visit observations in the same order as the Met Office function did
+      category_variable:
+        name: MetaData/scan_index
+      priority_variable:
+        name: MetaData/thinningPriority
+    passedBenchmark: 34
+    passedObservationsBenchmark: &referencePassedObsIds
+        - 2500
+        - 2501
+        - 2502
+        - 2503
+        - 2510
+        - 2511
+        - 2514
+        - 2529
+        - 2545
+        - 3333
+        - 3334
+        - 3335
+        - 3336
+        - 3339
+        - 3341
+        - 3343
+        - 3353
+        - 3400
+        - 7500
+        - 7501
+        - 7502
+        - 7503
+        - 7504
+        - 7505
+        - 7506
+        - 7510
+        - 7511
+        - 7513
+        - 7514
+        - 7515
+        - 7590
+        - 7597
+        - 7603
+        - 7635
+  # Same as above, but with records grouped by the category variable
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_poisson_disk_thinning_out2.nc4
+        obsgrouping:
+          group variables: [ "scan_index" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Domain Check
+      filter variables:
+      - name: airTemperature
+      where:
+      - variable:
+          name: MetaData/superObservation
+        is_in: 1
+    - filter: Poisson Disk Thinning
+      min_horizontal_spacing: { "0": 2000, "1": 1000 }
+      exclusion_volume_shape: ellipsoid
+      shuffle: false # visit observations in the same order as the Met Office function did
+      category_variable:
+        name: MetaData/scan_index
+      priority_variable:
+        name: MetaData/thinningPriority
+    passedBenchmark: 34
+    passedObservationsBenchmark: *referencePassedObsIds
+  # Same as above, but with records grouped by something else than the category variable
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_poisson_disk_thinning_out3.nc4
+        obsgrouping:
+          group variables: [ "thinningPriority" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Domain Check
+      filter variables:
+      - name: airTemperature
+      where:
+      - variable:
+          name: MetaData/superObservation
+        is_in: 1
+    - filter: Poisson Disk Thinning
+      min_horizontal_spacing: { "0": 2000, "1": 1000 }
+      exclusion_volume_shape: ellipsoid
+      shuffle: false # visit observations in the same order as the Met Office function did
+      category_variable:
+        name: MetaData/scan_index
+      priority_variable:
+        name: MetaData/thinningPriority
+    passedBenchmark: 34
+    passedObservationsBenchmark: *referencePassedObsIds
+  # Same as above, but with records not grouped, and 'account for where' used
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_poisson_disk_thinning_out2.nc4
+        obsgrouping:
+          group variables: [ "scan_index" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Domain Check
+      filter variables:
+      - name: airTemperature
+      where:
+      - variable:
+          name: MetaData/superObservation
+        is_in: 1
+    - filter: Poisson Disk Thinning
+      min_horizontal_spacing: { "0": 2000, "1": 1000 }
+      exclusion_volume_shape: ellipsoid
+      shuffle: false # visit observations in the same order as the Met Office function did
+      account_for_where_in_gather: true
+      priority_variable:
+        name: MetaData/thinningPriority
+    passedBenchmark: 34
+  - obs space:
+      name: Aircraft
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_poisson_disk_thinning_out1.nc4
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Domain Check
+      filter variables:
+      - name: airTemperature
+      where:
+      - variable:
+          name: MetaData/superObservation
+        is_in: 1
+    - filter: Poisson Disk Thinning
+      min_latitude_spacing: { "0": 50, "1": 40 }
+      min_longitude_spacing: { "0": 50, "1": 40 }
+      exclusion_volume_shape: box
+      shuffle: false # visit observations in the same order as the Met Office function did
+      category_variable:
+        name: MetaData/scan_index
+      priority_variable:
+        name: MetaData/thinningPriority
+    passedBenchmark: 20
+    passedObservationsBenchmark:
+        - 2500
+        - 2501
+        - 2502
+        - 2507
+        - 2509
+        - 2514
+        - 3333
+        - 3334
+        - 3335
+        - 3336
+        - 3712
+        - 7500
+        - 7501
+        - 7503
+        - 7504
+        - 7506
+        - 7511
+        - 7513
+        - 7514
+        - 7884
+  - obs space:
+      name: Ocean Profile, sort vertical descending (bottom to surface)
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime"]
+          sort variable: "depthBelowWaterSurface"
+          sort order: "ascending"
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/oceanprofile_levelsubsample_testout.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning # Thinning bottom to surface on data sorted surface to bottom
+      min_vertical_spacing: 99.999
+      shuffle: false
+      sort_vertical: "descending"
+      pressure_coordinate: depthBelowWaterSurface
+      pressure_group: MetaData
+      category_variable:
+        name: MetaData/stationIdentification
+    passedBenchmark: 16
+    passedObservationsBenchmark:
+        - 2
+        - 6
+        - 10
+        - 11
+        - 15
+        - 19
+        - 23
+        - 27
+        - 30
+        - 33
+        - 36
+        - 39
+        - 42
+        - 45
+        - 49
+        - 50
+  - obs space:
+      name: Ocean Profile, sort vertical descending (bottom to surface), use the group_by_record_id option
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime"]
+          sort variable: "depthBelowWaterSurface"
+          sort order: "ascending"
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/oceanprofile_levelsubsample_testout.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning # Thinning bottom to surface on data sorted surface to bottom
+      min_vertical_spacing: 99.999
+      shuffle: false
+      sort_vertical: "descending"
+      pressure_coordinate: depthBelowWaterSurface
+      pressure_group: MetaData
+      group_by_record_id: true
+    passedBenchmark: 16
+    passedObservationsBenchmark:
+        - 2
+        - 6
+        - 10
+        - 11
+        - 15
+        - 19
+        - 23
+        - 27
+        - 30
+        - 33
+        - 36
+        - 39
+        - 42
+        - 45
+        - 49
+        - 50
 
-- obs space:
-    name: Ocean Profile, sort vertical descending (bottom to surface), use the group_by_record_id and account_for_where_in_gather options
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime"]
-        sort variable: "depthBelowWaterSurface"
-        sort order: "ascending"
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/oceanprofile_levelsubsample_testout.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning # Thinning bottom to surface on data sorted surface to bottom
-    where:
-    - variable:
-        name: MetaData/latitude
-      minvalue: -90.0
-    min_vertical_spacing: 99.999
-    shuffle: false
-    sort_vertical: "descending"
-    pressure_coordinate: depthBelowWaterSurface
-    pressure_group: MetaData
-    group_by_record_id: true
-    account_for_where_in_gather: true
-  passedBenchmark: 16
-  passedObservationsBenchmark:
-      - 2
-      - 6
-      - 10
-      - 11
-      - 15
-      - 19
-      - 23
-      - 27
-      - 30
-      - 33
-      - 36
-      - 39
-      - 42
-      - 45
-      - 49
-      - 50
-- obs space:
-    name: Ocean Profile, sort vertical ascending (surface to bottom)
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime"]
-        sort variable: "depthBelowWaterSurface"
-        sort order: "ascending"
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/oceanprofile_levelsubsample_ascending_testout.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning # Thinning in same vertical order as sorting, >50m depth
-    where:
-    - variable:
-        name: MetaData/depthBelowWaterSurface
-      minvalue: 50.001
-    min_vertical_spacing: 49.999
-    shuffle: false
-    sort_vertical: "ascending"
-    pressure_coordinate: depthBelowWaterSurface
-    pressure_group: MetaData
-    category_variable:
-      name: MetaData/stationIdentification
-  passedBenchmark: 30
-  passedObservationsBenchmark:
-      - 0
-      - 1
-      - 2
-      - 4
-      - 6
-      - 8
-      - 10
-      - 11
-      - 12
-      - 13
-      - 15
-      - 17
-      - 19
-      - 21
-      - 23
-      - 25
-      - 27
-      - 28
-      - 29
-      - 30
-      - 32
-      - 34
-      - 36
-      - 38
-      - 40
-      - 42
-      - 44
-      - 47
-      - 49
-      - 50
-- obs space:
-    name: Simple ocean horizontal thinning median selection example
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Perform Action # Reject one observation to test calculation of median from even number.
-    where:
-    - variable:
-        name: MetaData/latitude
-      is_close_to_any_of: [50]
-      absolute_tolerance: 1
-    - variable:
-        name: MetaData/longitude
-      is_close_to_any_of: [-146]
-      absolute_tolerance: 1
-    - variable:
-        name: MetaData/depthBelowWaterSurface
-      is_close_to_any_of: [150]
-      absolute_tolerance: 1
-    action:
-      name: reject
-  - filter: Poisson Disk Thinning # To test selection of median value.
-    filter variables:
-    - name: waterTemperature
-    min_horizontal_spacing: 50
-    shuffle: false
-    select median: true
-    write median: true
-  passedBenchmark: 4
-  passedObservationsBenchmark:
-      - 4
-      - 19
-      - 38
-      - 50
-  compareVariables:
-    - reference:
-        name: TestReferenceMedian/waterTemperature
-      test:
-        name: DerivedObsValue/waterTemperature
-- obs space:
-    name: Simple ocean horizontal thinning median selection example and OPS compatibility mode
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Perform Action # Reject one observation to test calculation of median from even number.
-    where:
-    - variable:
-        name: MetaData/latitude
-      is_close_to_any_of: [50]
-      absolute_tolerance: 1
-    - variable:
-        name: MetaData/longitude
-      is_close_to_any_of: [-146]
-      absolute_tolerance: 1
-    - variable:
-        name: MetaData/depthBelowWaterSurface
-      is_close_to_any_of: [150]
-      absolute_tolerance: 1
-    action:
-      name: reject
-  - filter: Poisson Disk Thinning # To test selection of median value.
-    filter variables:
-    - name: waterTemperature
-    min_horizontal_spacing: 50
-    shuffle: false
-    select median: true
-    write median: true
-    ops compatibility mode: true
-  passedBenchmark: 4
-  passedObservationsBenchmark:
-      - 6
-      - 19
-      - 38
-      - 50
-  compareVariables:
-    - reference:
-        name: TestReferenceMedian/waterTemperatureOPSCompatibility
-      test:
-        name: DerivedObsValue/waterTemperature
-- obs space:
-    name: Simple ocean horizontal thinning median selection example - write median options exception
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning 
-    filter variables:
-    - name: waterTemperature
-    min_horizontal_spacing: 50
-    shuffle: false
-    write median: true
-  expectExceptionWithMessage: "UserError: : write median has no effect if select median is not set."
-- obs space:
-    name: Simple ocean horizontal thinning median selection example - ops mode options exception
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning 
-    filter variables:
-    - name: waterTemperature
-    min_horizontal_spacing: 50
-    shuffle: false
-    ops compatibility mode: true
-  expectExceptionWithMessage: "UserError: : ops compatibility mode has no effect if select median is not set."
-- obs space:
-    name: Simple ocean horizontal thinning median selection example - number of variables exception
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
-    simulated variables: [waterTemperature]
-  obs pre filters:
-  - filter: Poisson Disk Thinning 
-    filter variables:
-    - name: waterTemperature
-    - name: waterTemperature
-    min_horizontal_spacing: 50
-    shuffle: false
-    select median: true
-  expectExceptionWithMessage: "UserError: PoissonDiskThinning error: The select median option will only work when the filter is used with a single filter variable."
+  - obs space:
+      name: Ocean Profile, sort vertical descending (bottom to surface), use the group_by_record_id and account_for_where_in_gather options
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime"]
+          sort variable: "depthBelowWaterSurface"
+          sort order: "ascending"
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/oceanprofile_levelsubsample_testout.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning # Thinning bottom to surface on data sorted surface to bottom
+      where:
+      - variable:
+          name: MetaData/latitude
+        minvalue: -90.0
+      min_vertical_spacing: 99.999
+      shuffle: false
+      sort_vertical: "descending"
+      pressure_coordinate: depthBelowWaterSurface
+      pressure_group: MetaData
+      group_by_record_id: true
+      account_for_where_in_gather: true
+    passedBenchmark: 16
+    passedObservationsBenchmark:
+        - 2
+        - 6
+        - 10
+        - 11
+        - 15
+        - 19
+        - 23
+        - 27
+        - 30
+        - 33
+        - 36
+        - 39
+        - 42
+        - 45
+        - 49
+        - 50
+  - obs space:
+      name: Ocean Profile, sort vertical ascending (surface to bottom)
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime"]
+          sort variable: "depthBelowWaterSurface"
+          sort order: "ascending"
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/oceanprofile_levelsubsample_ascending_testout.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning # Thinning in same vertical order as sorting, >50m depth
+      where:
+      - variable:
+          name: MetaData/depthBelowWaterSurface
+        minvalue: 50.001
+      min_vertical_spacing: 49.999
+      shuffle: false
+      sort_vertical: "ascending"
+      pressure_coordinate: depthBelowWaterSurface
+      pressure_group: MetaData
+      category_variable:
+        name: MetaData/stationIdentification
+    passedBenchmark: 30
+    passedObservationsBenchmark:
+        - 0
+        - 1
+        - 2
+        - 4
+        - 6
+        - 8
+        - 10
+        - 11
+        - 12
+        - 13
+        - 15
+        - 17
+        - 19
+        - 21
+        - 23
+        - 25
+        - 27
+        - 28
+        - 29
+        - 30
+        - 32
+        - 34
+        - 36
+        - 38
+        - 40
+        - 42
+        - 44
+        - 47
+        - 49
+        - 50
+  - obs space:
+      name: Simple ocean horizontal thinning median selection example
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Perform Action # Reject one observation to test calculation of median from even number.
+      where:
+      - variable:
+          name: MetaData/latitude
+        is_close_to_any_of: [50]
+        absolute_tolerance: 1
+      - variable:
+          name: MetaData/longitude
+        is_close_to_any_of: [-146]
+        absolute_tolerance: 1
+      - variable:
+          name: MetaData/depthBelowWaterSurface
+        is_close_to_any_of: [150]
+        absolute_tolerance: 1
+      action:
+        name: reject
+    - filter: Poisson Disk Thinning # To test selection of median value.
+      filter variables:
+      - name: waterTemperature
+      min_horizontal_spacing: 50
+      shuffle: false
+      select median: true
+      write median: true
+    passedBenchmark: 4
+    passedObservationsBenchmark:
+        - 4
+        - 19
+        - 38
+        - 50
+    compareVariables:
+      - reference:
+          name: TestReferenceMedian/waterTemperature
+        test:
+          name: DerivedObsValue/waterTemperature
+  - obs space:
+      name: Simple ocean horizontal thinning median selection example and OPS compatibility mode
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Perform Action # Reject one observation to test calculation of median from even number.
+      where:
+      - variable:
+          name: MetaData/latitude
+        is_close_to_any_of: [50]
+        absolute_tolerance: 1
+      - variable:
+          name: MetaData/longitude
+        is_close_to_any_of: [-146]
+        absolute_tolerance: 1
+      - variable:
+          name: MetaData/depthBelowWaterSurface
+        is_close_to_any_of: [150]
+        absolute_tolerance: 1
+      action:
+        name: reject
+    - filter: Poisson Disk Thinning # To test selection of median value.
+      filter variables:
+      - name: waterTemperature
+      min_horizontal_spacing: 50
+      shuffle: false
+      select median: true
+      write median: true
+      ops compatibility mode: true
+    passedBenchmark: 4
+    passedObservationsBenchmark:
+        - 6
+        - 19
+        - 38
+        - 50
+    compareVariables:
+      - reference:
+          name: TestReferenceMedian/waterTemperatureOPSCompatibility
+        test:
+          name: DerivedObsValue/waterTemperature
+  - obs space:
+      name: Simple ocean horizontal thinning median selection example - write median options exception
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning 
+      filter variables:
+      - name: waterTemperature
+      min_horizontal_spacing: 50
+      shuffle: false
+      write median: true
+    expectExceptionWithMessage: "UserError: : write median has no effect if select median is not set."
+  - obs space:
+      name: Simple ocean horizontal thinning median selection example - ops mode options exception
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning 
+      filter variables:
+      - name: waterTemperature
+      min_horizontal_spacing: 50
+      shuffle: false
+      ops compatibility mode: true
+    expectExceptionWithMessage: "UserError: : ops compatibility mode has no effect if select median is not set."
+  - obs space:
+      name: Simple ocean horizontal thinning median selection example - number of variables exception
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_poisson_disk_thinning_sort.nc4
+      simulated variables: [waterTemperature]
+    obs pre filters:
+    - filter: Poisson Disk Thinning 
+      filter variables:
+      - name: waterTemperature
+      - name: waterTemperature
+      min_horizontal_spacing: 50
+      shuffle: false
+      select median: true
+    expectExceptionWithMessage: "UserError: PoissonDiskThinning error: The select median option will only work when the filter is used with a single filter variable."

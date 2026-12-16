@@ -17,270 +17,271 @@ time window:
   end: 2030-01-01T00:00:00Z
 
 observations:
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records not treated as single obs
-# - Category variable not used
-# Results:
-# - Only one observation is kept (closest to bin centre, location 7)
-- obs space:
-    name: Records are not single obs, no category variable
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out1.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    distance_norm: maximum
-  passedObservationsBenchmark: [7]
-  passedBenchmark: 1
+  observers:
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records not treated as single obs
+  # - Category variable not used
+  # Results:
+  # - Only one observation is kept (closest to bin centre, location 7)
+  - obs space:
+      name: Records are not single obs, no category variable
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out1.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      distance_norm: maximum
+    passedObservationsBenchmark: [7]
+    passedBenchmark: 1
 
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records not treated as single obs
-# - Category variable equal to stationIdentification
-# Results:
-# - Thinning performed within each profile. Only one location kept in each case.
-# - Locations with times closest to 270: 1, 3, 5, 7, 8, 10, 12, 14.
-- obs space:
-    name: Records are not single obs, category variable stationIdentification
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out2.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    category_variable: MetaData/stationIdentification
-    distance_norm: maximum
-  passedObservationsBenchmark: [1, 3, 5, 7, 8, 10, 12, 14]
-  passedBenchmark: 8
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records not treated as single obs
+  # - Category variable equal to stationIdentification
+  # Results:
+  # - Thinning performed within each profile. Only one location kept in each case.
+  # - Locations with times closest to 270: 1, 3, 5, 7, 8, 10, 12, 14.
+  - obs space:
+      name: Records are not single obs, category variable stationIdentification
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out2.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      category_variable: MetaData/stationIdentification
+      distance_norm: maximum
+    passedObservationsBenchmark: [1, 3, 5, 7, 8, 10, 12, 14]
+    passedBenchmark: 8
 
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records not treated as single obs
-# - Category variable equal to category
-# Results:
-# - Category overrides division into records.
-# - Thinning performed within each category. Only one location kept in each case.
-# - Locations with times closest to 270: 7, 8
-- obs space:
-    name: Records are not single obs, category variable category
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out3.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    category_variable: MetaData/category
-    distance_norm: maximum
-  passedObservationsBenchmark: [7, 8]
-  passedBenchmark: 2
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records not treated as single obs
+  # - Category variable equal to category
+  # Results:
+  # - Category overrides division into records.
+  # - Thinning performed within each category. Only one location kept in each case.
+  # - Locations with times closest to 270: 7, 8
+  - obs space:
+      name: Records are not single obs, category variable category
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out3.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      category_variable: MetaData/category
+      distance_norm: maximum
+    passedObservationsBenchmark: [7, 8]
+    passedBenchmark: 2
 
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records treated as single obs
-# - Category variable not used
-# Results:
-# - Only one record is kept (closest to bin centre, locations 6 and 7)
-- obs space:
-    name: Records are single obs, no category variable
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out4.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    distance_norm: maximum
-    records_are_single_obs: true
-  passedObservationsBenchmark: [6, 7]
-  passedBenchmark: 2
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records treated as single obs
+  # - Category variable not used
+  # Results:
+  # - Only one record is kept (closest to bin centre, locations 6 and 7)
+  - obs space:
+      name: Records are single obs, no category variable
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out4.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      distance_norm: maximum
+      records_are_single_obs: true
+    passedObservationsBenchmark: [6, 7]
+    passedBenchmark: 2
 
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records treated as single obs
-# - Category variable equal to stationIdentification
-# Results:
-# - Each record is in a unique category
-# - Nothing is thinned
-- obs space:
-    name: Records are single obs, category variable stationIdentification
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out5.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    distance_norm: maximum
-    records_are_single_obs: true
-    category_variable: MetaData/stationIdentification
-  passedObservationsBenchmark: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-  passedBenchmark: 16
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records treated as single obs
+  # - Category variable equal to stationIdentification
+  # Results:
+  # - Each record is in a unique category
+  # - Nothing is thinned
+  - obs space:
+      name: Records are single obs, category variable stationIdentification
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out5.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      distance_norm: maximum
+      records_are_single_obs: true
+      category_variable: MetaData/stationIdentification
+    passedObservationsBenchmark: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    passedBenchmark: 16
 
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records treated as single obs
-# - Category variable equal to category
-# Results:
-# - One record in each category is kept
-# - Locations with times closest to 270: 8, 9 (category 1), 6, 7 (category 2)
-- obs space:
-    name: Records are single obs, category variable category
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out6.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    distance_norm: maximum
-    records_are_single_obs: true
-    category_variable: MetaData/category
-  passedObservationsBenchmark: [6, 7, 8, 9]
-  passedBenchmark: 4
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records treated as single obs
+  # - Category variable equal to category
+  # Results:
+  # - One record in each category is kept
+  # - Locations with times closest to 270: 8, 9 (category 1), 6, 7 (category 2)
+  - obs space:
+      name: Records are single obs, category variable category
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out6.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      distance_norm: maximum
+      records_are_single_obs: true
+      category_variable: MetaData/category
+    passedObservationsBenchmark: [6, 7, 8, 9]
+    passedBenchmark: 4
 
-# Setup:
-# - Obs grouped into records by category and stationIdentification
-# - Records treated as single obs
-# - Category variable equal to category
-# Notes:
-# - Each category contains records on different processors
-# Results:
-# - One record in each category is kept
-# - Locations with times closest to 270: 8, 9 (category 1), 6, 7 (category 2)
-- obs space:
-    name: Records are single obs, grouped by category and stationIdentification, category variable category
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out7.nc4
-      obsgrouping:
-        group variables: [ "category", "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    distance_norm: maximum
-    records_are_single_obs: true
-    category_variable: MetaData/category
-  passedObservationsBenchmark: [6, 7, 8, 9]
-  passedBenchmark: 4
+  # Setup:
+  # - Obs grouped into records by category and stationIdentification
+  # - Records treated as single obs
+  # - Category variable equal to category
+  # Notes:
+  # - Each category contains records on different processors
+  # Results:
+  # - One record in each category is kept
+  # - Locations with times closest to 270: 8, 9 (category 1), 6, 7 (category 2)
+  - obs space:
+      name: Records are single obs, grouped by category and stationIdentification, category variable category
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out7.nc4
+        obsgrouping:
+          group variables: [ "category", "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      distance_norm: maximum
+      records_are_single_obs: true
+      category_variable: MetaData/category
+    passedObservationsBenchmark: [6, 7, 8, 9]
+    passedBenchmark: 4
 
-# Setup:
-# - Obs grouped into records by stationIdentification
-# - Records treated as single obs
-# - Category variable equal to category_bad
-# Results:
-# - Expect an exception to be thrown
-- obs space:
-    name: Bad category used
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/thinning_records_test_out8.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-    simulated variables: [airTemperature]
-  obs filters:
-  - filter: Gaussian Thinning
-    filter variables: [airTemperature]
-    horizontal_mesh: -1
-    vertical_mesh: -1
-    time_min: '2010-01-01T00:04:00Z'
-    time_max: '2010-01-01T00:06:00Z'
-    time_mesh: 'PT1M'
-    distance_norm: maximum
-    records_are_single_obs: true
-    category_variable: MetaData/category_bad
-  expectExceptionWithMessage: Cannot have multiple categories per record
+  # Setup:
+  # - Obs grouped into records by stationIdentification
+  # - Records treated as single obs
+  # - Category variable equal to category_bad
+  # Results:
+  # - Expect an exception to be thrown
+  - obs space:
+      name: Bad category used
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/thinning_records.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/thinning_records_test_out8.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+      simulated variables: [airTemperature]
+    obs filters:
+    - filter: Gaussian Thinning
+      filter variables: [airTemperature]
+      horizontal_mesh: -1
+      vertical_mesh: -1
+      time_min: '2010-01-01T00:04:00Z'
+      time_max: '2010-01-01T00:06:00Z'
+      time_mesh: 'PT1M'
+      distance_norm: maximum
+      records_are_single_obs: true
+      category_variable: MetaData/category_bad
+    expectExceptionWithMessage: Cannot have multiple categories per record
 
 

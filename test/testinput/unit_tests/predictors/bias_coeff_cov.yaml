@@ -3,50 +3,51 @@ time window:
   end: 2018-04-15T03:00:00Z
 
 observations:
-- obs space:
-    name: amsua_n19
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_qc.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 2-15
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/amsua_n19_obs_2018041500_m_bias_coeff_covariance_out.nc4
-  obs bias:
-    input file: Data/ufo/testinput_tier_1/satbias_amsua_n19.nc4
-    variables without bc: [brightnessTemperature]
-    channels: 14
-    variational bc:
-      predictors:
-      - name: constant
-      - name: cosineOfLatitudeTimesOrbitNode
-      - name: sineOfLatitude
-      - name: lapseRate
-        order: 2
-        tlapse: &amsua19tlap Data/ufo/testinput_tier_1/amsua_n19_tlapmean.txt
-      - name: lapseRate
-        tlapse: *amsua19tlap
-      - name: emissivityJacobian
-#      - name: emissivity
-      - name: sensorScanAngle
-        order: 4
-      - name: sensorScanAngle
-        order: 3
-      - name: sensorScanAngle
-        order: 2
-      - name: sensorScanAngle
-    covariance:
-      minimal required obs number: 20
-      variance range: [1.0e-6, 10.0]
-      step size: 1.0e-4
-      largest analysis variance: 10000.0
-      prior:
-        input file: Data/ufo/testinput_tier_1/satbias_amsua_n19.nc4
-        inflation:
-          ratio: 1.1
-          ratio for small dataset: 2.0
-      output file: Data/test_cov_satbias_amsua_n19.nc4
-  tolerance: 1.e-7
+  observers:
+  - obs space:
+      name: amsua_n19
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m_qc.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 2-15
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/amsua_n19_obs_2018041500_m_bias_coeff_covariance_out.nc4
+    obs bias:
+      input file: Data/ufo/testinput_tier_1/satbias_amsua_n19.nc4
+      variables without bc: [brightnessTemperature]
+      channels: 14
+      variational bc:
+        predictors:
+        - name: constant
+        - name: cosineOfLatitudeTimesOrbitNode
+        - name: sineOfLatitude
+        - name: lapseRate
+          order: 2
+          tlapse: &amsua19tlap Data/ufo/testinput_tier_1/amsua_n19_tlapmean.txt
+        - name: lapseRate
+          tlapse: *amsua19tlap
+        - name: emissivityJacobian
+  #      - name: emissivity
+        - name: sensorScanAngle
+          order: 4
+        - name: sensorScanAngle
+          order: 3
+        - name: sensorScanAngle
+          order: 2
+        - name: sensorScanAngle
+      covariance:
+        minimal required obs number: 20
+        variance range: [1.0e-6, 10.0]
+        step size: 1.0e-4
+        largest analysis variance: 10000.0
+        prior:
+          input file: Data/ufo/testinput_tier_1/satbias_amsua_n19.nc4
+          inflation:
+            ratio: 1.1
+            ratio for small dataset: 2.0
+        output file: Data/test_cov_satbias_amsua_n19.nc4
+    tolerance: 1.e-7

@@ -49,7 +49,7 @@ void testNoReconditioning() {
   const util::TimeWindow timeWindow(Tconf.getSubConfiguration("time window"));
 
   std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  ::test::TestEnvironment::config().get("observations.observers", conf);
 
   for (std::size_t jj = 0; jj < conf.size(); ++jj) {
     const eckit::LocalConfiguration rconf(conf[jj], "obs error");
@@ -81,7 +81,7 @@ void compareKnownOutput() {
   const util::TimeWindow timeWindow(Tconf.getSubConfiguration("time window"));
 
   std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  ::test::TestEnvironment::config().get("observations.observers", conf);
 
   for (std::size_t jj = 0; jj < conf.size(); ++jj) {
     if (!conf[jj].has("obs error test")) {
@@ -123,7 +123,7 @@ void testNoValidOptionSelected() {
   const util::TimeWindow timeWindow(Tconf.getSubConfiguration("time window"));
 
   std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  ::test::TestEnvironment::config().get("observations.observers", conf);
 
   for (std::size_t jj = 0; jj < conf.size(); ++jj) {
     if (!conf[jj].has("expectExceptionWithMessage")) {

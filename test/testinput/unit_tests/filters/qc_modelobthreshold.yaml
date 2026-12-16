@@ -4,43 +4,44 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: Satwind
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_noinv.nc4
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/satwind_obs_1d_2020100106_noinv_rhcheck_out.nc4
-    simulated variables: [windEastward, windNorthward]
-  geovals:
-    filename: Data/ufo/testinput_tier_1/satwind_geoval_20201001T0600Z.nc4
-  obs filters:
-  - filter: ModelOb Threshold
-  # Reject any observed Satwind wind components where the model RH at the observation pressure
-  # is less than 0.3 at 200 hPa or less. The threshold then increases with increasing pressure,
-  # using linear interpolation between points.
-    model profile:
-      name: GeoVaLs/relative_humidity
-    model vertical coordinate:
-      name: GeoVaLs/air_pressure
-    observation height:
-      name: MetaData/pressure
-    thresholds: [0.50,0.45,0.40,0.30]
-    coordinate values: [100000,80000,50000,20000]
-    threshold type: min
-  - filter: ModelOb Threshold
-  # Reject any observed Satwind wind components where the model temperature at the observation
-  # pressure is greater than 300K
-    model profile:
-      name: GeoVaLs/air_temperature
-    model vertical coordinate:
-      name: GeoVaLs/air_pressure
-    observation height:
-      name: MetaData/pressure
-    thresholds: [300,300]
-    coordinate values: [100000,20000]
-    threshold type: max
-  passedBenchmark: 157166
+  observers:
+  - obs space:
+      name: Satwind
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/satwind_obs_1d_2020100106_noinv.nc4
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/satwind_obs_1d_2020100106_noinv_rhcheck_out.nc4
+      simulated variables: [windEastward, windNorthward]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/satwind_geoval_20201001T0600Z.nc4
+    obs filters:
+    - filter: ModelOb Threshold
+    # Reject any observed Satwind wind components where the model RH at the observation pressure
+    # is less than 0.3 at 200 hPa or less. The threshold then increases with increasing pressure,
+    # using linear interpolation between points.
+      model profile:
+        name: GeoVaLs/relative_humidity
+      model vertical coordinate:
+        name: GeoVaLs/air_pressure
+      observation height:
+        name: MetaData/pressure
+      thresholds: [0.50,0.45,0.40,0.30]
+      coordinate values: [100000,80000,50000,20000]
+      threshold type: min
+    - filter: ModelOb Threshold
+    # Reject any observed Satwind wind components where the model temperature at the observation
+    # pressure is greater than 300K
+      model profile:
+        name: GeoVaLs/air_temperature
+      model vertical coordinate:
+        name: GeoVaLs/air_pressure
+      observation height:
+        name: MetaData/pressure
+      thresholds: [300,300]
+      coordinate values: [100000,20000]
+      threshold type: max
+    passedBenchmark: 157166

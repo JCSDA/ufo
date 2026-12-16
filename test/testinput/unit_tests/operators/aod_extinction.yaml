@@ -4,61 +4,62 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-    - obs operator:
-        name: AodExt
-        nprofiles: 2
-        bkg_wavelengths: [470.0,870.0]
-        model extinction units coeff: 1000.
-        doing_log_transform_aod: false 
-      obs space:
-        name: AodExt
-        obsdatain:
-          engine:
-            type: H5File
-            obsfile: Data/ufo/testinput_tier_1/nnr_aod_3ch_obs_2018041500_m.nc4
-        simulated variables: [aerosolOpticalDepth]
-        channels: 1,3  
-        observed variables: [aerosolOpticalDepth]
-#       obsdataout:
-#         engine:
-#           type: H5File
-#           obsfile: Data/nnr_aod_3ch_obs_2018041500_m_aodext_out.nc4
-      obs bias: {}
-      geovals:
-        filename: Data/ufo/testinput_tier_1/extinction_profiles_470_870nm_geoval_2018041500_m.nc4
-      vector ref: HofX
-      tolerance: 1.0e-05
-      linear obs operator test:
-        coef TL: 1.0e-05
-        tolerance TL: 1.0e-12
-        tolerance AD: 1.0e-13
+  observers:
+      - obs operator:
+          name: AodExt
+          nprofiles: 2
+          bkg_wavelengths: [470.0,870.0]
+          model extinction units coeff: 1000.
+          doing_log_transform_aod: false 
+        obs space:
+          name: AodExt
+          obsdatain:
+            engine:
+              type: H5File
+              obsfile: Data/ufo/testinput_tier_1/nnr_aod_3ch_obs_2018041500_m.nc4
+          simulated variables: [aerosolOpticalDepth]
+          channels: 1,3  
+          observed variables: [aerosolOpticalDepth]
+  #       obsdataout:
+  #         engine:
+  #           type: H5File
+  #           obsfile: Data/nnr_aod_3ch_obs_2018041500_m_aodext_out.nc4
+        obs bias: {}
+        geovals:
+          filename: Data/ufo/testinput_tier_1/extinction_profiles_470_870nm_geoval_2018041500_m.nc4
+        vector ref: HofX
+        tolerance: 1.0e-05
+        linear obs operator test:
+          coef TL: 1.0e-05
+          tolerance TL: 1.0e-12
+          tolerance AD: 1.0e-13
 
-    - obs operator:
-        name: AodExt
-        nprofiles: 2
-        bkg_wavelengths: [470.0,870.0]
-        model extinction units coeff: 1000.
-        doing_log_transform_aod: true
-        eps_for_log_transform_aod: 0.01
-      obs space:
-        name: AodExt
-        obsdatain:
-          engine:
-            type: H5File
-            obsfile: Data/ufo/testinput_tier_1/nnr_aod_3ch_obs_log_2018041500_m.nc4
-        simulated variables: [aerosolOpticalDepth]
-        channels: 1,3
-        observed variables: [aerosolOpticalDepth]
-#       obsdataout:
-#         engine:
-#           type: H5File
-#           obsfile: Data/nnr_aod_3ch_obs_2018041500_m_aodext_out.nc4
-      obs bias: {}
-      geovals:
-        filename: Data/ufo/testinput_tier_1/extinction_profiles_470_870nm_geoval_2018041500_m.nc4
-      vector ref: HofX
-      tolerance: 1.0e-04
-      linear obs operator test:
-        coef TL: 1.0e-05
-        tolerance TL: 1.0e-11
-        tolerance AD: 1.0e-13
+      - obs operator:
+          name: AodExt
+          nprofiles: 2
+          bkg_wavelengths: [470.0,870.0]
+          model extinction units coeff: 1000.
+          doing_log_transform_aod: true
+          eps_for_log_transform_aod: 0.01
+        obs space:
+          name: AodExt
+          obsdatain:
+            engine:
+              type: H5File
+              obsfile: Data/ufo/testinput_tier_1/nnr_aod_3ch_obs_log_2018041500_m.nc4
+          simulated variables: [aerosolOpticalDepth]
+          channels: 1,3
+          observed variables: [aerosolOpticalDepth]
+  #       obsdataout:
+  #         engine:
+  #           type: H5File
+  #           obsfile: Data/nnr_aod_3ch_obs_2018041500_m_aodext_out.nc4
+        obs bias: {}
+        geovals:
+          filename: Data/ufo/testinput_tier_1/extinction_profiles_470_870nm_geoval_2018041500_m.nc4
+        vector ref: HofX
+        tolerance: 1.0e-04
+        linear obs operator test:
+          coef TL: 1.0e-05
+          tolerance TL: 1.0e-11
+          tolerance AD: 1.0e-13

@@ -47,7 +47,7 @@ void diracDiffusion() {
 
   // get obs configurations
   std::vector<eckit::LocalConfiguration> conf;
-  ::test::TestEnvironment::config().get("observations", conf);
+  ::test::TestEnvironment::config().get("observations.observers", conf);
   eckit::LocalConfiguration testConf;
   ::test::TestEnvironment::config().get("test settings", testConf);
 

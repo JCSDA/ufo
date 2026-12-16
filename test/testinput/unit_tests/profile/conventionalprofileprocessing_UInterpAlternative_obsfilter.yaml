@@ -7,64 +7,65 @@ time window:
   end: 2018-04-15T03:30:00Z
 
 observations:
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_uinterp.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [windEastward, windNorthward]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_uinterp_alternative_obsfilter_out1.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: windEastward
-    - name: windNorthward
-    Checks: ["Basic", "UInterpAlternative"]
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    PrintStationID: true
-  HofX: HofX
-  passedBenchmark: 5549
-  benchmarkFlag: 24
-  flaggedBenchmark: 93
+  observers:
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_uinterp.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [windEastward, windNorthward]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_uinterp_alternative_obsfilter_out1.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: windEastward
+      - name: windNorthward
+      Checks: ["Basic", "UInterpAlternative"]
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      PrintStationID: true
+    HofX: HofX
+    passedBenchmark: 5549
+    benchmarkFlag: 24
+    flaggedBenchmark: 93
 
-# The same test but with an extended ObsSpace. The UInterpAlternative is not run on the
-# averaged profiles so the same result is expected.
-- obs space:
-    name: Radiosonde
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_uinterp.nc4
-      obsgrouping:
-        group variables: [ "stationIdentification" ]
-        sort variable: "pressure"
-        sort order: "descending"
-    simulated variables: [windEastward, windNorthward]
-    extension:
-      allocate companion records with length: 71
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/met_office_conventional_profile_processing_uinterp_alternative_obsfilter_out2.nc4
-  obs filters:
-  - filter: Conventional Profile Processing
-    filter variables:
-    - name: windEastward
-    - name: windNorthward
-    Checks: ["Basic", "UInterpAlternative"]
-    compareWithOPS: false
-    flagBasicChecksFail: true
-    PrintStationID: true
-  HofX: HofX
-  passedBenchmark: 5549
-  benchmarkFlag: 24
-  flaggedBenchmark: 93
+  # The same test but with an extended ObsSpace. The UInterpAlternative is not run on the
+  # averaged profiles so the same result is expected.
+  - obs space:
+      name: Radiosonde
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/met_office_conventional_profile_processing_uinterp.nc4
+        obsgrouping:
+          group variables: [ "stationIdentification" ]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [windEastward, windNorthward]
+      extension:
+        allocate companion records with length: 71
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/met_office_conventional_profile_processing_uinterp_alternative_obsfilter_out2.nc4
+    obs filters:
+    - filter: Conventional Profile Processing
+      filter variables:
+      - name: windEastward
+      - name: windNorthward
+      Checks: ["Basic", "UInterpAlternative"]
+      compareWithOPS: false
+      flagBasicChecksFail: true
+      PrintStationID: true
+    HofX: HofX
+    passedBenchmark: 5549
+    benchmarkFlag: 24
+    flaggedBenchmark: 93

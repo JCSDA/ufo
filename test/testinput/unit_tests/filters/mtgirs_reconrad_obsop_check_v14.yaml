@@ -49,116 +49,117 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator: &ObsOperator
-    name: RTTOV
-    Absorbers: &rttov_absorbers [Ozone]
-    obs options: &rttov_options
-      RTTOV_default_opts: UKMO_PS45
-      SatRad_compatibility: true
-      WMO_ID: &wmo_id [72]
-      Sat_ID: &sat_id [mtg_2]
-      Instrument_Name: &instrument_id IRS
-      CoefficientPath: &coefpath Data/
-      RTTOV_GasUnitConv: &gasunitconv true
-      UseRHwaterForQC: &UseRHwaterForQC true
-      RTTOV_ScaleRefOzone: &RTTOV_ScaleRefOzone true
-      RTTOV_clw_data: false
-      RTTOV_profile_checkinput: true
-      # use CAMEL emissivity atlas:
-      UseSurfaceEmissivityAtlas: true
-      SurfaceEmissivityAtlasName: CAMELClim
-      SurfaceEmissivityAtlasPath: Data/
-      ReconstructedRadianceCorrection: true
-      CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_cmatrix_and_bias
-      RTTOV_switchrad: false # use radiance as input
-  obs space: &ObsSpace
-    name: Test the bespoke operator for MTGIRS reconstructed radiances
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/mtgirs_202106241200_5obs.nc4
-    observed variables: [radiance]
-    simulated variables: [brightnessTemperature]
-    derived variables: [brightnessTemperature]
-    channels: *all_channels
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/mtgirs_202106241200_reconrad_obsop_out.nc4
-  geovals: &GeoVaLs
-    filename: Data/ufo/testinput_tier_1/mtgirs_geovals_202106241200_5locs.nc4
-  obs filters:
-### RejectList ###
-  - filter: RejectList
-    filter variables:
-    - name: brightnessTemperature
-      channels: *1dvar_not_used
-    ### Assign error from file
-  - filter: Perform Action
-    filter variables:
-    - name: brightnessTemperature
-      channels: *all_channels
-    action:
-      name: assign error
-      error function:
-        name: ObsFunction/DrawObsErrorFromFile
-        channels: *all_channels
-        options:
-          file:  Data/ufo/testinput_tier_1/resources/rmatrix/rttov/mtgirs_obserror_fstest.nc4
-          group: ObsError
-          dispersion measure: standard deviation
-          channels: *all_channels
-          interpolation:
-          - name: MetaData/satelliteIdentifier
-            method: exact
-### 1D-Var check ###
-  - filter: RTTOV OneDVar Check
-    ModOptions:
-      Absorbers: *rttov_absorbers
-      obs options:
+  observers:
+  - obs operator: &ObsOperator
+      name: RTTOV
+      Absorbers: &rttov_absorbers [Ozone]
+      obs options: &rttov_options
         RTTOV_default_opts: UKMO_PS45
-        SatRad_compatibility: false # done in filter
-        RTTOV_GasUnitConv: *gasunitconv
-        UseRHwaterForQC: false
-        RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
-        WMO_ID: *wmo_id
-        Sat_ID: *sat_id
-        Instrument_Name: *instrument_id
-        CoefficientPath: *coefpath
+        SatRad_compatibility: true
+        WMO_ID: &wmo_id [72]
+        Sat_ID: &sat_id [mtg_2]
+        Instrument_Name: &instrument_id IRS
+        CoefficientPath: &coefpath Data/
+        RTTOV_GasUnitConv: &gasunitconv true
+        UseRHwaterForQC: &UseRHwaterForQC true
+        RTTOV_ScaleRefOzone: &RTTOV_ScaleRefOzone true
         RTTOV_clw_data: false
+        RTTOV_profile_checkinput: true
+        # use CAMEL emissivity atlas:
+        UseSurfaceEmissivityAtlas: true
+        SurfaceEmissivityAtlasName: CAMELClim
+        SurfaceEmissivityAtlasPath: Data/
         ReconstructedRadianceCorrection: true
         CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_cmatrix_and_bias
         RTTOV_switchrad: false # use radiance as input
-        #InspectProfileNumber: [1]
-    BMatrix:  Data/ufo/testinput_tier_1/resources/bmatrix/rttov/mtgirs_bmatrix_70_test.dat
-    RMatrix:  Data/ufo/testinput_tier_1/resources/rmatrix/rttov/mtgirs_s1_rmatrix_fstest.nc4
-    filter variables:
-    - name: brightnessTemperature
+    obs space: &ObsSpace
+      name: Test the bespoke operator for MTGIRS reconstructed radiances
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/mtgirs_202106241200_5obs.nc4
+      observed variables: [radiance]
+      simulated variables: [brightnessTemperature]
+      derived variables: [brightnessTemperature]
       channels: *all_channels
-    retrieval variables from geovals:
-    - air_temperature # 1
-    - water_vapor_mixing_ratio_wrt_moist_air  # 2
-    - air_temperature_at_2m # 3
-    - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
-    - skin_temperature_at_surface # 5
-    - air_pressure_at_surface # 6
-    retrieval variables not from geovals:
-    - cloud_top_pressure # 16
-    - cloud_fraction # 17
-    - emissivity_pc # 18
-    nlevels: 70
-    UseMLMinimization: true
-    DoCloudyChannelRejection: true
-    defer to post: true
-    Max1DVarIterations: 10
-    MaxMLIterations: 10
-    SkinTempErrorLand: 5.0
-    surface emissivity:
-      type: principalcomponent
-      group in obs space: AtlasEmiss
-      EmisEigVecPath:  Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_emis_eigen_vec_fstest
-    RecalculateBT: true
-    RetrievedErrorFactor: -1.0
-  passedBenchmark: 242
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/mtgirs_202106241200_reconrad_obsop_out.nc4
+    geovals: &GeoVaLs
+      filename: Data/ufo/testinput_tier_1/mtgirs_geovals_202106241200_5locs.nc4
+    obs filters:
+  ### RejectList ###
+    - filter: RejectList
+      filter variables:
+      - name: brightnessTemperature
+        channels: *1dvar_not_used
+      ### Assign error from file
+    - filter: Perform Action
+      filter variables:
+      - name: brightnessTemperature
+        channels: *all_channels
+      action:
+        name: assign error
+        error function:
+          name: ObsFunction/DrawObsErrorFromFile
+          channels: *all_channels
+          options:
+            file:  Data/ufo/testinput_tier_1/resources/rmatrix/rttov/mtgirs_obserror_fstest.nc4
+            group: ObsError
+            dispersion measure: standard deviation
+            channels: *all_channels
+            interpolation:
+            - name: MetaData/satelliteIdentifier
+              method: exact
+  ### 1D-Var check ###
+    - filter: RTTOV OneDVar Check
+      ModOptions:
+        Absorbers: *rttov_absorbers
+        obs options:
+          RTTOV_default_opts: UKMO_PS45
+          SatRad_compatibility: false # done in filter
+          RTTOV_GasUnitConv: *gasunitconv
+          UseRHwaterForQC: false
+          RTTOV_ScaleRefOzone: *RTTOV_ScaleRefOzone
+          WMO_ID: *wmo_id
+          Sat_ID: *sat_id
+          Instrument_Name: *instrument_id
+          CoefficientPath: *coefpath
+          RTTOV_clw_data: false
+          ReconstructedRadianceCorrection: true
+          CMatrixPath: Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_cmatrix_and_bias
+          RTTOV_switchrad: false # use radiance as input
+          #InspectProfileNumber: [1]
+      BMatrix:  Data/ufo/testinput_tier_1/resources/bmatrix/rttov/mtgirs_bmatrix_70_test.dat
+      RMatrix:  Data/ufo/testinput_tier_1/resources/rmatrix/rttov/mtgirs_s1_rmatrix_fstest.nc4
+      filter variables:
+      - name: brightnessTemperature
+        channels: *all_channels
+      retrieval variables from geovals:
+      - air_temperature # 1
+      - water_vapor_mixing_ratio_wrt_moist_air  # 2
+      - air_temperature_at_2m # 3
+      - water_vapor_mixing_ratio_wrt_moist_air_at_2m # 4
+      - skin_temperature_at_surface # 5
+      - air_pressure_at_surface # 6
+      retrieval variables not from geovals:
+      - cloud_top_pressure # 16
+      - cloud_fraction # 17
+      - emissivity_pc # 18
+      nlevels: 70
+      UseMLMinimization: true
+      DoCloudyChannelRejection: true
+      defer to post: true
+      Max1DVarIterations: 10
+      MaxMLIterations: 10
+      SkinTempErrorLand: 5.0
+      surface emissivity:
+        type: principalcomponent
+        group in obs space: AtlasEmiss
+        EmisEigVecPath:  Data/ufo/testinput_tier_1/resources/auxillary/mtgirs_emis_eigen_vec_fstest
+      RecalculateBT: true
+      RetrievedErrorFactor: -1.0
+    passedBenchmark: 242
   #old (RTTOV 12) passedBenchmark: 380  
   #passedBenchmark: 344 # with ReconstructedRadianceCorrection: false

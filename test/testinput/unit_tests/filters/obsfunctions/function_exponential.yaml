@@ -3,55 +3,56 @@ time window:
   end: 2030-01-01T03:00:00Z
 
 observations:
-- obs space: 
-    name: Exponential ObsFunction, single-channel, missing value specified.
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/obsfunction_exponential_testdata.nc4
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/function_exp_testout_1channel.nc4
-    simulated variables: [fake_y1_data]
-    derived variables: [fake_y1_data]
-    observed variables: []
-  obs function:
-    name: ObsFunction/Exponential
-    options:
-      variables:
-      - name: MetaData/fake_x_data
-        channels: 1
-      coeffB: 0.1
-      coeffC: -1.0
-      coeffD: 0.2
-    variables: [fake_y1_data]
-    tolerance: 1.0e-8
-    expect missing value locations to match: true
-- obs space: 
-    name: Exponential ObsFunction, multi-channel, no missing value specified.
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/obsfunction_exponential_testdata.nc4
-#    obsdataout:
-#      engine:
-#        type: H5File
-#        obsfile: Data/function_exp_testout_multichannel.nc4
-    simulated variables: [fake_y_data]
-    derived variables: [fake_y_data]
-    observed variables: []
-    channels: 1-3
-  obs function:
-    name: ObsFunction/Exponential
-    options:
-      variables:
-      - name: MetaData/fake_x_data
-        channels: 1-3
-      coeffA: -1.0
-      coeffB: -0.1
-      coeffC: 1.0
-    variables: [fake_y_data]
-    channels: 1-3
-    tolerance: 1.0e-8
-    expect missing value locations to match: true
+  observers:
+  - obs space: 
+      name: Exponential ObsFunction, single-channel, missing value specified.
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/obsfunction_exponential_testdata.nc4
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/function_exp_testout_1channel.nc4
+      simulated variables: [fake_y1_data]
+      derived variables: [fake_y1_data]
+      observed variables: []
+    obs function:
+      name: ObsFunction/Exponential
+      options:
+        variables:
+        - name: MetaData/fake_x_data
+          channels: 1
+        coeffB: 0.1
+        coeffC: -1.0
+        coeffD: 0.2
+      variables: [fake_y1_data]
+      tolerance: 1.0e-8
+      expect missing value locations to match: true
+  - obs space: 
+      name: Exponential ObsFunction, multi-channel, no missing value specified.
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/obsfunction_exponential_testdata.nc4
+  #    obsdataout:
+  #      engine:
+  #        type: H5File
+  #        obsfile: Data/function_exp_testout_multichannel.nc4
+      simulated variables: [fake_y_data]
+      derived variables: [fake_y_data]
+      observed variables: []
+      channels: 1-3
+    obs function:
+      name: ObsFunction/Exponential
+      options:
+        variables:
+        - name: MetaData/fake_x_data
+          channels: 1-3
+        coeffA: -1.0
+        coeffB: -0.1
+        coeffC: 1.0
+      variables: [fake_y_data]
+      channels: 1-3
+      tolerance: 1.0e-8
+      expect missing value locations to match: true

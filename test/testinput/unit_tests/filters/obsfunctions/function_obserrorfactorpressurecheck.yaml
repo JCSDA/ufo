@@ -4,37 +4,38 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs operator:
-    name: VertInterp
-    vertical coordinate: air_pressure
-    observation vertical coordinate: pressure
-    interpolation method: log-linear
-  obs space:
-    name: test_obserrorfactorpressurecheck
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/qsat_msonet_obs_rrfs.nc4
-      obsgrouping:
-        group variables: ["stationIdentification", "dateTime"]
-        sort variable: "pressure"
-        sort order: "descending"  
-    observed variables: [specificHumidity]
-    simulated variables: [specificHumidity]
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/qsat_msonet_geovals_rrfs_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/qsat_msonet_geovals_rrfs.nc4
-  obs function:
-    name: ObsFunction/ObsErrorFactorPressureCheck
-    variables: [specificHumidity]
-    tolerance: 1.e-6
-    options:
-      variable: [specificHumidity]           # Required
-      inflation factor: 8.0                  # Required
-      request_saturation_specific_humidity_geovals: false
-      adjusted_error_name: TempObsErrorData
-      test_obserr: TempObsErrorData
-      test_qcflag: EffectiveQC2
+  observers:
+  - obs operator:
+      name: VertInterp
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      interpolation method: log-linear
+    obs space:
+      name: test_obserrorfactorpressurecheck
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/qsat_msonet_obs_rrfs.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime"]
+          sort variable: "pressure"
+          sort order: "descending"  
+      observed variables: [specificHumidity]
+      simulated variables: [specificHumidity]
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/qsat_msonet_geovals_rrfs_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/qsat_msonet_geovals_rrfs.nc4
+    obs function:
+      name: ObsFunction/ObsErrorFactorPressureCheck
+      variables: [specificHumidity]
+      tolerance: 1.e-6
+      options:
+        variable: [specificHumidity]           # Required
+        inflation factor: 8.0                  # Required
+        request_saturation_specific_humidity_geovals: false
+        adjusted_error_name: TempObsErrorData
+        test_obserr: TempObsErrorData
+        test_qcflag: EffectiveQC2

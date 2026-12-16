@@ -184,9 +184,10 @@ class ObsFiltersParameters : public oops::Parameters {
  public:
   /// Time window configuration options.
   oops::RequiredParameter<eckit::LocalConfiguration> timeWindow{"time window", this};
-  /// A list whose elements are used to configure tests running sequences of filters on
-  /// observations from individual observation spaces.
-  oops::Parameter<std::vector<ObsTypeParameters>> observations{"observations", {}, this};
+  /// Observations section. Its "observers" list holds elements used to configure tests
+  /// running sequences of filters on observations from individual observation spaces; each
+  /// element is deserialized into ObsTypeParameters.
+  oops::RequiredParameter<eckit::LocalConfiguration> observations{"observations", this};
   /// Section required if comparing output in the oops test stream to a reference file.
   oops::OptionalParameter<eckit::LocalConfiguration> test{"test", this};
 };
@@ -434,7 +435,8 @@ void testFilters(size_t obsSpaceIndex, ioda::ObsSpace &obspace,
     if (diagvars.size() > 0) {
       if (!params.obsDiagnostics.value().has("filename"))
         throw eckit::UserError("Element #" + std::to_string(obsSpaceIndex) +
-                     " of the 'observations' list requires an 'obs diagnostics.filename' section",
+                     " of the 'observations.observers' list requires an "
+                     "'obs diagnostics.filename' section",
                      Here());
       oops::Log::info() << "Obs diagnostics section specified, reading obs diagnostics from file"
                         << std::endl;
@@ -652,7 +654,8 @@ void runTest() {
   size_t jj = 0;
   for (const auto & obspace : Test_::obspace()) {
 /// identify parameters used for this group of observations
-    const ObsTypeParameters &typeParams = params.observations.value()[jj];
+    ObsTypeParameters typeParams;
+    typeParams.validateAndDeserialize(Test_::config(jj));
 
     if (typeParams.expectExceptionWithMessage.value() != boost::none) {
       const char *expectedMessage = typeParams.expectExceptionWithMessage.value()->c_str();

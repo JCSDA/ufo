@@ -4,43 +4,44 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: GeoCloud
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/tropopauseheight_testdata.nc4
-    simulated variables: [brightnessTemperature]
-    channels: 5, 6, 7, 9, 10, 11
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/ufo/testinput_tier_1/tropopauseheight_testdata_out.nc4  
-  geovals:
-    filename: Data/ufo/testinput_tier_1/tropopauseheight_testdata_geovals.nc4
-  obs filters:
-    - filter: Variable Assignment
-      assignments:
-        - name: MetaData/tropopauseLevel
-          type: int
-          function:
-            name: IntObsFunction/TropopauseHeight
-    - filter: Variable Assignment
-      assignments:
-        - name: MetaData/tropopauseLevelRH
-          type: int
-          function:
-            name: IntObsFunction/TropopauseHeight
-            options:
-              rhmethod: true
-  compareVariables:
-    - reference:
-        name: TestReference/tropopauseLevel
-      test:
-        name: MetaData/tropopauseLevel
-      absTol: 1.0e-4
-    - reference:
-        name: TestReference/tropopauseLevelRH
-      test:
-        name: MetaData/tropopauseLevelRH
-      absTol: 1.0e-4
+  observers:
+  - obs space:
+      name: GeoCloud
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/tropopauseheight_testdata.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 5, 6, 7, 9, 10, 11
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/ufo/testinput_tier_1/tropopauseheight_testdata_out.nc4  
+    geovals:
+      filename: Data/ufo/testinput_tier_1/tropopauseheight_testdata_geovals.nc4
+    obs filters:
+      - filter: Variable Assignment
+        assignments:
+          - name: MetaData/tropopauseLevel
+            type: int
+            function:
+              name: IntObsFunction/TropopauseHeight
+      - filter: Variable Assignment
+        assignments:
+          - name: MetaData/tropopauseLevelRH
+            type: int
+            function:
+              name: IntObsFunction/TropopauseHeight
+              options:
+                rhmethod: true
+    compareVariables:
+      - reference:
+          name: TestReference/tropopauseLevel
+        test:
+          name: MetaData/tropopauseLevel
+        absTol: 1.0e-4
+      - reference:
+          name: TestReference/tropopauseLevelRH
+        test:
+          name: MetaData/tropopauseLevelRH
+        absTol: 1.0e-4

@@ -4,83 +4,84 @@ time window:
   bound to include: begin  # consistency with test data from "ncdiag"
 
 observations:
-- obs space:
-    name: atms_n20
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 1-22
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
-  obs bias:
-    variational bc:
-      predictors:
-      - name: constant
-        surface: all
-  tolerance: 1.0e-16
-- obs space:
-    name: atms_n20
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 1-22
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
-  obs bias:
-    variational bc:
-      predictors:
-      - name: constant
-        surface: land only
-  tolerance: 1.0e-16
-- obs space:
-    name: atms_n20
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 1-22
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
-  obs bias:
-    variational bc:
-      predictors:
-      - name: constant
-        surface: sea only
-  tolerance: 1.0e-16
-- obs space:
-    name: atms_n20
-    obsdatain:
-      engine:
-        type: H5File
-        obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
-    simulated variables: [brightnessTemperature]
-    channels: &channels 1-22
-#   obsdataout:
-#     engine:
-#       type: H5File
-#       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
-  geovals:
-    filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
-  obs bias:
-    variational bc:
-      predictors:
-      - name: constant
-        surface: land sea mask
-  tolerance: 1.0e-16
+  observers:
+  - obs space:
+      name: atms_n20
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 1-22
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
+    obs bias:
+      variational bc:
+        predictors:
+        - name: constant
+          surface: all
+    tolerance: 1.0e-16
+  - obs space:
+      name: atms_n20
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 1-22
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
+    obs bias:
+      variational bc:
+        predictors:
+        - name: constant
+          surface: land only
+    tolerance: 1.0e-16
+  - obs space:
+      name: atms_n20
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 1-22
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
+    obs bias:
+      variational bc:
+        predictors:
+        - name: constant
+          surface: sea only
+    tolerance: 1.0e-16
+  - obs space:
+      name: atms_n20
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/atms_obs_20191230T0000_rttov_predictors.nc4
+      simulated variables: [brightnessTemperature]
+      channels: &channels 1-22
+  #   obsdataout:
+  #     engine:
+  #       type: H5File
+  #       obsfile: Data/atms_obs_20191230T0000_rttov_constant_predictors_out.nc4
+    geovals:
+      filename: Data/ufo/testinput_tier_1/geovals_atms_20191230T0000Z_benchmark.nc4
+    obs bias:
+      variational bc:
+        predictors:
+        - name: constant
+          surface: land sea mask
+    tolerance: 1.0e-16
