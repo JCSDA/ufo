@@ -7,8 +7,6 @@
 
 #include "ufo/filters/obsfunctions/ObsErrorFactorConventional.h"
 
-#include <cfloat>
-
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -84,8 +82,8 @@ void ObsErrorFactorConventional::compute(const ObsFilterData & data,
   const float missingFloat = util::missingValue<float>();
   const float heightIntervalOverScaleHeight = options_.heightInterval.value()*
                               Constants::grav/(options_.refTemp.value()*Constants::rd);
-  // Minimum total spacing, to avoid dividing by zero
-  const float minSpacing = 5.0f * FLT_MIN;
+  // Minimum total spacing [Pa], to keep the inflation factor finite
+  const float minSpacing = 1.0e-3f;
 
   const size_t nlocs = data.nlocs();
   const size_t nlevs = data.nlevs(Variable("GeoVaLs/air_pressure"));

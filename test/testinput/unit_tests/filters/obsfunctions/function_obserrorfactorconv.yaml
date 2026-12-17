@@ -66,6 +66,36 @@ observations:
         test QCflag: PreQC
         test QCthreshold: 2
         pressure: "MetaData/pressure"
+  # Three obs at the same pressure (locations 4, 5 and 6 of the first profile): the middle ob has
+  # zero spacing both above and below, so its factor is limited by the minimum spacing, to
+  # sqrt(2*window/1e-3). The other two have zero spacing on one side only, and get sqrt(2)
+  - obs operator:
+      name: VertInterp
+      vertical coordinate: air_pressure
+      observation vertical coordinate: pressure
+      interpolation method: log-linear
+    obs space:
+      name: test_obserrorfactorconv_same_pressure
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/converr_vadwind_obs_2020120112_s_same_pressure.nc4
+        obsgrouping:
+          group variables: ["stationIdentification", "dateTime"]
+          sort variable: "pressure"
+          sort order: "descending"
+      simulated variables: [windEastward]
+    geovals:
+      filename: Data/ufo/testinput_tier_1/converr_vadwind_geoval_2020120112_s.nc4
+    obs function:
+      name: ObsFunction/ObsErrorFactorConventional
+      variables: [windEastward]
+      tolerance: 1.e-6
+      options:
+        inflate variables: [windEastward]
+        test QCflag: PreQC
+        test QCthreshold: 2
+        pressure: "MetaData/pressure"
   # "inflate variables" must have one entry per output variable
   - obs operator:
       name: VertInterp
