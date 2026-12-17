@@ -30,6 +30,30 @@ observations:
     passedBenchmark: 227  # 418 Non-missing depthBelowWaterSurface
 
   - obs space:
+      name: Ocean depth to pressure conversion with depth beyond 11000 m
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_theta_pressure_testdata.nc4
+      simulated variables: [waterPressure]
+      observed variables: []
+      derived variables: [waterPressure]
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedMetaData/depthBelowWaterSurface
+        type: float
+        value: 1.0e6
+    - filter: Variable Transforms
+      where:
+      - variable:
+          name: MetaData/depthBelowWaterSurface
+        value: is_valid
+      Transform: OceanDepthToPressure
+      ocean depth group: DerivedMetaData
+    passedBenchmark: 0  # no pressure produced for unrealistic depths
+
+  - obs space:
       name: Ocean depth to pressure conversion
       obsdatain:
         engine:

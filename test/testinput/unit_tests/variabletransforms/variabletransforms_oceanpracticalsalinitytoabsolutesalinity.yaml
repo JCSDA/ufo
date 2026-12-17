@@ -43,6 +43,41 @@ observations:
                           # = 438
 
   - obs space:
+      name: Negative practical salinity gives missing absolute salinity
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/oceanprofile_theta_pressure_testdata.nc4
+      simulated variables: [salinity, absoluteSalinity]
+      observed variables: [salinity]
+      derived variables: [absoluteSalinity]
+    obs filters:
+    - filter: Variable Assignment
+      assignments:
+      - name: DerivedObsValue/salinity
+        type: float
+        value: -1.0
+    - filter: Variable Transforms
+      where:
+      - variable:
+          name: ObsValue/salinity
+        value: is_valid
+      Transform: OceanPracticalSalinityToAbsoluteSalinity
+      ocean practical salinity group: DerivedObsValue
+      ocean pressure group: TestReference
+    # Reject salinity wherever a non-missing absolute salinity was produced.
+    - filter: Perform Action
+      filter variables:
+      - name: salinity
+      where:
+      - variable:
+          name: DerivedObsValue/absoluteSalinity
+        value: is_valid
+      action:
+        name: reject
+    passedBenchmark: 219  # 219 salinity (no absoluteSalinity produced, so none rejected)
+
+  - obs space:
       name: Ocean practical salinity to absolute salinity conversion
       obsdatain:
         engine:

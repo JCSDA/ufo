@@ -51,9 +51,6 @@ void OceanTempToTheta::runTransform(const std::vector<bool> &apply) {
     "Retrieve Ocean Potential Temperature from Salinity, Temperature, Pressure" <<
     std::endl;
 
-  // dimension
-  const size_t nlocs = obsdb_.nlocs();
-
   // First copy across the ObsErrorData and QCflagsData information to derived
   // variable if present, by doing everything before adding the derived obs we
   // will set QCflag::missing based on the presence or absence of the
@@ -85,7 +82,6 @@ void OceanTempToTheta::runTransform(const std::vector<bool> &apply) {
     std::vector<float> pressure;
     std::vector<float> temp;
     std::vector<float> sal;
-    std::vector<float> theta(nlocs, missingValueFloat);
     getObservation(salinitygroup_,
                    salinityvariable_,
                    sal, true);
@@ -95,16 +91,8 @@ void OceanTempToTheta::runTransform(const std::vector<bool> &apply) {
     getObservation(pressuregroup_,
                    pressurevariable_,
                    pressure, true);
-    for (size_t loc = 0; loc < nlocs; ++loc) {
-      if (!apply[loc]) continue;
-      if (sal[loc] != missingValueFloat &&
-          temp[loc] != missingValueFloat &&
-          pressure[loc] != missingValueFloat) {
-        theta[loc] = gsw_pt_from_t_f90(sal[loc],
-                                       temp[loc],
-                                       pressure[loc]);
-      }
-    }
+    const std::vector<float> theta =
+        gswFromSalTempPressure(gsw_pt_from_t_f90, sal, temp, pressure, apply);
     putObservation(thetavariable_, theta, "DerivedObsValue");
   }
 }

@@ -43,6 +43,7 @@ class OceanDepthToPressureParameters : public VariableTransformParametersBase {
 // -----------------------------------------------------------------------------
 
 /// \brief Outputs pressure converted from depth, using TEOS-10 function gsw_p_from_z.
+/// Depths greater than 11000 m (or non-finite depths or latitudes) give missing pressure.
 ///
 /// Example
 ///

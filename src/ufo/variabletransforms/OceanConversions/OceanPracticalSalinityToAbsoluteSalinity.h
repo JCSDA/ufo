@@ -51,6 +51,7 @@ class OceanPracticalSalinityToAbsoluteSalinityParameters : public VariableTransf
 
 /// \brief Outputs absolute salinity converted from practical salinity,
 /// using TEOS-10 function gsw_SA_from_PS.
+/// Unphysical results (negative, non-finite or a GSW error code) are set to missing.
 ///
 /// Example
 ///

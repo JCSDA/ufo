@@ -47,9 +47,6 @@ OceanDensity::OceanDensity(
 void OceanDensity::runTransform(const std::vector<bool> &apply) {
   oops::Log::trace() << "Retrieve Ocean Density from Salinity, Temperature, Pressure" << std::endl;
 
-  // dimension
-  const size_t nlocs = obsdb_.nlocs();
-
   // Set default ObsErrorData and QCflagsData information
   {
     const size_t iErrDensity = obserr_.varnames().find(densityvariable_);
@@ -67,7 +64,6 @@ void OceanDensity::runTransform(const std::vector<bool> &apply) {
     std::vector<float> pressure;
     std::vector<float> temp;
     std::vector<float> sal;
-    std::vector<float> density(nlocs, missingValueFloat);
     getObservation(salinitygroup_,
                    salinityvariable_,
                    sal, true);
@@ -77,16 +73,8 @@ void OceanDensity::runTransform(const std::vector<bool> &apply) {
     getObservation(pressuregroup_,
                    pressurevariable_,
                    pressure, true);
-    for (size_t loc = 0; loc < nlocs; ++loc) {
-      if (!apply[loc]) continue;
-      if (sal[loc] != missingValueFloat &&
-          temp[loc] != missingValueFloat &&
-          pressure[loc] != missingValueFloat) {
-        density[loc] = gsw_rho_t_exact_f90(sal[loc],
-                                             temp[loc],
-                                             pressure[loc]);
-      }
-    }
+    const std::vector<float> density =
+        gswFromSalTempPressure(gsw_rho_t_exact_f90, sal, temp, pressure, apply);
     putObservation(densityvariable_, density, "DerivedObsValue");
   }
 }

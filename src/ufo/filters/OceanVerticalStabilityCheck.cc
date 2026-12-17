@@ -133,11 +133,10 @@ std::vector<float> OceanVerticalStabilityCheck::calculateDensityDiff
   const float missingValueFloat = util::missingValue<float>();
   std::vector<float> densityDiff(obs_indices.size()-1, missingValueFloat);
   for (size_t ind = 1; ind < obs_indices.size(); ++ind) {
-    if (salinity[obs_indices[ind]] != missingValueFloat &&
-        salinity[obs_indices[ind-1]] != missingValueFloat &&
-        temperature[obs_indices[ind]] != missingValueFloat &&
-        temperature[obs_indices[ind-1]] != missingValueFloat &&
-        pressure[obs_indices[ind]] != missingValueFloat) {
+    if (gswInputsAreValid(salinity[obs_indices[ind]], temperature[obs_indices[ind]],
+                          pressure[obs_indices[ind]]) &&
+        gswInputsAreValid(salinity[obs_indices[ind-1]], temperature[obs_indices[ind-1]],
+                          pressure[obs_indices[ind]])) {
       const float density = gsw_rho_t_exact_f90(salinity[obs_indices[ind]],
                                     temperature[obs_indices[ind]],
                                     pressure[obs_indices[ind]]);

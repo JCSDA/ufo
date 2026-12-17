@@ -80,7 +80,7 @@ void OceanDepthToPressure::runTransform(const std::vector<bool> &apply) {
                    lats, true);
     for (size_t loc = 0; loc < nlocs; ++loc) {
       if (!apply[loc]) continue;
-      if (depth[loc] != missingValueFloat) {
+      if (gswDepthIsValid(depth[loc], lats[loc])) {
         pressure[loc] = gsw_p_from_z_f90(-1.0*depth[loc],
                                          lats[loc]);
       }

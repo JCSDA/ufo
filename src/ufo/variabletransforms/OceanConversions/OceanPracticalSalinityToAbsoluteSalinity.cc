@@ -97,11 +97,16 @@ void OceanPracticalSalinityToAbsoluteSalinity::runTransform(const std::vector<bo
     for (size_t loc = 0; loc < nlocs; ++loc) {
       if (!apply[loc]) continue;
       if (psal[loc] != missingValueFloat &&
+          psal[loc] >= 0.0f &&
           pressure[loc] != missingValueFloat) {
-        asal[loc] = gsw_sa_from_sp_f90(psal[loc],
-                                       pressure[loc],
-                                       lons[loc],
-                                       lats[loc]);
+        const float sa = gsw_sa_from_sp_f90(psal[loc],
+                                            pressure[loc],
+                                            lons[loc],
+                                            lats[loc]);
+        // Leave unphysical results (negative, non-finite or a GSW error code) as missing.
+        if (std::isfinite(sa) && sa >= 0.0f && sa < gswErrorLimit) {
+          asal[loc] = sa;
+        }
       }
     }
     putObservation(absolutesalinityvariable_, asal, "DerivedObsValue");
